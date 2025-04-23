@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "962855229994",
+    "firebase_url": "https://fitquest-395e7-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "fitquest-395e7",
+    "storage_bucket": "fitquest-395e7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:962855229994:android:fed3dc2dac8cd829efc153",
+        "android_client_info": {
+          "package_name": "com.example.fitquest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQLAOFSvh5GFinCf0RIdlJ7Mj2s_EoPdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

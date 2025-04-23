@@ -1,0 +1,11 @@
+package com.example.fitquest
+
+sealed class Screens(val screen: String) {
+    //Auth Screens
+    data object Login : Screens("Login")
+    data object SignUp : Screens("Signup")
+
+    //Navbar screens
+    data object Home: Screens("Home")
+
+}
