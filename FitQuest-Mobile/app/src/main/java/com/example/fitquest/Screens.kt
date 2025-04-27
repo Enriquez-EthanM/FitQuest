@@ -8,4 +8,7 @@ sealed class Screens(val screen: String) {
     //Navbar screens
     data object Home: Screens("Home")
 
+    //Workout screens
+    data object WorkoutList: Screens("WorkoutList")
+    data object CreateWorkout: Screens("CreateWorkout")
 }

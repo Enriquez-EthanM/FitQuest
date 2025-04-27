@@ -1,0 +1,60 @@
+package com.example.fitquest.workoutfeature
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.example.fitquest.Screens
+import com.example.fitquest.ui.theme.White
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@Composable
+fun WorkoutList(navController: NavHostController){
+    val workouts = listOf("workout1", "workout2") // Mockup for UI purposes sa ni
+    Scaffold(){ innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+        ){
+            // "Create new Workout+" item
+            item {
+                Text(
+                    text = "Create new Workout+",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = White,
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .clickable {
+                            navController.navigate(Screens.CreateWorkout.screen)
+                        }
+                )
+            }
+
+            // List of workouts
+            items(workouts) { workout ->
+                Text(
+                    text = workout,
+                    fontSize = 20.sp,
+                    color = White,
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .clickable {
+                            // Handle workout item click
+                        }
+                )
+            }
+
+
+        }
+    }
+}
