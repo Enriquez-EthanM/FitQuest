@@ -35,6 +35,7 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+
 @Composable
 fun FitQuestTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

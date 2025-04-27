@@ -1,11 +1,9 @@
 package com.example.fitquest
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,11 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ViewTimeline
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -50,6 +42,8 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
 import com.example.fitquest.userauth.LoginScreen
 import com.example.fitquest.userauth.SignupScreen
+import com.example.fitquest.workoutfeature.CreateWorkout
+import com.example.fitquest.workoutfeature.WorkoutList
 import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
@@ -112,6 +106,8 @@ class MainActivity : ComponentActivity() {
                         // logic for showing the bottom nav when not in login or the signup screens
                         val bottomNavRoutes = listOf(
                             Screens.Home.screen,//Ari e butang ang mga screens nga ang bottom nav bar mo show sa screen
+                            Screens.WorkoutList.screen,
+                            Screens.CreateWorkout.screen
                         )
 
                         showBottomNav.value = currentRoute in bottomNavRoutes
@@ -127,6 +123,10 @@ class MainActivity : ComponentActivity() {
 
                             //Main navigation
                             composable(Screens.Home.screen){ Home(navController) }
+
+                            //Workouts Screens
+                            composable(Screens.WorkoutList.screen){ WorkoutList(navController) }
+                            composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, userProfile = userProfile) }
                         }
                     }
                 }
