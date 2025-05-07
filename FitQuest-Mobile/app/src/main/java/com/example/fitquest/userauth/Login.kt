@@ -31,8 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
@@ -211,7 +213,7 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
 
 
 
-/*
+
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
@@ -219,4 +221,3 @@ fun LoginScreenPreview() {
     LoginScreen(navController = navController)
 }
 
- */

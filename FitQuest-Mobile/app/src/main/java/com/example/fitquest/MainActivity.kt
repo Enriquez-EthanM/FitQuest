@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
                             composable(Screens.Home.screen){ Home(navController) }
 
                             //Workouts Screens
-                            composable(Screens.WorkoutList.screen){ WorkoutList(navController) }
+                            composable(Screens.WorkoutList.screen){ WorkoutList(navController, userProfile = userProfile) }
                             composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, userProfile = userProfile) }
                         }
                     }
