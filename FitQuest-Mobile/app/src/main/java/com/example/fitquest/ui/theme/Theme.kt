@@ -14,9 +14,9 @@ import androidx.compose.ui.graphics.Color.Companion
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    background = SecondaryColor,
+    background = NavBarColor,
     onPrimary = PrimaryColor,
-    secondary = White,
+    secondary = TertiaryColor,
     tertiary = Pink80
 )
 
