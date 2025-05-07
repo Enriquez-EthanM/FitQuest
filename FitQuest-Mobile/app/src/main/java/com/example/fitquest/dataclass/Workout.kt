@@ -1,5 +1,9 @@
 package com.example.fitquest.dataclass
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class Workout(
     val id: String = "",
     val uid: String = "",
@@ -7,4 +11,12 @@ data class Workout(
     val description: String = "",
     val exercises: List<Exercise> = emptyList(),
     val days: List<String> = emptyList()//Can only be 7 days of the week.
-)
+): Parcelable
+
+@Parcelize
+data class Exercise (
+    val name: String = "",
+    val weight: Int = 0,
+    val reps: Int = 0,
+    val sets: Int = 0,
+): Parcelable

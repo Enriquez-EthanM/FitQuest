@@ -11,4 +11,5 @@ sealed class Screens(val screen: String) {
     //Workout screens
     data object WorkoutList: Screens("WorkoutList")
     data object CreateWorkout: Screens("CreateWorkout")
+    data object WorkoutDetailScreen: Screens("Workout Details")
 }
