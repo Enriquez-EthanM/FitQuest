@@ -1,4 +1,4 @@
-package com.example.fitquest.userauth
+package com.example.fitquest.module1
 
 import android.widget.Toast
 import androidx.compose.foundation.background

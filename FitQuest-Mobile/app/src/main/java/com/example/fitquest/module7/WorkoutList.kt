@@ -1,4 +1,4 @@
-package com.example.fitquest.Module7
+package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
 import android.widget.Toast
@@ -19,7 +19,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +41,8 @@ import kotlinx.coroutines.delay
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun WorkoutList(navController: NavHostController, userProfile: MutableState<User?>) {
+fun WorkoutList(navController: NavHostController, user: User?) {
     val allWorkouts = remember { mutableStateListOf<Workout>() } // user Workouts
-    val user = userProfile.value
     var isLoading by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         if (user != null) {
@@ -152,7 +150,7 @@ fun WorkoutItem(workout: Workout, navController: NavHostController) {
             .padding(16.dp)
             .clickable {
                 navController.currentBackStackEntry?.savedStateHandle?.set("workouts", workout)
-                navController.navigate(Screens.WorkoutDetailScreen.screen)
+                navController.navigate(Screens.DetailWorkout.screen)
             }
     )
 }

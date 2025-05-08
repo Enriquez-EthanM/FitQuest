@@ -1,4 +1,4 @@
-package com.example.fitquest.Module7
+package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
 import android.widget.Toast
@@ -6,22 +6,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,15 +30,13 @@ import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.dataclass.Workout
 import com.example.fitquest.helpers.ExerciseTable
-import com.example.fitquest.helpers.showToast
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun DetailsWorkout(navController: NavHostController, userProfile: MutableState<User?>) {
+fun DetailWorkout(navController: NavHostController, user: User?) {
     val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workouts")
-    val user = userProfile.value
     // Pass the workout object along with the navController to the functions
     Scaffold(
         topBar = {
@@ -76,7 +69,7 @@ fun DetailsWorkout(navController: NavHostController, userProfile: MutableState<U
                         color = TertiaryColor
                     )
 
-                    workout?.let {
+                    workout.let {
                         Row {
                             IconButton(onClick = { editWorkout(it, navController) }) {
                                 Icon(Icons.Default.Edit, contentDescription = "Edit", tint = TertiaryColor)
@@ -118,5 +111,5 @@ fun deleteWorkout(workout: Workout, navController: NavHostController, user: User
 
 fun editWorkout(workout: Workout, navController: NavHostController) {
     navController.currentBackStackEntry?.savedStateHandle?.set("workoutToEdit", workout)
-    navController.navigate(Screens.CreateWorkout.screen)
+    navController.navigate(Screens.EditWorkout.screen)
 }

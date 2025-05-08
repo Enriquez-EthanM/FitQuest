@@ -1,4 +1,4 @@
-package com.example.fitquest.Module7
+package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,8 +54,7 @@ import com.example.fitquest.ui.theme.White
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun CreateWorkout(navController: NavHostController, userProfile: MutableState<User?>) {
-    val user = userProfile.value//passed logged in user
+fun CreateWorkout(navController: NavHostController, user: User?) {
     val context = LocalContext.current
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -237,12 +235,7 @@ fun CreateWorkout(navController: NavHostController, userProfile: MutableState<Us
                                                     exercises = exerciseList,
                                                     days = selectedDays
                                                 )
-                                                uploadWorkout(
-                                                    newWorkout,
-                                                    context,
-                                                    navController,
-                                                    user
-                                                )
+                                                uploadWorkout(newWorkout, context, navController, user)
                                             } else {
                                                 showToast(
                                                     context,
