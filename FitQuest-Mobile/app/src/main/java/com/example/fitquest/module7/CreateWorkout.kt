@@ -21,7 +21,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,13 +44,12 @@ import com.example.fitquest.dataclass.User
 import com.example.fitquest.dataclass.Workout
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.DaySelector
-import com.example.fitquest.helpers.ExerciseTable
 import com.example.fitquest.helpers.showToast
+import com.example.fitquest.module7.module7Helpers.ExerciseTable
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
 
-@OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun CreateWorkout(navController: NavHostController, user: User?) {
@@ -97,7 +95,7 @@ fun CreateWorkout(navController: NavHostController, user: User?) {
                         modifier = Modifier
                             .fillMaxSize()
                             .weight(1f)
-                            .padding(innerPadding)
+                            .padding(14.dp)
                     ) {
                         item { //Text Fields here
                             CustomOutlinedTextField(
@@ -278,5 +276,4 @@ fun uploadWorkout(workout: Workout, context: Context, navController: NavHostCont
     }else{
         showToast(context, "Failed to retrieve User Information")
     }
-
 }

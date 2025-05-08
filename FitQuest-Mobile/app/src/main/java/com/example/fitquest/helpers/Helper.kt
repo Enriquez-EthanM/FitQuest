@@ -201,65 +201,7 @@ fun DayButton(
     }
 }
 
-@Composable
-fun ExerciseTable(exerciseList: List<Exercise>) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        val nameWeight = 0.50f
-        val setsWeight = 0.15f
-        val repsWeight = 0.15f
-        val weightWeight = 0.20f
-        Column(modifier = Modifier.padding(12.dp)) {
-            // Table Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Name", modifier = Modifier.weight(nameWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Sets", modifier = Modifier.weight(setsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Reps", modifier = Modifier.weight(repsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Weight", modifier = Modifier.weight(weightWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-            }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Table Content
-            exerciseList.forEachIndexed { index, exercise ->
-                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(backgroundColor)
-                        .padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(exercise.name, modifier = Modifier.weight(nameWeight), color = TertiaryColor)
-                    Text(exercise.sets.toString(), modifier = Modifier.weight(setsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
-                    Text(exercise.reps.toString(), modifier = Modifier.weight(repsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
-                    Text("${exercise.weight}", modifier = Modifier.weight(weightWeight), textAlign = TextAlign.Center, color = TertiaryColor, fontSize = 14.sp)
-                }
-            }
-
-            if (exerciseList.isEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    "No exercises added yet.",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    color = Color.Gray
-                )
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -457,18 +399,4 @@ fun CustomSearchOTF(
         maxLines = maxLines,
         singleLine = true
     )
-}
-
-
-@Composable
-fun <T : Parcelable> DetailScreenHandler(
-    navController: NavHostController,
-    key: String,
-    onDataAvailable: @Composable (State<T?>) -> Unit
-) {
-    // Access data from SavedStateHandle
-    val data = navController.previousBackStackEntry?.savedStateHandle?.get<T>(key)
-
-    // Show data when available
-    onDataAvailable((data ?: remember { mutableStateOf(null) }) as State<T?>)
 }
