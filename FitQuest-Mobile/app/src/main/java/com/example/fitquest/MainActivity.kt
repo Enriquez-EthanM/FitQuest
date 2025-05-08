@@ -32,7 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,7 +45,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.Navigation.Home
-import com.example.fitquest.viewmodels.MainViewModel
+import com.example.fitquest.module1.LoginScreen
+import com.example.fitquest.module1.Personalization
+import com.example.fitquest.module1.SignupScreen
+import com.example.fitquest.module4.Progress
 import com.example.fitquest.module7.CreateWorkout
 import com.example.fitquest.module7.DetailWorkout
 import com.example.fitquest.module7.EditWorkout
@@ -54,8 +59,7 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.White
-import com.example.fitquest.module1.LoginScreen
-import com.example.fitquest.module1.SignupScreen
+import com.example.fitquest.viewmodels.MainViewModel
 import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
@@ -123,7 +127,11 @@ class MainActivity : ComponentActivity() {
                             //Main navigation
                             composable(Screens.Home.screen){ Home(navController) }
 
-                            //Workouts Screens
+                            // Module 1
+                            composable(Screens.Personalization.screen) {  Personalization(navController)  }
+                            //Module 4
+                            composable(Screens.Progress.screen) {  Progress(navController)  }
+                            //Module 7
                             composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }
                             composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, user = userProfile) }
                             composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
@@ -137,19 +145,24 @@ class MainActivity : ComponentActivity() {
 }
 
 
-data class NavItem(
-    val icon: ImageVector,
-    val destination: String
-)
+sealed class NavItem(
+    open val destination: String
+) {
+    data class VectorIcon(val icon: ImageVector, override val destination: String) : NavItem(destination)
+    data class PainterIcon(val icon: Painter, override val destination: String) : NavItem(destination)
+}
+
 
 @Composable
 fun BottomNavBar(navController: NavController) {
     val navItems = listOf(
-        NavItem(Icons.Filled.Home, Screens.Home.screen),
-
+        NavItem.VectorIcon(Icons.Filled.Home, Screens.Home.screen),
+        NavItem.PainterIcon(painterResource(id = R.drawable.sprint_24px), Screens.WorkoutList.screen),
+        NavItem.PainterIcon(painterResource(id = R.drawable.baseline_timer_24), Screens.Progress.screen),
+        NavItem.PainterIcon(painterResource(id = R.drawable.settings_accessibility_24px), Screens.Personalization.screen)
     )
 
-    val selected = remember { mutableStateOf(Icons.Default.Home) }
+    val selected = remember { mutableStateOf(Screens.Home.screen) }
 
     BottomAppBar(
         containerColor = NavBarColor,
@@ -160,19 +173,28 @@ fun BottomNavBar(navController: NavController) {
         navItems.forEach { item ->
             IconButton(
                 onClick = {
-                    selected.value = item.icon
+                    selected.value = item.destination
                     navController.navigate(item.destination) {
                         popUpTo(0)
                     }
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                    tint = if (selected.value == item.icon) White else Color.DarkGray
-                )
+                when (item) {
+                    is NavItem.VectorIcon -> Icon(
+                        imageVector = item.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                        tint = if (selected.value == item.destination) White else Color.DarkGray
+                    )
+
+                    is NavItem.PainterIcon -> Icon(
+                        painter = item.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                        tint = if (selected.value == item.destination) White else Color.DarkGray
+                    )
+                }
             }
         }
     }
