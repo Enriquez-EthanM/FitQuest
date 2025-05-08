@@ -6,9 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -29,7 +31,7 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.dataclass.Workout
-import com.example.fitquest.helpers.ExerciseTable
+import com.example.fitquest.module7.module7Helpers.ExerciseTable
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
@@ -48,43 +50,68 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .fillMaxHeight()
                 .padding(innerPadding)
-                .background(PrimaryColor)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.Start
+                .background(PrimaryColor),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            workout?.let {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Exercises",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TertiaryColor
-                    )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+                    .padding(14.dp)
+            ) {
+                item {
+                    //Butang diri start workout button
+                    workout?.let {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Exercises",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TertiaryColor
+                            )
 
-                    workout.let {
-                        Row {
-                            IconButton(onClick = { editWorkout(it, navController) }) {
-                                Icon(Icons.Default.Edit, contentDescription = "Edit", tint = TertiaryColor)
-                            }
-                            IconButton(onClick = { deleteWorkout(it, navController, user) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red)
+                            workout.let {
+                                Row {
+                                    IconButton(onClick = { editWorkout(it, navController) }) {
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = "Edit",
+                                            tint = TertiaryColor
+                                        )
+                                    }
+                                    IconButton(onClick = {
+                                        deleteWorkout(
+                                            it,
+                                            navController,
+                                            user
+                                        )
+                                    }) {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Delete",
+                                            tint = Color.Red
+                                        )
+                                    }
+                                }
                             }
                         }
-                    }
+                        ExerciseTable(exerciseList = it.exercises)
+                    } ?: Text(
+                        text = "Workout data not found.",
+                        color = Color.Red
+                    )
                 }
-                ExerciseTable(exerciseList = it.exercises)
-            } ?: Text(
-                text = "Workout data not found.",
-                color = Color.Red
-            )
+            }
         }
     }
 }

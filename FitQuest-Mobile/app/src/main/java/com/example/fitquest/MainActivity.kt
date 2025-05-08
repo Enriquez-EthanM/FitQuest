@@ -168,7 +168,7 @@ fun BottomNavBar(navController: NavController) {
         containerColor = NavBarColor,
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp)
+            .height(100.dp)
     ) {
         navItems.forEach { item ->
             IconButton(

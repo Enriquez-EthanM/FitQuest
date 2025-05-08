@@ -1,0 +1,200 @@
+package com.example.fitquest.module7.module7Helpers
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.fitquest.dataclass.Exercise
+import com.example.fitquest.helpers.CustomOutlinedTextField
+import com.example.fitquest.ui.theme.TertiaryColor
+
+@Composable
+fun ExerciseTable(exerciseList: List<Exercise>) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        val nameWeight = 0.50f
+        val setsWeight = 0.15f
+        val repsWeight = 0.15f
+        val weightWeight = 0.20f
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Table Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Name", modifier = Modifier.weight(nameWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Sets", modifier = Modifier.weight(setsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Reps", modifier = Modifier.weight(repsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Weight", modifier = Modifier.weight(weightWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Table Content
+            exerciseList.forEachIndexed { index, exercise ->
+                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(backgroundColor)
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(exercise.name, modifier = Modifier.weight(nameWeight), color = TertiaryColor)
+                    Text(exercise.sets.toString(), modifier = Modifier.weight(setsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
+                    Text(exercise.reps.toString(), modifier = Modifier.weight(repsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
+                    Text("${exercise.weight}", modifier = Modifier.weight(weightWeight), textAlign = TextAlign.Center, color = TertiaryColor, fontSize = 14.sp)
+                }
+            }
+
+            if (exerciseList.isEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    "No exercises added yet.",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    color = Color.Gray
+                )
+            }
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditableExerciseTable(
+    exerciseList: MutableList<Exercise>,
+    onExerciseChange: (List<Exercise>) -> Unit
+) {
+    val nameWeight = 0.50f
+    val setsWeight = 0.15f
+    val repsWeight = 0.15f
+    val weightWeight = 0.20f
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Name", modifier = Modifier.weight(nameWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Sets", modifier = Modifier.weight(setsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Reps", modifier = Modifier.weight(repsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Weight", modifier = Modifier.weight(weightWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Editable Rows
+            exerciseList.forEachIndexed { index, exercise ->
+                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(backgroundColor)
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    CustomOutlinedTextField(
+                        value = exercise.name,
+                        onValueChange = {
+                            exerciseList[index] = exercise.copy(name = it)
+                            onExerciseChange(exerciseList.toList())
+                        },
+                        label = "Name",
+                        modifier = Modifier
+                            .weight(nameWeight)
+                            .padding(end = 4.dp)
+                    )
+                    CustomOutlinedTextField(
+                        value = exercise.sets.toString(),
+                        onValueChange = {
+                            val sets = it.toIntOrNull() ?: 0
+                            exerciseList[index] = exercise.copy(sets = sets)
+                            onExerciseChange(exerciseList.toList())
+                        },
+                        label = "Sets",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .weight(setsWeight)
+                            .padding(horizontal = 4.dp)
+                    )
+                    CustomOutlinedTextField(
+                        value = exercise.reps.toString(),
+                        onValueChange = {
+                            val reps = it.toIntOrNull() ?: 0
+                            exerciseList[index] = exercise.copy(reps = reps)
+                            onExerciseChange(exerciseList.toList())
+                        },
+                        label = "Reps",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .weight(repsWeight)
+                            .padding(horizontal = 4.dp)
+                    )
+                    CustomOutlinedTextField(
+                        value = exercise.weight.toString(),
+                        onValueChange = {
+                            val weight = it.toIntOrNull() ?: 0
+                            exerciseList[index] = exercise.copy(weight = weight)
+                            onExerciseChange(exerciseList.toList())
+                        },
+                        label = "Weight",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .weight(weightWeight)
+                            .padding(start = 4.dp)
+                    )
+                }
+            }
+
+            if (exerciseList.isEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    "No exercises added yet.",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    color = Color.Gray
+                )
+            }
+        }
+    }
+}
