@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Search
@@ -60,8 +61,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.navigation.NavHostController
+import com.example.fitquest.dataclass.Exercise
+import com.example.fitquest.ui.theme.Gray
+import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
@@ -137,27 +142,23 @@ fun showToast(context: Context, message: String) {
 
 @Composable
 fun DaySelector(selectedDays: SnapshotStateList<String>, onDaysSelected: (List<String>) -> Unit) {
-    // Map to convert abbreviated day to full day name
-    val daysOfWeek = mapOf(
+    val daysOfWeek = listOf(
+        "S" to "Sunday",   // First S = Sunday
         "M" to "Monday",
         "T" to "Tuesday",
         "W" to "Wednesday",
         "TH" to "Thursday",
         "F" to "Friday",
-        "SA" to "Saturday",
-        "SU" to "Sunday"
+        "S" to "Saturday"  // Second S = Saturday
     )
 
-    // LazyRow to display the day buttons
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Loop through daysOfWeek and create a button for each day
-        items(daysOfWeek.keys.toList()) { abbreviation ->
-            val fullDay = daysOfWeek[abbreviation]!!
+        items(daysOfWeek) { (abbreviation, fullDay) ->
             val isSelected = selectedDays.contains(fullDay)
 
             DayButton(
@@ -181,25 +182,84 @@ fun DayButton(
 ) {
     Button(
         onClick = {
-            // Add or remove day using a boolean
-            if (isSelected) {
-                selectedDays.remove(fullDay)
-            } else {
-                selectedDays.add(fullDay)
-            }
-            onDaysSelected(selectedDays)// Update the selected days list
+            if (isSelected) selectedDays.remove(fullDay) else selectedDays.add(fullDay)
+            onDaysSelected(selectedDays)
         },
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) TertiaryColor else Color.LightGray,
+            containerColor = if (isSelected) SecondaryColor else Gray,
             contentColor = Color.White
         ),
         shape = RoundedCornerShape(50),
-        modifier = Modifier.height(50.dp)
+        modifier = Modifier
+            .height(50.dp)
+            .padding(horizontal = 4.dp)
     ) {
-        Text(abbreviation) // Show abbreviation on button
+        Text(
+            text = abbreviation,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+        )
     }
 }
 
+@Composable
+fun ExerciseTable(exerciseList: List<Exercise>) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        val nameWeight = 0.50f
+        val setsWeight = 0.15f
+        val repsWeight = 0.15f
+        val weightWeight = 0.20f
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Table Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Name", modifier = Modifier.weight(nameWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Sets", modifier = Modifier.weight(setsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Reps", modifier = Modifier.weight(repsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Weight", modifier = Modifier.weight(weightWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Table Content
+            exerciseList.forEachIndexed { index, exercise ->
+                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(backgroundColor)
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(exercise.name, modifier = Modifier.weight(nameWeight), color = TertiaryColor)
+                    Text(exercise.sets.toString(), modifier = Modifier.weight(setsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
+                    Text(exercise.reps.toString(), modifier = Modifier.weight(repsWeight), textAlign = TextAlign.Center, color = TertiaryColor)
+                    Text("${exercise.weight}", modifier = Modifier.weight(weightWeight), textAlign = TextAlign.Center, color = TertiaryColor, fontSize = 14.sp)
+                }
+            }
+
+            if (exerciseList.isEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    "No exercises added yet.",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    color = Color.Gray
+                )
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,9 +270,6 @@ fun DatePickerField(
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
-    /*val selectedDate = datePickerState.selectedDateMillis?.let {
-        convertMillisToDate(it)
-    } ?: ""*/
 
     OutlinedTextField(
         value = selectedDate,
@@ -228,8 +285,10 @@ fun DatePickerField(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         colors = TextFieldDefaults.outlinedTextFieldColors(
-            focusedBorderColor = Color(0xFF0066FF),
-            unfocusedBorderColor = Color(0xFFD1D5DB)
+            focusedBorderColor = SecondaryColor,
+            unfocusedBorderColor = SecondaryColor,
+            focusedLabelColor = TertiaryColor,
+            unfocusedLabelColor = TertiaryColor
         )
     )
 
@@ -335,7 +394,7 @@ fun CustomOutlinedTextField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier.fillMaxWidth(),
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default, // Defaults to normal text input
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     maxLines: Int = 1,
 ) {
     OutlinedTextField(
@@ -346,8 +405,12 @@ fun CustomOutlinedTextField(
         shape = RoundedCornerShape(8.dp),
         keyboardOptions = keyboardOptions, // Uses default if not provided
         colors = TextFieldDefaults.outlinedTextFieldColors(
-            focusedBorderColor = Color(0xFF0066FF),
-            unfocusedBorderColor = Color(0xFFD1D5DB)
+            focusedTextColor = if (value.isNotEmpty()) SecondaryColor else White,
+            unfocusedTextColor = if (value.isNotEmpty()) SecondaryColor else Gray,
+            focusedBorderColor = SecondaryColor,
+            unfocusedBorderColor = SecondaryColor,
+            focusedLabelColor = SecondaryColor,
+            unfocusedLabelColor = SecondaryColor
         ),
         maxLines = maxLines,
     )
@@ -386,8 +449,10 @@ fun CustomSearchOTF(
             }
         },
         colors = TextFieldDefaults.outlinedTextFieldColors(
-            focusedBorderColor = Color(0xFF0066FF),
-            unfocusedBorderColor = Color(0xFFD1D5DB)
+            focusedBorderColor = SecondaryColor,
+            unfocusedBorderColor = SecondaryColor,
+            focusedLabelColor = TertiaryColor,
+            unfocusedLabelColor = TertiaryColor
         ),
         maxLines = maxLines,
         singleLine = true

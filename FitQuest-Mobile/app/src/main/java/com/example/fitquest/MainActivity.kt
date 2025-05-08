@@ -6,44 +6,56 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.Navigation.Home
-import com.example.fitquest.dataclass.User
+import com.example.fitquest.viewmodels.MainViewModel
+import com.example.fitquest.module7.CreateWorkout
+import com.example.fitquest.module7.DetailWorkout
+import com.example.fitquest.module7.EditWorkout
+import com.example.fitquest.module7.WorkoutList
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.White
-import com.example.fitquest.userauth.LoginScreen
-import com.example.fitquest.userauth.SignupScreen
-import com.example.fitquest.workoutfeature.CreateWorkout
-import com.example.fitquest.workoutfeature.WorkoutList
+import com.example.fitquest.module1.LoginScreen
+import com.example.fitquest.module1.SignupScreen
 import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
@@ -52,27 +64,12 @@ class MainActivity : ComponentActivity() {
         FirebaseApp.initializeApp(this)
         enableEdgeToEdge()
         setContent {
-            val uid = FirebaseHelper.auth.currentUser?.uid //Get current user globally
-            val userProfile = remember { mutableStateOf<User?>(null) }//hold the user profile data
-            var isLoading by remember { mutableStateOf(false) }
-
-            LaunchedEffect(uid) {
-                if (uid != null) {
-                    isLoading = true
-                    FirebaseHelper.databaseReference.child("users").child(uid).get()
-                        .addOnSuccessListener {
-                            userProfile.value = it.getValue(User::class.java)
-                            isLoading = false
-                        }
-                        .addOnFailureListener {
-                            // Handle error
-                            isLoading = false
-                        }
-                }
-            }
+            val viewModel: MainViewModel = viewModel()
+            val userProfile by viewModel.userProfile
+            val isLoading by viewModel.isLoading
 
             // Determine the start destination based on user profile availability
-            val startDestination = if (userProfile.value != null) {
+            val startDestination = if (userProfile != null) {
                 Screens.Home.screen  // or any other screen if the user is logged in
             } else {
                 Screens.Login.screen
@@ -107,7 +104,9 @@ class MainActivity : ComponentActivity() {
                         val bottomNavRoutes = listOf(
                             Screens.Home.screen,//Ari e butang ang mga screens nga ang bottom nav bar mo show sa screen
                             Screens.WorkoutList.screen,
-                            Screens.CreateWorkout.screen
+                            Screens.CreateWorkout.screen,
+                            Screens.DetailWorkout.screen,
+                            Screens.EditWorkout.screen
                         )
 
                         showBottomNav.value = currentRoute in bottomNavRoutes
@@ -125,8 +124,10 @@ class MainActivity : ComponentActivity() {
                             composable(Screens.Home.screen){ Home(navController) }
 
                             //Workouts Screens
-                            composable(Screens.WorkoutList.screen){ WorkoutList(navController, userProfile = userProfile) }
-                            composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, userProfile = userProfile) }
+                            composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }
+                            composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, user = userProfile) }
+                            composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
+                            composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
                         }
                     }
                 }
@@ -154,6 +155,7 @@ fun BottomNavBar(navController: NavController) {
         containerColor = NavBarColor,
         modifier = Modifier
             .fillMaxWidth()
+            .height(115.dp)
     ) {
         navItems.forEach { item ->
             IconButton(
@@ -173,5 +175,40 @@ fun BottomNavBar(navController: NavController) {
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CustomTopBar(
+    title: String,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    showBackButton: Boolean = true
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .background(NavBarColor)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (showBackButton) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TertiaryColor
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+        }
+        Text(
+            text = title.uppercase(),
+            color = White,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }

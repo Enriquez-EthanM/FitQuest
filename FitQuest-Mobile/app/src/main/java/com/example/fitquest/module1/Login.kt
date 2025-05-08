@@ -1,4 +1,4 @@
-package com.example.fitquest.userauth
+package com.example.fitquest.module1
 
 import android.util.Log
 import android.widget.Toast
@@ -31,10 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
@@ -115,28 +113,17 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
                         .addOnCompleteListener { task ->
                             if (task.isSuccessful) {
                                 val currentUser = auth.currentUser
-                                Log.d(
-                                    "LoginDebug",
-                                    "User logged in: ${currentUser?.uid}"
-                                ) // <-- Here
                                 currentUser?.uid?.let { uid ->
-                                    // Debugging the process of fetching the user profile
                                     Log.d("LoginDebug", "Fetching user profile for UID: $uid")
                                     FirebaseHelper.databaseReference
                                         .child("users")
                                         .child(uid)
                                         .get()
                                         .addOnSuccessListener { snapshot ->
-                                            Log.d("LoginDebug", "Raw snapshot: ${snapshot.value}")
                                             val user = snapshot.getValue(User::class.java)
-                                            Log.d("LoginDebug", "Parsed user profile: $user")
                                         }
                                         .addOnFailureListener { error ->
-                                            Log.e(
-                                                "LoginDebug",
-                                                "Failed to fetch user profile",
-                                                error
-                                            )
+                                            Toast.makeText(context, "Error Successful", Toast.LENGTH_SHORT).show()
                                         }
                                 }
                                 navController.navigate(Screens.Home.screen)
@@ -170,54 +157,13 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        //Signup Link
-        TextButton(onClick = {
+
+        TextButton(onClick = { //Signup Link
             navController.navigate(Screens.SignUp.screen)
         }) {
             Text("Don't have an account? Sign up", color = SecondaryColor )
         }
-
-        /*TextButton(onClick = {
-            val credentialManager = CredentialManager.create(context)
-
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setServerClientId(context.getString(R.string.default_web_client_id))
-                .setFilterByAuthorizedAccounts(false) // or true, depending on your UX
-                .build()
-
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
-
-            lifecycleOwner.lifecycleScope.launch {
-                try {
-                    val result = credentialManager.getCredential(
-                        request = request,
-                        context = context
-                    )
-
-                    val credential = result.credential
-                    handleSignIn(credential)
-
-                } catch (e: Exception) {
-                    Log.e("GoogleSignIn", "Error getting credential", e)
-                }
-            }
-        }) {
-            Text("Sign in with Google", color = SKyberYellow)
-        }*/
-
     }
 }
 
-
-
-
-
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    val navController = rememberNavController()
-    LoginScreen(navController = navController)
-}
 
