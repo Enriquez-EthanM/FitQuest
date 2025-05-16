@@ -1,6 +1,5 @@
 package com.example.fitquest.module7
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +19,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -36,25 +31,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.example.fitquest.CustomTopBar
-import com.example.fitquest.FirebaseHelper
-import com.example.fitquest.dataclass.Exercise
+import com.example.fitquest.module7.dataclass.Exercise
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.dataclass.Workout
+import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
-import com.example.fitquest.module7.module7Helpers.EditableExerciseTable
-import com.example.fitquest.module7.module7Helpers.ExerciseTable
+import com.example.fitquest.module7.functions.EditableExerciseTable
+import com.example.fitquest.module7.functions.updateWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.White
 
 @Composable
@@ -252,30 +242,4 @@ fun EditWorkout(navController: NavHostController, user: User?) {
     }
 }
 
-fun updateWorkout(
-    userId: String?,
-    workoutId: String,
-    updatedWorkout: Workout,
-    context: Context,
-    navController: NavController
-) {
-    if (userId.isNullOrEmpty()) {
-        showToast(context, "User ID missing")
-        return
-    }
-
-    FirebaseHelper.databaseReference
-        .child("users")
-        .child(userId)
-        .child("workouts")
-        .child(workoutId)
-        .setValue(updatedWorkout)
-        .addOnSuccessListener {
-            showToast(context, "Workout updated!")
-            navController.popBackStack()
-        }
-        .addOnFailureListener {
-            showToast(context, "Update failed")
-        }
-}
 

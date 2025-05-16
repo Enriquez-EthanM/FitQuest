@@ -1,7 +1,6 @@
 package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,11 +26,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.CustomTopBar
-import com.example.fitquest.FirebaseHelper
-import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.dataclass.Workout
-import com.example.fitquest.module7.module7Helpers.ExerciseTable
+import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module7.functions.ExerciseTable
+import com.example.fitquest.module7.functions.deleteWorkout
+import com.example.fitquest.module7.functions.editWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
@@ -64,7 +63,7 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
                     .padding(14.dp)
             ) {
                 item {
-                    //Butang diri start workout button
+                    //Button to start the workout
                     workout?.let {
                         Row(
                             modifier = Modifier
@@ -116,27 +115,4 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
     }
 }
 
-fun deleteWorkout(workout: Workout, navController: NavHostController, user: User?) {
-    val context = navController.context
-    if (user?.id != null) {
-        val workoutId = workout.id
-        if (workoutId.isNotEmpty()) {
-            FirebaseHelper.databaseReference.child("users").child(user.id).child("workouts")
-                .child(workoutId)
-                .removeValue()
-                .addOnSuccessListener {
-                    navController.popBackStack()
-                }
-                .addOnFailureListener {
-                    Toast.makeText(context, "Failed to delete workout", Toast.LENGTH_SHORT).show()
-                }
-        } else {
-            Toast.makeText(context, "Workout ID is empty", Toast.LENGTH_SHORT).show()
-        }
-    }
-}
 
-fun editWorkout(workout: Workout, navController: NavHostController) {
-    navController.currentBackStackEntry?.savedStateHandle?.set("workoutToEdit", workout)
-    navController.navigate(Screens.EditWorkout.screen)
-}
