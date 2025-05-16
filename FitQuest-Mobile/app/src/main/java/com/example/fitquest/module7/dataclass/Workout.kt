@@ -1,4 +1,4 @@
-package com.example.fitquest.dataclass
+package com.example.fitquest.module7.dataclass
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

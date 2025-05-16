@@ -34,7 +34,8 @@ import com.example.fitquest.CustomTopBar
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.dataclass.Workout
+import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module7.functions.WorkoutItem
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import kotlinx.coroutines.delay
@@ -138,19 +139,4 @@ fun WorkoutList(navController: NavHostController, user: User?) {
             }
         }
     }
-}
-@Composable//Should move this manmade caveman function to a halper file unya
-fun WorkoutItem(workout: Workout, navController: NavHostController) {
-    Text(
-        text = workout.name,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        color = TertiaryColor,
-        modifier = Modifier
-            .padding(16.dp)
-            .clickable {
-                navController.currentBackStackEntry?.savedStateHandle?.set("workouts", workout)
-                navController.navigate(Screens.DetailWorkout.screen)
-            }
-    )
 }

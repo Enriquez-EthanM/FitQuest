@@ -1,7 +1,6 @@
 package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,14 +37,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.FirebaseHelper
-import com.example.fitquest.Screens
-import com.example.fitquest.dataclass.Exercise
+import com.example.fitquest.module7.dataclass.Exercise
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.dataclass.Workout
+import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
-import com.example.fitquest.module7.module7Helpers.ExerciseTable
+import com.example.fitquest.module7.functions.ExerciseTable
+import com.example.fitquest.module7.functions.uploadWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
@@ -260,20 +259,3 @@ fun CreateWorkout(navController: NavHostController, user: User?) {
     }
 }
 
-fun uploadWorkout(workout: Workout, context: Context, navController: NavHostController, user: User) {
-    // Reference to the user's "workouts" node
-    if(user.id != null){
-        val userWorkoutsRef = FirebaseHelper.databaseReference.child("users").child(user.id).child("workouts").child(workout.id)  // Use workout.id as the key
-        userWorkoutsRef.setValue(workout)// put workout data inside the user's workouts node
-            .addOnSuccessListener {
-                showToast(context, "Workout Successfully created")// Show success toast when workout is uploaded successfully
-                navController.navigate(Screens.WorkoutList.screen)// Navigate to the workout list screen
-            }
-            .addOnFailureListener {
-                // Show failure toast if something goes wrong
-                showToast(context, "Failed to create Workout")
-            }
-    }else{
-        showToast(context, "Failed to retrieve User Information")
-    }
-}

@@ -1,6 +1,7 @@
-package com.example.fitquest.module7.module7Helpers
+package com.example.fitquest.module7.functions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,8 +23,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.fitquest.dataclass.Exercise
+import androidx.navigation.NavHostController
+import com.example.fitquest.Screens
 import com.example.fitquest.helpers.CustomOutlinedTextField
+import com.example.fitquest.module7.dataclass.Exercise
+import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @Composable
@@ -197,4 +201,20 @@ fun EditableExerciseTable(
             }
         }
     }
+}
+
+@Composable
+fun WorkoutItem(workout: Workout, navController: NavHostController) {
+    Text(
+        text = workout.name,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+        color = TertiaryColor,
+        modifier = Modifier
+            .padding(16.dp)
+            .clickable {
+                navController.currentBackStackEntry?.savedStateHandle?.set("workouts", workout)
+                navController.navigate(Screens.DetailWorkout.screen)
+            }
+    )
 }
