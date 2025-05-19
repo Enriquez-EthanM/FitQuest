@@ -1,13 +1,13 @@
 package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,227 +35,291 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.FirebaseHelper
-import com.example.fitquest.module7.dataclass.Exercise
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
-import com.example.fitquest.module7.functions.ExerciseTable
+import com.example.fitquest.module7.dataclass.Exercise
+import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module7.functions.EditableExerciseTable
 import com.example.fitquest.module7.functions.uploadWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
-
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun CreateWorkout(navController: NavHostController, user: User?) {
     val context = LocalContext.current
+
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     val selectedDays = remember { mutableStateListOf<String>() }
-    val exerciseList = remember { mutableStateListOf<Exercise>() } // Exercise List
+    val exerciseList = remember { mutableStateListOf<Exercise>() }
 
-    var exerciseName by remember { mutableStateOf("") }//Exercise object Inputs
+    var exerciseName by remember { mutableStateOf("") }
     var exerciseRep by remember { mutableStateOf("") }
     var exerciseWeight by remember { mutableStateOf("") }
     var exerciseSet by remember { mutableStateOf("") }
 
     if (user == null) {
-        // Show a loading spinner while waiting for user data
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = SecondaryColor)
-        }
+        LoadingScreen()
         return
-    } else {
-        Scaffold(
-            topBar = {
-                CustomTopBar(
-                    title = "Create Workout",
-                    navController = navController
-                )
-            }
-        ) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight()
-                        .padding(innerPadding)
-                        .background(PrimaryColor),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .weight(1f)
-                            .padding(14.dp)
-                    ) {
-                        item { //Text Fields here
-                            CustomOutlinedTextField(
-                                value = name,
-                                onValueChange = { name = it },
-                                label = "Workout Name",
-                            )
+    }
 
-                            Spacer(modifier = Modifier.height(12.dp))
+    Scaffold(
+        topBar = {
+            CustomTopBar(
+                title = "Create Workout",
+                navController = navController
+            )
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
+        }
+    ) {  innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(PrimaryColor)
+                    .padding(innerPadding)
+                    .padding(16.dp)
+            ) {
+                item {
+                    WorkoutNameField(name) { name = it }
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                            DaySelector(selectedDays = selectedDays) { updatedDays ->
-                                if (updatedDays.isEmpty()) {  //check cases for if the list is empty (can add debug logger later if mag error)
-                                    showToast(context, "Please select at least one day")
-                                }
-                            }
+                    DaySelectorSection(
+                        selectedDays = selectedDays,
+                        onDaysSelected = { updatedDays ->
+                            selectedDays.clear()
+                            selectedDays.addAll(updatedDays)
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                    WorkoutDescriptionField(description) { description = it }
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                            CustomOutlinedTextField(
-                                value = description,
-                                onValueChange = { description = it },
-                                label = "Description",
-                                maxLines = 5,
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                elevation = CardDefaults.cardElevation(4.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F9F9)),
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    CustomOutlinedTextField(
-                                        value = exerciseName,
-                                        onValueChange = { exerciseName = it },
-                                        label = "Exercise Name",
+                    ExerciseInputCard(
+                        exerciseName, exerciseSet, exerciseRep, exerciseWeight,
+                        onNameChange = { exerciseName = it },
+                        onSetChange = { exerciseSet = it },
+                        onRepChange = { exerciseRep = it },
+                        onWeightChange = { exerciseWeight = it },
+                        onAddExercise = {
+                            if (exerciseName.isNotEmpty() && exerciseRep.isNotEmpty() && exerciseWeight.isNotEmpty() && exerciseSet.isNotEmpty()) {
+                                exerciseList.add(
+                                    Exercise(
+                                        name = exerciseName,
+                                        weight = exerciseWeight.toIntOrNull() ?: 0,
+                                        reps = exerciseRep.toIntOrNull() ?: 0,
+                                        sets = exerciseSet.toIntOrNull() ?: 0
                                     )
-
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        CustomOutlinedTextField(
-                                            value = exerciseSet,
-                                            onValueChange = { exerciseSet = it },
-                                            label = "Sets",
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        CustomOutlinedTextField(
-                                            value = exerciseRep,
-                                            onValueChange = { exerciseRep = it },
-                                            label = "Reps",
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        CustomOutlinedTextField(
-                                            value = exerciseWeight,
-                                            onValueChange = { exerciseWeight = it },
-                                            label = "Weight",
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Button(
-                                        onClick = {
-                                            if (exerciseName.isNotEmpty() && exerciseRep.isNotEmpty() && exerciseWeight.isNotEmpty() && exerciseSet.isNotEmpty()) {
-                                                exerciseList.add(
-                                                    Exercise(
-                                                        name = exerciseName,
-                                                        weight = exerciseWeight.toIntOrNull() ?: 0,
-                                                        reps = exerciseRep.toIntOrNull() ?: 0,
-                                                        sets = exerciseSet.toIntOrNull() ?: 0
-                                                    )
-                                                )
-
-                                                exerciseName = ""
-                                                exerciseRep = ""
-                                                exerciseWeight = ""
-                                                exerciseSet = ""
-                                            } else {
-                                                showToast(context, "Please fill all fields")
-                                            }
-                                        },
-                                        modifier = Modifier.align(Alignment.End)
-                                            .fillMaxWidth(),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = SecondaryColor,
-                                            contentColor = White
-                                        )
-                                    ) {
-                                        Text("Add Exercise")
-                                    }
-
-                                }
+                                )
+                                exerciseName = ""
+                                exerciseRep = ""
+                                exerciseWeight = ""
+                                exerciseSet = ""
+                            } else {
+                                showToast(context, "Please fill all fields")
                             }
+                        }
+                    )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
+                    EditableExerciseTable(
+                        exerciseList = exerciseList,
+                        onExerciseChange = {
+                            exerciseList.clear()
+                            exerciseList.addAll(it)
+                        }
+                    )
 
-                            ExerciseTable(exerciseList)
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Button(//Create workout button
-                                modifier = Modifier
-                                    .height(70.dp)
-                                    .fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = SecondaryColor,
-                                    contentColor = PrimaryColor
-                                ),
-                                onClick = {
-                                    if (name.isNotEmpty() && description.isNotEmpty() && selectedDays.isNotEmpty() && exerciseList.isNotEmpty()) {
-                                        val userId = user.id
-                                        if (userId != null) {
-                                            val userWorkoutsRef = FirebaseHelper.databaseReference
-                                                .child("users")
-                                                .child(userId)
-                                            val workoutId = userWorkoutsRef.key
-
-                                            if (workoutId != null) {
-                                                val newWorkout = Workout(
-                                                    id = workoutId,
-                                                    uid = userId,
-                                                    name = name,
-                                                    description = description,
-                                                    exercises = exerciseList,
-                                                    days = selectedDays
-                                                )
-                                                uploadWorkout(newWorkout, context, navController, user)
-                                            } else {
-                                                showToast(
-                                                    context,
-                                                    "Failed to retrieve User Information"
-                                                )
-                                            }
-                                        } else {
-                                            showToast(context, "Failed to create workout")
-                                        }
-                                    } else {
-                                        showToast(context, "Please fill all fields")
-                                    }
-                                }
-                            ) {
-                                Text("Create Workouts")
-                            }
-
-                        } //end of main content column
-                    }//end of top level column
-
+                    CreateWorkoutButton(
+                        name, description, selectedDays, exerciseList, user, context, navController
+                    )
                 }
             }
 
     }
 }
 
+@Composable
+fun LoadingScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = SecondaryColor)
+    }
+}
+
+@Composable
+fun WorkoutNameField(value: String, onValueChange: (String) -> Unit) {
+    CustomOutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = "Workout Name"
+    )
+}
+
+@Composable
+fun DaySelectorSection(
+    selectedDays: MutableList<String>,
+    onDaysSelected: (List<String>) -> Unit,
+    onInvalidSelection: (() -> Unit)? = null
+) {
+    val context = LocalContext.current
+    DaySelector(
+        selectedDays = selectedDays,
+        onDaysSelected = { updatedDays ->
+            if (updatedDays.isEmpty()) {
+                onInvalidSelection?.invoke() ?: showToast(context, "Please select at least one day")
+            } else {
+                onDaysSelected(updatedDays)
+            }
+        }
+    )
+}
+
+@Composable
+fun WorkoutDescriptionField(value: String, onValueChange: (String) -> Unit) {
+    CustomOutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = "Description",
+        maxLines = 5,
+    )
+}
+
+@Composable
+fun ExerciseInputCard(
+    exerciseName: String,
+    exerciseSet: String,
+    exerciseRep: String,
+    exerciseWeight: String,
+    onNameChange: (String) -> Unit,
+    onSetChange: (String) -> Unit,
+    onRepChange: (String) -> Unit,
+    onWeightChange: (String) -> Unit,
+    onAddExercise: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(4.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F9F9)),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            CustomOutlinedTextField(
+                value = exerciseName,
+                onValueChange = onNameChange,
+                label = "Exercise Name"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CustomOutlinedTextField(
+                    value = exerciseSet,
+                    onValueChange = onSetChange,
+                    label = "Sets",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                CustomOutlinedTextField(
+                    value = exerciseRep,
+                    onValueChange = onRepChange,
+                    label = "Reps",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                CustomOutlinedTextField(
+                    value = exerciseWeight,
+                    onValueChange = onWeightChange,
+                    label = "Weight",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = onAddExercise,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SecondaryColor,
+                    contentColor = White
+                )
+            ) {
+                Text("Add Exercise")
+            }
+        }
+    }
+}
+
+@Composable
+fun CreateWorkoutButton(
+    name: String,
+    description: String,
+    selectedDays: List<String>,
+    exerciseList: List<Exercise>,
+    user: User,
+    context: Context,
+    navController: NavHostController
+) {
+    Button(
+        modifier = Modifier
+            .height(70.dp)
+            .fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = SecondaryColor,
+            contentColor = PrimaryColor
+        ),
+        onClick = {
+            if (name.isNotEmpty() && description.isNotEmpty() && selectedDays.isNotEmpty() && exerciseList.isNotEmpty()) {
+                val userId = user.id
+                if (userId != null) {
+                    val userWorkoutsRef = FirebaseHelper.databaseReference
+                        .child("users")
+                        .child(userId)
+                        .child("workouts")
+                    val newWorkoutRef = userWorkoutsRef.push()
+                    val workoutId = newWorkoutRef.key
+
+                    if (workoutId != null) {
+                        val newWorkout = Workout(
+                            id = workoutId,
+                            uid = userId,
+                            name = name,
+                            description = description,
+                            exercises = exerciseList,
+                            days = selectedDays
+                        )
+                        uploadWorkout(newWorkout, context, navController, user)
+                    } else {
+                        showToast(context, "Failed to retrieve User Information")
+                    }
+                } else {
+                    showToast(context, "Failed to create workout")
+                }
+            } else {
+                showToast(context, "Please fill all fields")
+            }
+        }
+    ) {
+        Text("Create Workouts")
+    }
+}

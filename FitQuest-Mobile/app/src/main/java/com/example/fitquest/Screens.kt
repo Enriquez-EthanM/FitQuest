@@ -13,6 +13,7 @@ sealed class Screens(val screen: String) {
     data object CreateWorkout: Screens("CreateWorkout")
     data object DetailWorkout: Screens("Workout Details")
     data object EditWorkout: Screens("EditWorkout")
+    data object WorkoutSession: Screens("WorkoutSession")
 
     data object Personalization: Screens("Personalization")
     data object Progress: Screens("Progress")

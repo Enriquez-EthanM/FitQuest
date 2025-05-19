@@ -9,6 +9,8 @@ import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.helpers.showToast
+import com.example.fitquest.module7.dataclass.CompletedExercise
+import com.example.fitquest.module7.dataclass.WorkoutLog
 
 
 fun uploadWorkout(workout: Workout, context: Context, navController: NavHostController, user: User) {
@@ -17,11 +19,10 @@ fun uploadWorkout(workout: Workout, context: Context, navController: NavHostCont
         val userWorkoutsRef = FirebaseHelper.databaseReference.child("users").child(user.id).child("workouts").child(workout.id)  // Use workout.id as the key
         userWorkoutsRef.setValue(workout)// put workout data inside the user's workouts node
             .addOnSuccessListener {
-                showToast(context, "Workout Successfully created")// Show success toast when workout is uploaded successfully
-                navController.navigate(Screens.WorkoutList.screen)// Navigate to the workout list screen
+                showToast(context, "Workout Successfully created")// success toast if successfully
+                navController.navigate(Screens.WorkoutList.screen)
             }
-            .addOnFailureListener {
-                // Show failure toast if something goes wrong
+            .addOnFailureListener { //failure toast if error
                 showToast(context, "Failed to create Workout")
             }
     }else{
@@ -76,4 +77,51 @@ fun updateWorkout(
         .addOnFailureListener {
             showToast(context, "Update failed")
         }
+}
+
+fun startWorkout(workout: Workout, navController: NavHostController) {
+    navController.currentBackStackEntry?.savedStateHandle?.set("workoutToStart", workout)
+    navController.navigate(Screens.WorkoutSession.screen)
+}
+
+fun logWorkoutSession(
+    workout: Workout,
+    completedSetsMap: Map<String, Int>,
+    context: Context,
+    navController: NavHostController,
+    user: User,
+    isCompleted: Boolean
+) {
+    if (user.id != null) {
+        val completedExercises = workout.exercises.map {
+            CompletedExercise(
+                name = it.name,
+                setsCompleted = completedSetsMap[it.name] ?: 0,
+                totalSets = it.sets
+            )
+        }
+
+        val workoutLog = WorkoutLog(
+            uid = user.id,
+            workoutId = workout.id,
+            workoutName = workout.name,
+            completedExercises = completedExercises,
+            isCompleted = isCompleted
+        )
+
+        val logRef = FirebaseHelper.databaseReference
+            .child("users").child(user.id)
+            .child("workoutLogs").child(workoutLog.id)
+
+        logRef.setValue(workoutLog)
+            .addOnSuccessListener {
+                showToast(context, "Congratulations on completing your workout!")
+                navController.navigate(Screens.WorkoutList.screen) // navigate on success
+            }
+            .addOnFailureListener {
+                showToast(context, "Failed to log workout")
+            }
+    } else {
+        showToast(context, "Failed to retrieve User Information")
+    }
 }

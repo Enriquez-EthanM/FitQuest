@@ -102,45 +102,45 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
         //Login Button
         Button(
             onClick = {
-                val auth = FirebaseHelper.auth
-                val trimmedEmail = email.trim()
-                val trimmedPassword = password.trim()
+                    val auth = FirebaseHelper.auth
+                    val trimmedEmail = email.trim()
+                    val trimmedPassword = password.trim()
 
-                if (email.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(context, "Please fill in all fields", Toast.LENGTH_SHORT).show()
-                } else {
-                    auth.signInWithEmailAndPassword(trimmedEmail, trimmedPassword)
-                        .addOnCompleteListener { task ->
-                            if (task.isSuccessful) {
-                                val currentUser = auth.currentUser
-                                currentUser?.uid?.let { uid ->
-                                    Log.d("LoginDebug", "Fetching user profile for UID: $uid")
-                                    FirebaseHelper.databaseReference
-                                        .child("users")
-                                        .child(uid)
-                                        .get()
-                                        .addOnSuccessListener { snapshot ->
-                                            val user = snapshot.getValue(User::class.java)
-                                        }
-                                        .addOnFailureListener { error ->
-                                            Toast.makeText(context, "Error Successful", Toast.LENGTH_SHORT).show()
-                                        }
+                    if (email.isEmpty() || password.isEmpty()) {
+                        Toast.makeText(context, "Please fill in all fields", Toast.LENGTH_SHORT).show()
+                    } else {
+                        auth.signInWithEmailAndPassword(trimmedEmail, trimmedPassword)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    val currentUser = auth.currentUser
+                                    currentUser?.uid?.let { uid ->
+                                        Log.d("LoginDebug", "Fetching user profile for UID: $uid")
+                                        FirebaseHelper.databaseReference
+                                            .child("users").child(uid).get()
+                                            .addOnSuccessListener { snapshot ->
+                                                val user = snapshot.getValue(User::class.java)
+                                                if (user != null) {
+                                                    Log.d("LoginDebug", "User data retrieved: $user")
+                                                    navController.navigate(Screens.Home.screen)
+                                                    Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
+                                                } else {
+                                                    Log.e("LoginDebug", "User data is null")
+                                                    Toast.makeText(context, "Failed to retrieve user data", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                            .addOnFailureListener { error ->
+                                                Log.e("LoginDebug", "Error fetching user data: ${error.message}")
+                                                Toast.makeText(context, "Error retrieving user data", Toast.LENGTH_SHORT).show()
+                                            }
+                                    }
+                                } else {
+                                    val exception = task.exception
+                                    val errorMessage = exception?.message ?: "An error occurred"
+                                    Toast.makeText(context, "Login Failed. $errorMessage", Toast.LENGTH_SHORT).show()
                                 }
-                                navController.navigate(Screens.Home.screen)
-                                Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT)
-                                    .show()
-                            } else {
-                                val exception = task.exception
-                                val errorMessage = exception?.message ?: "An error occurred"
-                                Toast.makeText(
-                                    context,
-                                    "Login Failed. $errorMessage",
-                                    Toast.LENGTH_SHORT
-                                ).show()
                             }
-                        }
-                }
-            },
+                    }
+                },
 
             colors = ButtonDefaults.buttonColors(
                 containerColor = TertiaryColor,
