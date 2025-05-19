@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
@@ -45,6 +46,7 @@ import kotlinx.coroutines.delay
 fun WorkoutList(navController: NavHostController, user: User?) {
     val allWorkouts = remember { mutableStateListOf<Workout>() } // user Workouts
     var isLoading by remember { mutableStateOf(true) }
+
     LaunchedEffect(Unit) {
         if (user != null) {
             FirebaseHelper.databaseReference.child("users").child(user.id.toString())
@@ -72,9 +74,13 @@ fun WorkoutList(navController: NavHostController, user: User?) {
     Scaffold(
         topBar = {
             CustomTopBar(
-                title = "Create Workout",
-                navController = navController
+                title = "Workouts",
+                navController = navController,
+                showBackButton = false,
             )
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
         }
     ) { innerPadding ->
         Column(
@@ -93,7 +99,7 @@ fun WorkoutList(navController: NavHostController, user: User?) {
                 item {
                     // Create new Workout+ item
                     Text(
-                        text = "Create new Workout+",
+                        text = "Create new Workout",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = TertiaryColor,

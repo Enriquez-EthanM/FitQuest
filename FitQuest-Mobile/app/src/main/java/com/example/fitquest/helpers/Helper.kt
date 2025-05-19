@@ -35,6 +35,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,13 +48,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -133,15 +134,15 @@ fun showToast(context: Context, message: String) {
 
 
 @Composable
-fun DaySelector(selectedDays: SnapshotStateList<String>, onDaysSelected: (List<String>) -> Unit) {
+fun DaySelector(selectedDays: List<String>, onDaysSelected: (List<String>) -> Unit) {
     val daysOfWeek = listOf(
-        "S" to "Sunday",   // First S = Sunday
+        "S" to "Sunday",
         "M" to "Monday",
         "T" to "Tuesday",
         "W" to "Wednesday",
         "TH" to "Thursday",
         "F" to "Friday",
-        "S" to "Saturday"  // Second S = Saturday
+        "S" to "Saturday"
     )
 
     LazyRow(
@@ -157,8 +158,14 @@ fun DaySelector(selectedDays: SnapshotStateList<String>, onDaysSelected: (List<S
                 abbreviation = abbreviation,
                 fullDay = fullDay,
                 isSelected = isSelected,
-                selectedDays = selectedDays,
-                onDaysSelected = onDaysSelected
+                onToggle = {
+                    val updatedDays = if (isSelected) {
+                        selectedDays - fullDay
+                    } else {
+                        selectedDays + fullDay
+                    }
+                    onDaysSelected(updatedDays)
+                }
             )
         }
     }
@@ -169,14 +176,10 @@ fun DayButton(
     abbreviation: String,
     fullDay: String,
     isSelected: Boolean,
-    selectedDays: SnapshotStateList<String>,
-    onDaysSelected: (List<String>) -> Unit
+    onToggle: () -> Unit
 ) {
     Button(
-        onClick = {
-            if (isSelected) selectedDays.remove(fullDay) else selectedDays.add(fullDay)
-            onDaysSelected(selectedDays)
-        },
+        onClick = onToggle,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isSelected) SecondaryColor else Gray,
             contentColor = Color.White
@@ -330,6 +333,7 @@ fun CustomOutlinedTextField(
     modifier: Modifier = Modifier.fillMaxWidth(),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     maxLines: Int = 1,
+    textStyle: TextStyle = LocalTextStyle.current
 ) {
     OutlinedTextField(
         value = value,

@@ -278,6 +278,7 @@ fun SignupScreen(navController: NavHostController){
                                                     Toast.makeText(context, "Registration Successful", Toast.LENGTH_SHORT).show()
                                                     navController.navigate(Screens.Login.screen)
                                                 } else {
+                                                    auth.currentUser?.delete()
                                                     Toast.makeText(context, "Failed to save user data", Toast.LENGTH_SHORT).show()
                                                 }
                                             }
@@ -321,15 +322,6 @@ fun SignupScreen(navController: NavHostController){
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun SignUpPreview() {
-    val navController = rememberNavController()
-    SignupScreen(navController = navController)
-}
-
-
-
 ///for genders
 @Composable
 fun RadioButtonGenders(
@@ -362,7 +354,7 @@ fun RadioButtonGenders(
                     onClick = null ,
                     colors = RadioButtonDefaults.colors(
                         selectedColor = SecondaryColor,
-                        unselectedColor = Color.White,
+                        unselectedColor = SecondaryColor,
                     )
                 )
 

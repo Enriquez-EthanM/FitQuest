@@ -9,13 +9,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -97,36 +104,56 @@ fun EditableExerciseTable(
     exerciseList: MutableList<Exercise>,
     onExerciseChange: (List<Exercise>) -> Unit
 ) {
-    val nameWeight = 0.50f
+    val nameWeight = 0.35f      // Reduced name width
     val setsWeight = 0.15f
     val repsWeight = 0.15f
-    val weightWeight = 0.20f
+    val weightWeight = 0.15f
+    val deleteWeight = 0.10f
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
+            .padding(vertical = 8.dp),  // Reduced vertical padding
+        shape = RoundedCornerShape(8.dp), // Smaller corner radius
+        elevation = CardDefaults.cardElevation(2.dp), // Reduced elevation
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            // Header
+        Column(modifier = Modifier.padding(8.dp)) { // Reduced padding
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 4.dp), // Reduced vertical padding
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Name", modifier = Modifier.weight(nameWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Sets", modifier = Modifier.weight(setsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Reps", modifier = Modifier.weight(repsWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
-                Text("Weight", modifier = Modifier.weight(weightWeight), fontWeight = FontWeight.SemiBold, color = TertiaryColor)
+                Text("Name",
+                    modifier = Modifier.weight(nameWeight),
+                    fontWeight = FontWeight.SemiBold,
+                    color = TertiaryColor,
+                    fontSize = 12.sp // Smaller font size
+                )
+                Text("Sets",
+                    modifier = Modifier.weight(setsWeight),
+                    fontWeight = FontWeight.SemiBold,
+                    color = TertiaryColor,
+                    fontSize = 12.sp
+                )
+                Text("Reps",
+                    modifier = Modifier.weight(repsWeight),
+                    fontWeight = FontWeight.SemiBold,
+                    color = TertiaryColor,
+                    fontSize = 12.sp
+                )
+                Text("Kg",
+                    modifier = Modifier.weight(weightWeight),
+                    fontWeight = FontWeight.SemiBold,
+                    color = TertiaryColor,
+                    fontSize = 12.sp
+                )
+                Spacer(modifier = Modifier.weight(deleteWeight))
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
 
-            // Editable Rows
             exerciseList.forEachIndexed { index, exercise ->
                 val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
 
@@ -134,8 +161,9 @@ fun EditableExerciseTable(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(backgroundColor)
-                        .padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     CustomOutlinedTextField(
                         value = exercise.name,
@@ -143,10 +171,11 @@ fun EditableExerciseTable(
                             exerciseList[index] = exercise.copy(name = it)
                             onExerciseChange(exerciseList.toList())
                         },
-                        label = "Name",
+                        label = "",
                         modifier = Modifier
                             .weight(nameWeight)
-                            .padding(end = 4.dp)
+                            .padding(end = 2.dp),
+                        textStyle = LocalTextStyle.current.copy(fontSize = 12.sp)
                     )
                     CustomOutlinedTextField(
                         value = exercise.sets.toString(),
@@ -155,11 +184,12 @@ fun EditableExerciseTable(
                             exerciseList[index] = exercise.copy(sets = sets)
                             onExerciseChange(exerciseList.toList())
                         },
-                        label = "Sets",
+                        label = "",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
                             .weight(setsWeight)
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = 2.dp),
+                        textStyle = LocalTextStyle.current.copy(fontSize = 12.sp)
                     )
                     CustomOutlinedTextField(
                         value = exercise.reps.toString(),
@@ -168,11 +198,12 @@ fun EditableExerciseTable(
                             exerciseList[index] = exercise.copy(reps = reps)
                             onExerciseChange(exerciseList.toList())
                         },
-                        label = "Reps",
+                        label = "",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
                             .weight(repsWeight)
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = 2.dp),
+                        textStyle = LocalTextStyle.current.copy(fontSize = 12.sp)
                     )
                     CustomOutlinedTextField(
                         value = exercise.weight.toString(),
@@ -181,22 +212,40 @@ fun EditableExerciseTable(
                             exerciseList[index] = exercise.copy(weight = weight)
                             onExerciseChange(exerciseList.toList())
                         },
-                        label = "Weight",
+                        label = "",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
                             .weight(weightWeight)
-                            .padding(start = 4.dp)
+                            .padding(horizontal = 2.dp),
+                        textStyle = LocalTextStyle.current.copy(fontSize = 12.sp)
                     )
+                    IconButton(
+                        onClick = {
+                            exerciseList.removeAt(index)
+                            onExerciseChange(exerciseList.toList())
+                        },
+                        modifier = Modifier
+                            .weight(deleteWeight)
+                            .size(24.dp) // Smaller icon button
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete exercise",
+                            tint = Color.Red,
+                            modifier = Modifier.size(16.dp) // Smaller icon
+                        )
+                    }
                 }
             }
 
             if (exerciseList.isEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "No exercises added yet.",
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
-                    color = Color.Gray
+                    color = Color.Gray,
+                    fontSize = 12.sp
                 )
             }
         }

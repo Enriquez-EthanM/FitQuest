@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.Screens
 import com.example.fitquest.ui.theme.PrimaryColor
@@ -32,6 +33,9 @@ fun Home(navController: NavHostController){
                 navController = navController,
                 showBackButton = false,
             )
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
         }
     ){ innerPadding ->
        Column(
@@ -41,15 +45,7 @@ fun Home(navController: NavHostController){
            verticalArrangement = Arrangement.Center,
            horizontalAlignment = Alignment.CenterHorizontally
        ){
-           Button(
-               onClick ={navController.navigate(Screens.WorkoutList.screen)},
-                modifier = Modifier
-                     .height(100.dp)
-                     .fillMaxWidth()
-                     .padding(15.dp)
-           ){
-                Text("Create A workout")
-           }
+
        }
     }
 }

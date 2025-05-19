@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.module7.dataclass.Exercise
 import com.example.fitquest.dataclass.User
@@ -83,6 +84,9 @@ fun EditWorkout(navController: NavHostController, user: User?) {
                 title = "Edit Workout",
                 navController = navController
             )
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
         }
     ) { innerPadding ->
         Column(
