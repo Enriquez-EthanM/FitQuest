@@ -91,7 +91,13 @@ fun CreateWorkout(navController: NavHostController, user: User?) {
                     WorkoutNameField(name) { name = it }
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    DaySelectorSection(selectedDays)
+                    DaySelectorSection(
+                        selectedDays = selectedDays,
+                        onDaysSelected = { updatedDays ->
+                            selectedDays.clear()
+                            selectedDays.addAll(updatedDays)
+                        }
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
 
                     WorkoutDescriptionField(description) { description = it }
@@ -165,15 +171,21 @@ fun WorkoutNameField(value: String, onValueChange: (String) -> Unit) {
 
 @Composable
 fun DaySelectorSection(
-    selectedDays: List<String>,
+    selectedDays: MutableList<String>,
+    onDaysSelected: (List<String>) -> Unit,
     onInvalidSelection: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    DaySelector(selectedDays = selectedDays) { updatedDays ->
-        if (updatedDays.isEmpty()) {
-            onInvalidSelection?.invoke() ?: showToast(context, "Please select at least one day")
+    DaySelector(
+        selectedDays = selectedDays,
+        onDaysSelected = { updatedDays ->
+            if (updatedDays.isEmpty()) {
+                onInvalidSelection?.invoke() ?: showToast(context, "Please select at least one day")
+            } else {
+                onDaysSelected(updatedDays)
+            }
         }
-    }
+    )
 }
 
 @Composable

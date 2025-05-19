@@ -3,11 +3,13 @@ package com.example.fitquest.helpers
 import android.content.Context
 import android.icu.text.SimpleDateFormat
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import com.example.fitquest.ui.theme.Gray
 import com.example.fitquest.ui.theme.PrimaryColor
@@ -134,26 +137,28 @@ fun showToast(context: Context, message: String) {
 
 
 @Composable
-fun DaySelector(selectedDays: List<String>, onDaysSelected: (List<String>) -> Unit) {
+fun DaySelector(
+    selectedDays: List<String>,
+    onDaysSelected: (List<String>) -> Unit
+) {
     val daysOfWeek = listOf(
         "S" to "Sunday",
         "M" to "Monday",
         "T" to "Tuesday",
         "W" to "Wednesday",
-        "TH" to "Thursday",
+        "T" to "Thursday",
         "F" to "Friday",
         "S" to "Saturday"
     )
 
-    LazyRow(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        items(daysOfWeek) { (abbreviation, fullDay) ->
+        daysOfWeek.forEach { (abbreviation, fullDay) ->
             val isSelected = selectedDays.contains(fullDay)
-
             DayButton(
                 abbreviation = abbreviation,
                 fullDay = fullDay,
@@ -181,21 +186,24 @@ fun DayButton(
     Button(
         onClick = onToggle,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) SecondaryColor else Gray,
-            contentColor = Color.White
+            containerColor = if (isSelected) SecondaryColor else PrimaryColor,
+            contentColor = if (isSelected) White else SecondaryColor,
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = SecondaryColor
         ),
         shape = RoundedCornerShape(50),
-        modifier = Modifier
-            .height(50.dp)
-            .padding(horizontal = 4.dp)
+        modifier = Modifier.size(44.dp),
+        contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = abbreviation,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            fontSize = 12.sp
         )
     }
 }
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)

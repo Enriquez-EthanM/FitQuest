@@ -1,6 +1,8 @@
 package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,11 +12,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,19 +29,22 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
 import com.example.fitquest.Screens
+import com.example.fitquest.dataclass.User
 import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module7.functions.logWorkoutSession
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun WorkoutSession(navController: NavHostController) {
+fun WorkoutSession(navController: NavHostController, user: User?) {
     val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workoutToStart")
-
+    val completedSetsMap = remember(workout) { workout?.exercises?.associate { it.name to it.sets } ?: emptyMap() }
     val exercises = workout?.exercises ?: emptyList()
-
-    var currentIndex by remember { mutableStateOf(0) }
+    var currentIndex by remember { mutableIntStateOf(0) }
     val currentExercise = exercises.getOrNull(currentIndex)
 
-    var completedSets by remember { mutableStateOf(0) }
+    var completedSets by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -54,6 +60,8 @@ fun WorkoutSession(navController: NavHostController) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
+                .background(PrimaryColor)
                 .padding(16.dp)
         ) {
             if (currentExercise != null) {
@@ -61,25 +69,22 @@ fun WorkoutSession(navController: NavHostController) {
                     text = "Exercise: ${currentExercise.name}",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    color = TertiaryColor
                 )
 
                 Text(
-                    text = "Weight: ${currentExercise.weight} kg",
+                    text = "${currentExercise.sets} Sets, With ${currentExercise.reps} Reps at ${currentExercise.weight}kg",
                     fontSize = 18.sp,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-
-                Text(
-                    text = "Reps per Set: ${currentExercise.reps}",
-                    fontSize = 18.sp,
-                    modifier = Modifier.padding(bottom = 4.dp)
+                    modifier = Modifier.padding(bottom = 4.dp),
+                    color = TertiaryColor
                 )
 
                 Text(
                     text = "Sets Completed: $completedSets / ${currentExercise.sets}",
                     fontSize = 16.sp,
-                    modifier = Modifier.padding(bottom = 12.dp)
+                    modifier = Modifier.padding(bottom = 12.dp),
+                    color = TertiaryColor
                 )
 
                 // Track individual set completion with checkboxes
@@ -94,9 +99,13 @@ fun WorkoutSession(navController: NavHostController) {
                                 if (i == completedSets + 1) completedSets++
                                 else if (i == completedSets) completedSets--
                             },
-                            enabled = i == completedSets + 1 || i == completedSets
+                            enabled = i == completedSets + 1 || i == completedSets,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = TertiaryColor,
+                                uncheckedColor = TertiaryColor
+                            )
                         )
-                        Text("Set $i")
+                        Text("Set $i", color = TertiaryColor)
                     }
                 }
 
@@ -125,7 +134,16 @@ fun WorkoutSession(navController: NavHostController) {
 
                 Button(
                     onClick = {
-                        navController.popBackStack(Screens.WorkoutList.screen, false)
+                        if (user != null && workout != null) {
+                            logWorkoutSession(
+                                workout = workout,
+                                completedSetsMap = completedSetsMap,
+                                context = navController.context,
+                                navController = navController,
+                                user = user, // Replace with actual user object
+                                isCompleted = true
+                            )
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {

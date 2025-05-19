@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -29,26 +31,26 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.BottomNavBar
 import com.example.fitquest.CustomTopBar
-import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.module7.functions.ExerciseTable
 import com.example.fitquest.module7.functions.deleteWorkout
 import com.example.fitquest.module7.functions.editWorkout
+import com.example.fitquest.module7.functions.startWorkout
+import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun DetailWorkout(navController: NavHostController, user: User?) {
-    val workout = navController.previousBackStackEntry
-        ?.savedStateHandle
-        ?.get<Workout>("workouts")
+    val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workouts")
 
     Scaffold(
         topBar = {
             CustomTopBar(
-                title = workout?.name ?: "Workout Details",
+                title = "Workout Details",
                 navController = navController
             )
         },
@@ -63,11 +65,10 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            item{
+            item {
                 workout?.let {
-                    WorkoutHeader(it)
+                    WorkoutHeader(it, navController)
                     WorkoutDescription(it)
-                    WorkoutActions(it, navController)
                     WorkoutExercises(it, navController, user)
                 } ?: Text(
                     text = "Workout data not found.",
@@ -79,108 +80,137 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
     }
 }
 
-fun startWorkout(workout: Workout, navController: NavHostController) {
-    navController.currentBackStackEntry?.savedStateHandle?.set("workoutToStart", workout)
-    navController.navigate(Screens.WorkoutSession.screen)
-}
 @Composable
-fun WorkoutHeader(workout: Workout) {
-    Column(modifier = Modifier.padding(bottom = 16.dp)) {
-        Text(
-            text = workout.name,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = TertiaryColor
-        )
-        Text(
-            text = workout.days.joinToString(", "),
-            fontSize = 14.sp,
-            color = TertiaryColor,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
-@Composable
-fun WorkoutDescription(workout: Workout) {
-    if (workout.description.isNotEmpty()) {
-        Column(modifier = Modifier.padding(bottom = 16.dp)) {
-            Text(
-                text = "Description",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TertiaryColor,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                text = workout.description,
-                fontSize = 14.sp,
-                color = TertiaryColor
-            )
-        }
-    }
-}
-@Composable
-fun WorkoutActions(workout: Workout, navController: NavHostController) {
-    Row(
+fun WorkoutHeader(workout: Workout, navController: NavHostController) {
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
+        colors = CardDefaults.cardColors(containerColor = PrimaryColor),
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
-        IconButton(
-            onClick = { startWorkout(workout, navController) },
-            modifier = Modifier
-                .background(color = TertiaryColor, shape = CircleShape)
-                .size(48.dp)
+        Column(
+            modifier = Modifier.padding(16.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = "Start Workout",
-                tint = PrimaryColor,
-                modifier = Modifier.size(24.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = workout.name,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
+                    )
+                    Text(
+                        text = workout.days.joinToString(" · "),
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                IconButton(
+                    onClick = { startWorkout(workout, navController) },
+                    modifier = Modifier
+                        .background(NavBarColor, shape = CircleShape)
+                        .size(56.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = "Start Workout",
+                        tint = PrimaryColor,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
         }
     }
 }
+
+@Composable
+fun WorkoutDescription(workout: Workout) {
+    if (workout.description.isNotEmpty()) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            colors = CardDefaults.cardColors(containerColor = PrimaryColor),
+            elevation = CardDefaults.cardElevation(4.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "Description",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TertiaryColor,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                Text(
+                    text = workout.description,
+                    fontSize = 16.sp,
+                    color = TertiaryColor,
+                    lineHeight = 24.sp
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun WorkoutExercises(workout: Workout, navController: NavHostController, user: User?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = PrimaryColor),
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
-        Text(
-            text = "Exercises",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = TertiaryColor
-        )
-        Row {
-            IconButton(
-                onClick = { editWorkout(workout, navController) },
-                modifier = Modifier.size(40.dp)
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit",
-                    tint = TertiaryColor
+                Text(
+                    text = "Exercises",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TertiaryColor
                 )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = { editWorkout(workout, navController) },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(NavBarColor, CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            tint = PrimaryColor
+                        )
+                    }
+                    IconButton(
+                        onClick = { deleteWorkout(workout, navController, user) },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(NavBarColor, CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete",
+                            tint = PrimaryColor
+                        )
+                    }
+                }
             }
-            IconButton(
-                onClick = { deleteWorkout(workout, navController, user) },
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
-                    tint = Color.Red
-                )
-            }
+            ExerciseTable(exerciseList = workout.exercises)
         }
     }
-
-    ExerciseTable(exerciseList = workout.exercises)
 }
+
+

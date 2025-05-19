@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 
-class MainViewModel : ViewModel() {
+class UserViewModel : ViewModel() {
     private val _userProfile = mutableStateOf<User?>(null)
     val userProfile: State<User?> get() = _userProfile
 
