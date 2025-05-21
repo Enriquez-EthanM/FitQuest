@@ -1,7 +1,6 @@
 package com.example.fitquest.module7
 
 import android.annotation.SuppressLint
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,10 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.fitquest.BottomNavBar
-import com.example.fitquest.CustomTopBar
-import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module7.dataclass.Workout
 import com.example.fitquest.module7.functions.logWorkoutSession
 import com.example.fitquest.ui.theme.PrimaryColor
