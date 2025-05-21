@@ -35,11 +35,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.example.fitquest.BottomNavBar
-import com.example.fitquest.CustomTopBar
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomOutlinedTextField
+import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module7.dataclass.Exercise
@@ -49,6 +49,7 @@ import com.example.fitquest.module7.functions.uploadWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
+
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun CreateWorkout(navController: NavHostController, user: User?) {

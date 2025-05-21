@@ -1,12 +1,14 @@
 package com.example.fitquest
 
 sealed class Screens(val screen: String) {
-    //Auth Screens
+    //Auth Screens & User management module 1
     data object Login : Screens("Login")
     data object SignUp : Screens("Signup")
+    data object Personalization: Screens("Personalization")
 
     //Navbar screens
     data object Home: Screens("Home")
+
 
     //Workout screens module 7.1
     data object WorkoutList: Screens("WorkoutList")
@@ -14,7 +16,6 @@ sealed class Screens(val screen: String) {
     data object DetailWorkout: Screens("Workout Details")
     data object EditWorkout: Screens("EditWorkout")
     data object WorkoutSession: Screens("WorkoutSession")
-
-    data object Personalization: Screens("Personalization")
+    //Logs screens module 7.2
     data object Progress: Screens("Progress")
 }

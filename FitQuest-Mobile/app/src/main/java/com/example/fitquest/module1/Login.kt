@@ -121,7 +121,9 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
                                                 val user = snapshot.getValue(User::class.java)
                                                 if (user != null) {
                                                     Log.d("LoginDebug", "User data retrieved: $user")
-                                                    navController.navigate(Screens.Home.screen)
+                                                    navController.navigate(Screens.Home.screen){
+                                                        popUpTo(0)
+                                                    }
                                                     Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     Log.e("LoginDebug", "User data is null")

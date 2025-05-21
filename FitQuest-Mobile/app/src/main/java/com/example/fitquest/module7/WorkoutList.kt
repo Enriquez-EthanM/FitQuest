@@ -22,10 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.fitquest.BottomNavBar
-import com.example.fitquest.CustomTopBar
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.module7.functions.WorkoutItem
 import com.example.fitquest.module7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
@@ -47,13 +46,6 @@ fun WorkoutList(navController: NavHostController, user: User?) {
     }
 
     Scaffold(
-        topBar = {
-            CustomTopBar(
-                title = "Workouts",
-                navController = navController,
-                showBackButton = false,
-            )
-        },
         bottomBar = {
             BottomNavBar(navController = navController)
         }

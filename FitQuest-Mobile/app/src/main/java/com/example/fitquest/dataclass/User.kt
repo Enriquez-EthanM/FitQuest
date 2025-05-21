@@ -2,6 +2,7 @@ package com.example.fitquest.dataclass
 
 data class User(
     val id: String? = "",
+    val profileImageBase64: String? = "",
     val firstname: String? = "",
     val lastname: String? = "",
     val password: String? = "",
