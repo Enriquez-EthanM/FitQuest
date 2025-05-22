@@ -10,5 +10,6 @@ data class User(
     val email: String? = "",
     val gender: String? = "",
     val role: String? = "",
+    val attendanceGoal: Int = 4
     //Add List of Workouts later val workoutsList: List<Workout>? = null
 )

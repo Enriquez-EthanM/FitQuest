@@ -1,4 +1,4 @@
-package com.example.fitquest.module7.dataclass
+package com.example.fitquest.module6and7.dataclass
 
 import java.util.UUID
 
@@ -9,11 +9,13 @@ data class WorkoutLog(
     val workoutName: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val completedExercises: List<CompletedExercise> = emptyList(),
-    val isCompleted: Boolean = false
+    val completed: Boolean = false
 )
 
 data class CompletedExercise(
-    val name: String,
-    val setsCompleted: Int,
-    val totalSets: Int
+    val name: String = "",
+    val setsCompleted: Int = 0,
+    val totalSets: Int = 0,
+    val reps: Int = 0,
+    val weight: Double = 0.0
 )

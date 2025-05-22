@@ -1,4 +1,4 @@
-package com.example.fitquest.module7
+package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
@@ -32,11 +32,11 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
-import com.example.fitquest.module7.dataclass.Workout
-import com.example.fitquest.module7.functions.ExerciseTable
-import com.example.fitquest.module7.functions.deleteWorkout
-import com.example.fitquest.module7.functions.editWorkout
-import com.example.fitquest.module7.functions.startWorkout
+import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.functions.ExerciseTable
+import com.example.fitquest.module6and7.functions.deleteWorkout
+import com.example.fitquest.module6and7.functions.editWorkout
+import com.example.fitquest.module6and7.functions.startWorkout
 import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor

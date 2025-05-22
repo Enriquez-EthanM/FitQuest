@@ -1,4 +1,4 @@
-package com.example.fitquest.module7
+package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
@@ -15,8 +15,10 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,8 +30,8 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
-import com.example.fitquest.module7.dataclass.Workout
-import com.example.fitquest.module7.functions.logWorkoutSession
+import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.functions.logWorkoutSession
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
@@ -38,11 +40,20 @@ import com.example.fitquest.ui.theme.TertiaryColor
 fun WorkoutSession(navController: NavHostController, user: User?) {
     val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workoutToStart")
     val completedSetsMap = remember(workout) { workout?.exercises?.associate { it.name to it.sets } ?: emptyMap() }
+    val repsMap = remember { mutableStateMapOf<String, Int>() }
+    val weightMap = remember { mutableStateMapOf<String, Double>() }
     val exercises = workout?.exercises ?: emptyList()
     var currentIndex by remember { mutableIntStateOf(0) }
     val currentExercise = exercises.getOrNull(currentIndex)
 
     var completedSets by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(workout) {
+        workout?.exercises?.forEach {
+            repsMap[it.name] = it.reps
+            weightMap[it.name] = it.weight.toDouble()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -136,10 +147,12 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
+                                repsMap = repsMap,
+                                weightMap = weightMap,
                                 context = navController.context,
                                 navController = navController,
-                                user = user, // Replace with actual user object
-                                isCompleted = true
+                                user = user,
+                                completed = true
                             )
                         }
                     },
