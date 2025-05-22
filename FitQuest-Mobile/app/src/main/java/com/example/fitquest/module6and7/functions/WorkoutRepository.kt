@@ -1,4 +1,4 @@
-package com.example.fitquest.module7.functions
+package com.example.fitquest.module6and7.functions
 
 import android.content.Context
 import android.widget.Toast
@@ -7,10 +7,10 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.helpers.showToast
-import com.example.fitquest.module7.dataclass.CompletedExercise
-import com.example.fitquest.module7.dataclass.WorkoutLog
+import com.example.fitquest.module6and7.dataclass.CompletedExercise
+import com.example.fitquest.module6and7.dataclass.WorkoutLog
 
 
 fun uploadWorkout(workout: Workout, context: Context, navController: NavHostController, user: User) {
@@ -87,17 +87,22 @@ fun startWorkout(workout: Workout, navController: NavHostController) {
 fun logWorkoutSession(
     workout: Workout,
     completedSetsMap: Map<String, Int>,
+    repsMap: Map<String, Int>,
+    weightMap: Map<String, Double>,
     context: Context,
     navController: NavHostController,
     user: User,
-    isCompleted: Boolean
+    completed: Boolean
 ) {
     if (user.id != null) {
         val completedExercises = workout.exercises.map {
+            val name = it.name
             CompletedExercise(
-                name = it.name,
-                setsCompleted = completedSetsMap[it.name] ?: 0,
-                totalSets = it.sets
+                name = name,
+                setsCompleted = completedSetsMap[name] ?: 0,
+                totalSets = it.sets,
+                reps = repsMap[name] ?: it.reps,
+                weight = weightMap[name] ?: it.weight.toDouble()
             )
         }
 
@@ -106,7 +111,7 @@ fun logWorkoutSession(
             workoutId = workout.id,
             workoutName = workout.name,
             completedExercises = completedExercises,
-            isCompleted = isCompleted
+            completed = completed
         )
 
         val logRef = FirebaseHelper.databaseReference
@@ -116,7 +121,7 @@ fun logWorkoutSession(
         logRef.setValue(workoutLog)
             .addOnSuccessListener {
                 showToast(context, "Congratulations on completing your workout!")
-                navController.navigate(Screens.WorkoutList.screen) // navigate on success
+                navController.navigate(Screens.WorkoutList.screen)
             }
             .addOnFailureListener {
                 showToast(context, "Failed to log workout")
@@ -124,4 +129,26 @@ fun logWorkoutSession(
     } else {
         showToast(context, "Failed to retrieve User Information")
     }
+}
+
+fun updateAttendanceGoalInDb(
+    userId: String,
+    newGoal: Int,
+    context: Context,
+    onSuccess: () -> Unit = {},
+    onFailure: (Exception) -> Unit = {}
+) {
+    FirebaseHelper.databaseReference
+        .child("users")
+        .child(userId)
+        .child("attendanceGoal")
+        .setValue(newGoal)
+        .addOnSuccessListener {
+            showToast(context, "Attendance goal updated")
+            onSuccess()
+        }
+        .addOnFailureListener { exception ->
+            showToast(context, "Failed to update attendance goal")
+            onFailure(exception)
+        }
 }

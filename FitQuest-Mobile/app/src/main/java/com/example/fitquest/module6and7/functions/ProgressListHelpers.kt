@@ -1,0 +1,115 @@
+package com.example.fitquest.module6and7.functions
+
+import android.icu.text.SimpleDateFormat
+import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.dataclass.WorkoutLog
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+
+fun getStartOfWeekMillis(): Long {
+    val calendar = Calendar.getInstance().apply {
+        set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    return calendar.timeInMillis
+}
+
+fun getEndOfWeekMillis(): Long {
+    val calendar = Calendar.getInstance().apply {
+        set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
+        add(Calendar.DAY_OF_WEEK, 6)
+        set(Calendar.HOUR_OF_DAY, 23)
+        set(Calendar.MINUTE, 59)
+        set(Calendar.SECOND, 59)
+        set(Calendar.MILLISECOND, 999)
+    }
+    return calendar.timeInMillis
+}
+
+fun millisToDayOfWeek(millis: Long): String {
+    val calendar = Calendar.getInstance().apply {
+        timeInMillis = millis
+    }
+    return SimpleDateFormat("EEEE", Locale.getDefault()).format(calendar.time)
+}
+
+fun getCurrentWeekBounds(): Pair<Long, Long> {
+    val calendar = Calendar.getInstance()
+    calendar.firstDayOfWeek = Calendar.SUNDAY
+    calendar.timeZone = TimeZone.getTimeZone("Asia/Manila")
+
+    calendar.set(Calendar.HOUR_OF_DAY, 0)
+    calendar.set(Calendar.MINUTE, 0)
+    calendar.set(Calendar.SECOND, 0)
+    calendar.set(Calendar.MILLISECOND, 0)
+    calendar.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+    val startOfWeek = calendar.timeInMillis
+
+    calendar.add(Calendar.DAY_OF_WEEK, 6)
+    calendar.set(Calendar.HOUR_OF_DAY, 23)
+    calendar.set(Calendar.MINUTE, 59)
+    calendar.set(Calendar.SECOND, 59)
+    calendar.set(Calendar.MILLISECOND, 999)
+    val endOfWeek = calendar.timeInMillis
+
+    return Pair(startOfWeek, endOfWeek)
+}
+
+fun getDayOfWeekFromTimestamp(timestamp: Long): String {
+    val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Manila"))
+    calendar.timeInMillis = timestamp
+    return SimpleDateFormat("EEEE", Locale.getDefault()).format(calendar.time)
+}
+
+
+fun calculateAttendanceRate(
+    workouts: List<Workout>,
+    workoutLogs: List<WorkoutLog>,
+    startOfWeek: Long,
+    endOfWeek: Long,
+    attendanceGoal: Int
+): Int {
+    val completedDays = workoutLogs
+        .filter { it.timestamp in startOfWeek..endOfWeek && it.completed }
+        .map { millisToDayOfWeek(it.timestamp) }
+        .distinct()
+
+    if (attendanceGoal <= 0) return 0
+
+    return ((completedDays.size.toFloat() / attendanceGoal) * 100).toInt().coerceIn(0, 100)
+}
+
+fun calculateStrengthScore(
+    workouts: List<Workout>,
+    workoutLogs: List<WorkoutLog>,
+    startOfWeek: Long,
+    endOfWeek: Long
+): Int {
+    val logsThisWeek = workoutLogs.filter { it.timestamp in startOfWeek..endOfWeek && it.completed }
+
+    var totalWeightLifted = 0f
+    var totalSets = 0
+
+    logsThisWeek.forEach { log ->
+        val workout = workouts.find { it.id == log.workoutId } ?: return@forEach
+
+        log.completedExercises.forEach { completed ->
+            val exercise = workout.exercises.find { it.name.equals(completed.name, ignoreCase = true) }
+            if (exercise != null) {
+                totalWeightLifted += (exercise.weight * completed.setsCompleted)
+                totalSets += completed.setsCompleted
+            }
+        }
+    }
+
+    if (totalSets == 0) return 0
+
+    val averageWeightPerSet = totalWeightLifted / totalSets
+    val strengthScore = (averageWeightPerSet / 100f) * 100
+
+    return strengthScore.toInt().coerceIn(0, 100)
+}

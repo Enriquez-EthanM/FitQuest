@@ -1,10 +1,12 @@
 package com.example.fitquest.viewmodels
 
+import android.content.Context
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.module6and7.functions.updateAttendanceGoalInDb
 
 class UserViewModel : ViewModel() {
     private val _userProfile = mutableStateOf<User?>(null)
@@ -17,7 +19,24 @@ class UserViewModel : ViewModel() {
         fetchUserProfile()
     }
 
-    private fun fetchUserProfile() {
+
+    fun updateAttendanceGoal(newGoal: Int, context: Context) {
+        val userId = _userProfile.value?.id ?: return
+        updateAttendanceGoalInDb(
+            userId = userId,
+            newGoal = newGoal,
+            context = context,
+            onSuccess = {
+                // Optionally update local user state
+                _userProfile.value = _userProfile.value?.copy(attendanceGoal = newGoal)
+            },
+            onFailure = {
+                // Handle failure if needed
+            }
+        )
+    }
+
+    fun fetchUserProfile() {
         val uid = FirebaseHelper.auth.currentUser?.uid
         if (uid != null) {
             _isLoading.value = true

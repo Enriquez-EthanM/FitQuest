@@ -1,27 +1,41 @@
-package com.example.fitquest.module7.functions
+package com.example.fitquest.module6and7.functions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,8 +47,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.helpers.CustomOutlinedTextField
-import com.example.fitquest.module7.dataclass.Exercise
-import com.example.fitquest.module7.dataclass.Workout
+import com.example.fitquest.module6and7.dataclass.Exercise
+import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @Composable
@@ -267,3 +282,173 @@ fun WorkoutItem(workout: Workout, navController: NavHostController) {
             }
     )
 }
+
+@Composable
+fun DayIndicator(day: String, completed: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .border(
+                width = 1.dp,
+                color = TertiaryColor,
+                shape = CircleShape
+            )
+            .background(
+                color = if (completed) NavBarColor else Color.LightGray,
+                shape = CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = day.take(1),
+            color = if (completed) Color.White else TertiaryColor,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Bold
+            )
+        )
+    }
+}
+
+@Composable
+fun SetAttendanceGoalDialog(
+    currentGoal: Int,
+    onDismiss: () -> Unit,
+    onSave: (Int) -> Unit
+) {
+    var newGoal by remember { mutableStateOf(currentGoal) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Set Weekly Attendance Goal") },
+        text = {
+            Column {
+                Text("Choose how many times per week you aim to work out.")
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Goal: $newGoal times/week")
+                    Spacer(Modifier.width(16.dp))
+                    Slider(
+                        value = newGoal.toFloat(),
+                        onValueChange = { newGoal = it.toInt() },
+                        valueRange = 1f..7f,
+                        steps = 5
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(newGoal) }) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+fun AttendanceRateCard(attendanceRate: Int) {
+    Card(
+        modifier = Modifier
+            .padding(14.dp)
+            .size(165.dp),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceAround
+        ) {//Cave man implementation of visualizing attendance
+            Box(contentAlignment = Alignment.Center) { // Background grey circle
+                CircularProgressIndicator(
+                    progress = 1f,
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = Color.LightGray
+                )
+                CircularProgressIndicator(// Progress circle
+                    progress = { attendanceRate / 100f },
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = NavBarColor
+                )
+                Text(
+                    text = "$attendanceRate%",
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
+                    )
+                )
+            }
+
+            Text(
+                text = "Attendance Score",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TertiaryColor,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
+
+@Composable
+fun StrengthScoreCard(strengthScore: Int){
+    Card(
+        modifier = Modifier
+            .padding(14.dp)
+            .size(165.dp),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceAround
+        ) {//Cave man implementation of visualizing attendance
+            Box(contentAlignment = Alignment.Center) { // Background grey circle
+                CircularProgressIndicator(
+                    progress = 1f,
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = Color.LightGray
+                )
+                CircularProgressIndicator(// Progress circle
+                    progress = { strengthScore / 100f },
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = NavBarColor
+                )
+                Text(
+                    text = "$strengthScore%",
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
+                    )
+                )
+            }
+
+            Text(
+                text = "Strength Score",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TertiaryColor,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
+//TODO CONSISTENCY SCORE CARD AND PLATEAU DETECTION CARD
+//TODO TAB 2 WORKOUT LOG ITEM SAME AS WORKOUTITEM

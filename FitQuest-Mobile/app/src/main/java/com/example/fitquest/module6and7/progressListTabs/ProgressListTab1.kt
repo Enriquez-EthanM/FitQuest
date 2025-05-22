@@ -1,0 +1,189 @@
+package com.example.fitquest.module6and7.progressListTabs
+
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fitquest.dataclass.User
+import com.example.fitquest.module6and7.functions.AttendanceRateCard
+import com.example.fitquest.module6and7.functions.DayIndicator
+import com.example.fitquest.module6and7.functions.SetAttendanceGoalDialog
+import com.example.fitquest.module6and7.functions.StrengthScoreCard
+import com.example.fitquest.module6and7.functions.calculateAttendanceRate
+import com.example.fitquest.module6and7.functions.calculateStrengthScore
+import com.example.fitquest.module6and7.functions.getCurrentWeekBounds
+import com.example.fitquest.module6and7.functions.getDayOfWeekFromTimestamp
+import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
+import com.example.fitquest.ui.theme.NavBarColor
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.viewmodels.UserViewModel
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+fun WeeklyProgressTab(
+    user: User?,
+    workoutViewModel: WorkoutViewModel = viewModel(),
+    workoutLogViewModel: WorkoutLogViewModel = viewModel(),
+    userViewModel: UserViewModel = viewModel(),
+) {
+    val daysOfWeek = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    val workouts = workoutViewModel.workouts
+    val workoutLogs = workoutLogViewModel.logs
+    LaunchedEffect(user?.id) {
+        user?.id?.let {
+            Log.d("ProgressTab", "Fetching data for userId: $it")
+            workoutViewModel.fetchWorkouts(it)
+            workoutLogViewModel.fetchWorkoutLogs(it)
+        } ?: Log.d("ProgressTab", "User ID is null — skipping fetch.")
+    }
+
+    // Manually count the week boundaries because idk how to setup proper timezones change later
+    val (startOfWeek, endOfWeek) = getCurrentWeekBounds()
+
+    // Fetch and Filter completed workouts this week only
+    val completedDaysThisWeek = workoutLogViewModel.logs
+        .filter { it.completed && it.timestamp in startOfWeek..endOfWeek }
+        .map { getDayOfWeekFromTimestamp(it.timestamp) }
+        .distinct()
+
+    // Calculate scores
+    val attendanceRate = calculateAttendanceRate(
+        workouts,
+        workoutLogs,
+        startOfWeek,
+        endOfWeek,
+        user?.attendanceGoal ?: 3
+    )
+    val strengthScore = calculateStrengthScore(workouts, workoutLogs, startOfWeek, endOfWeek)
+
+    var showGoalDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Weekly Attendance",
+                style = MaterialTheme.typography.titleLarge,
+                color = TertiaryColor,
+                fontWeight = FontWeight.Bold
+            )
+
+            Button(
+                onClick = { showGoalDialog = true },
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .height(36.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SecondaryColor,
+                    contentColor = PrimaryColor
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 2.dp,
+                    pressedElevation = 4.dp
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Goal",
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Goal: ${user?.attendanceGoal ?: 3}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+            if (showGoalDialog) {
+                SetAttendanceGoalDialog(
+                    currentGoal = user?.attendanceGoal ?: 3,
+                    onDismiss = { showGoalDialog = false },
+                    onSave = { newGoal ->
+                        showGoalDialog = false
+                        userViewModel.updateAttendanceGoal(newGoal, context)
+                    }
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                daysOfWeek.forEach { day ->
+                    val completed = completedDaysThisWeek.contains(day)
+                    DayIndicator(day = day, completed = completed)
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 32.dp)
+            ) {
+                Text(
+                    "Progress and Analytics",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = TertiaryColor,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                Row() {
+                    AttendanceRateCard(attendanceRate)
+                    StrengthScoreCard(strengthScore)
+                }
+            }
+        }
+}

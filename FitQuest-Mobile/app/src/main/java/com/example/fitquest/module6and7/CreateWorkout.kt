@@ -1,4 +1,4 @@
-package com.example.fitquest.module7
+package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -42,10 +42,10 @@ import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
-import com.example.fitquest.module7.dataclass.Exercise
-import com.example.fitquest.module7.dataclass.Workout
-import com.example.fitquest.module7.functions.EditableExerciseTable
-import com.example.fitquest.module7.functions.uploadWorkout
+import com.example.fitquest.module6and7.dataclass.Exercise
+import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.functions.EditableExerciseTable
+import com.example.fitquest.module6and7.functions.uploadWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
