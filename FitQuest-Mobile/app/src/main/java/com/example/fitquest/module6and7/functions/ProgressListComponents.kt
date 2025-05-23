@@ -1,5 +1,6 @@
 package com.example.fitquest.module6and7.functions
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,8 +50,12 @@ import com.example.fitquest.Screens
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.module6and7.dataclass.Exercise
 import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.dataclass.WorkoutLog
 import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ExerciseTable(exerciseList: List<Exercise>) {
@@ -451,4 +456,43 @@ fun StrengthScoreCard(strengthScore: Int){
 }
 
 //TODO CONSISTENCY SCORE CARD AND PLATEAU DETECTION CARD
-//TODO TAB 2 WORKOUT LOG ITEM SAME AS WORKOUTITEM
+@Composable
+fun WorkoutLogItem(workoutLog: WorkoutLog) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable { expanded = !expanded },
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(workoutLog.timestamp)),
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = TertiaryColor
+            )
+            Text(
+                text = workoutLog.workoutName,
+                fontSize = 16.sp,
+                color = TertiaryColor
+            )
+
+            // Expandable Section
+            AnimatedVisibility(visible = expanded) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    workoutLog.completedExercises.forEach { exercise ->
+                        Text(
+                            text = "• ${exercise.name}: ${exercise.setsCompleted}/${exercise.totalSets} sets, ${exercise.reps} reps at ${exercise.weight} kg",
+                            fontSize = 14.sp,
+                            color = TertiaryColor
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
