@@ -12,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -47,7 +48,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
 
     LaunchedEffect(Unit) {
         workoutViewModel.fetchWorkouts(user?.id ?: return@LaunchedEffect)
-        workoutLogViewModel.fetchWorkoutLogs(user.id ?: return@LaunchedEffect)
+        workoutLogViewModel.fetchWorkoutLogs(user.id)
         userViewModel.fetchUserProfile()
     }
 
@@ -86,7 +87,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
                     containerColor = PrimaryColor,
                     contentColor = SecondaryColor,
                     indicator = { tabPositions ->
-                        TabRowDefaults.Indicator(
+                        SecondaryIndicator(
                             modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab.value]),
                             height = 2.dp,
                             color = SecondaryColor
@@ -126,7 +127,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
                         workoutLogViewModel = workoutLogViewModel,
                         userViewModel = userViewModel,
                     )
-                    1 -> LoggedWorkoutHistoryTab(workoutLogViewModel = workoutLogViewModel) // p
+                    1 -> LoggedWorkoutHistoryTab(user = userProfile,workoutLogViewModel = workoutLogViewModel) // p
                 }
             }
         }

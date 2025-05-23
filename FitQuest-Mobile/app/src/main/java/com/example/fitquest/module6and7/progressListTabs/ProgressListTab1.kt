@@ -3,7 +3,6 @@ package com.example.fitquest.module6and7.progressListTabs
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,7 +45,6 @@ import com.example.fitquest.module6and7.functions.getCurrentWeekBounds
 import com.example.fitquest.module6and7.functions.getDayOfWeekFromTimestamp
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
-import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor

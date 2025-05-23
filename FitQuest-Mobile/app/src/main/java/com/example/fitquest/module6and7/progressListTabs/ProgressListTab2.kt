@@ -1,25 +1,84 @@
 package com.example.fitquest.module6and7.progressListTabs
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fitquest.dataclass.User
+import com.example.fitquest.module6and7.functions.WorkoutLogItem
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun LoggedWorkoutHistoryTab(
+    user: User?,
     workoutLogViewModel: WorkoutLogViewModel = viewModel()
-    ){
-    val workoutLogs = workoutLogViewModel.logs
-    Scaffold(){ innerPadding->
-        LazyColumn(
+) {
+    val workoutLogs = workoutLogViewModel.logs.sortedBy { it.timestamp }
+    val isLoading = workoutLogViewModel.isLoading.value
+    val errorMessage = workoutLogViewModel.errorMessage.value
+
+    LaunchedEffect(user?.id) {
+        if (workoutLogs.isEmpty() && !user?.id.isNullOrBlank()) {
+            if (user != null) {
+                user.id?.let { workoutLogViewModel.fetchWorkoutLogs(it) }
+            }
+        }
+    }
+
+    Scaffold { innerPadding ->
+        Column(
             modifier = Modifier
-                .padding(innerPadding)
+                .fillMaxSize()
+                .background(PrimaryColor)
         ) {
-            item {
-                //TODO add Log item and loop function to get all of users logged workouts
+            when {
+                isLoading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = SecondaryColor)
+                    }
+                }
+                !errorMessage.isNullOrEmpty() -> {
+                    Text(
+                        text = errorMessage ?: "Unknown error",
+                        color = Color.Red,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+                workoutLogs.isEmpty() -> {
+                    Text(
+                        text = "No workout logs found.",
+                        color = Color.White,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        items(workoutLogs.reversed()) { log ->
+                            WorkoutLogItem(workoutLog = log)
+                        }
+                    }
+                }
             }
         }
     }
