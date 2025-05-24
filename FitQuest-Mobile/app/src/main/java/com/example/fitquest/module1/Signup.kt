@@ -38,11 +38,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
@@ -110,7 +108,7 @@ fun SignupScreen(navController: NavHostController){
                         .weight(1f)
                         .clip(RoundedCornerShape(40.dp))
                         .background(Color.White),
-                    colors = TextFieldDefaults.textFieldColors(
+                    colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = SecondaryColor,
                         unfocusedIndicatorColor = SecondaryColor,
                         focusedLabelColor = SecondaryColor,
@@ -130,7 +128,7 @@ fun SignupScreen(navController: NavHostController){
                         .weight(1f)
                         .clip(RoundedCornerShape(40.dp))
                         .background(Color.White),
-                    colors = TextFieldDefaults.textFieldColors(
+                    colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = SecondaryColor,
                         unfocusedIndicatorColor = SecondaryColor,
                         focusedLabelColor = SecondaryColor,
@@ -151,7 +149,7 @@ fun SignupScreen(navController: NavHostController){
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(40.dp))
                     .background(Color.White),
-                colors = TextFieldDefaults.textFieldColors(
+                colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = SecondaryColor,
                     unfocusedIndicatorColor = SecondaryColor,
                     focusedLabelColor = SecondaryColor,
@@ -171,7 +169,7 @@ fun SignupScreen(navController: NavHostController){
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(40.dp))
                     .background(Color.White),
-                colors = TextFieldDefaults.textFieldColors(
+                colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = SecondaryColor,
                     unfocusedIndicatorColor = SecondaryColor,
                     focusedLabelColor = SecondaryColor,
@@ -191,7 +189,7 @@ fun SignupScreen(navController: NavHostController){
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(40.dp))
                     .background(Color.White),
-                colors = TextFieldDefaults.textFieldColors(
+                colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = SecondaryColor,
                     unfocusedIndicatorColor = SecondaryColor,
                     focusedLabelColor = SecondaryColor,
@@ -222,7 +220,7 @@ fun SignupScreen(navController: NavHostController){
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(40.dp))
                     .background(Color.White),
-                colors = TextFieldDefaults.textFieldColors(
+                colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = SecondaryColor,
                     unfocusedIndicatorColor = SecondaryColor,
                     focusedLabelColor = SecondaryColor,
@@ -232,7 +230,6 @@ fun SignupScreen(navController: NavHostController){
 
             Spacer(modifier = Modifier.height(15.dp))
 
-            //Radio Group diri
             RadioButtonGenders(
                 modifier = Modifier.padding(16.dp),
                 gender = gender,
@@ -271,20 +268,9 @@ fun SignupScreen(navController: NavHostController){
                                             gender = gender,
                                             role = role,
                                         )
-
-                                        database.child("users").child(uid).setValue(user)
-                                            .addOnCompleteListener { dbTask ->
-                                                if (dbTask.isSuccessful) {
-                                                    Toast.makeText(context, "Registration Successful", Toast.LENGTH_SHORT).show()
-                                                    navController.navigate(Screens.Login.screen)
-                                                } else {
-                                                    auth.currentUser?.delete()
-                                                    Toast.makeText(context, "Failed to save user data", Toast.LENGTH_SHORT).show()
-                                                }
-                                            }
-                                    } else {
-                                        Toast.makeText(context, "Failed to get user ID", Toast.LENGTH_SHORT).show()
+                                        userRegistration(database, auth, user, context, navController)
                                     }
+
                                 } else {
                                     val errorMessage = task.exception?.message ?: "Registration failed."
                                     Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()

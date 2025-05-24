@@ -1,4 +1,4 @@
-package com.example.fitquest.module6and7.functions
+package com.example.fitquest.module6and7
 
 import android.content.Context
 import android.widget.Toast
