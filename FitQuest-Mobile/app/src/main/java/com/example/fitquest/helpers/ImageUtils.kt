@@ -9,7 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.fitquest.R
 import java.io.ByteArrayOutputStream
 
 object ImageUtils {
@@ -38,7 +41,8 @@ object ImageUtils {
 @Composable
 fun Base64Image(
     base64String: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    placeholder: Painter = painterResource(id = R.drawable.baseline_person_24) // Your default image
 ) {
     if (!base64String.isNullOrEmpty()) {
         val bitmap = remember(base64String) {
@@ -49,10 +53,20 @@ fun Base64Image(
                 bitmap = it.asImageBitmap(),
                 contentDescription = null,
                 modifier = modifier,
-                contentScale = ContentScale.Crop // This makes it fill and crop inside the shape
+                contentScale = ContentScale.Crop
             )
-        }
+        } ?: Image( // If decoding fails
+            painter = placeholder,
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Crop
+        )
     } else {
-        Text("No image available", modifier = modifier)
+        Image(
+            painter = placeholder,
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Crop
+        )
     }
 }

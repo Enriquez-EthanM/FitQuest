@@ -31,7 +31,6 @@ import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module6and7.dataclass.Workout
-import com.example.fitquest.module6and7.functions.logWorkoutSession
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 

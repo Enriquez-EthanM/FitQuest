@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +92,7 @@ fun DayDropdown(selectedCategory: String, onCategorySelected: (String) -> Unit) 
                 .menuAnchor()
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp)),
-            colors = TextFieldDefaults.textFieldColors(
+            colors = TextFieldDefaults.colors(
                 focusedIndicatorColor = White,
                 unfocusedIndicatorColor = White,
                 focusedLabelColor = White,
@@ -227,7 +229,7 @@ fun DatePickerField(
         },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
-        colors = TextFieldDefaults.outlinedTextFieldColors(
+        colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = SecondaryColor,
             unfocusedBorderColor = SecondaryColor,
             focusedLabelColor = TertiaryColor,
@@ -339,7 +341,9 @@ fun CustomOutlinedTextField(
     modifier: Modifier = Modifier.fillMaxWidth(),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     maxLines: Int = 1,
-    textStyle: TextStyle = LocalTextStyle.current
+    textStyle: TextStyle = LocalTextStyle.current,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    leadingIcon: @Composable (() -> Unit)? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -348,7 +352,7 @@ fun CustomOutlinedTextField(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
         keyboardOptions = keyboardOptions, // Uses default if not provided
-        colors = TextFieldDefaults.outlinedTextFieldColors(
+        colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = if (value.isNotEmpty()) SecondaryColor else White,
             unfocusedTextColor = if (value.isNotEmpty()) SecondaryColor else Gray,
             focusedBorderColor = SecondaryColor,
@@ -392,7 +396,7 @@ fun CustomSearchOTF(
                 }
             }
         },
-        colors = TextFieldDefaults.outlinedTextFieldColors(
+        colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = SecondaryColor,
             unfocusedBorderColor = SecondaryColor,
             focusedLabelColor = TertiaryColor,

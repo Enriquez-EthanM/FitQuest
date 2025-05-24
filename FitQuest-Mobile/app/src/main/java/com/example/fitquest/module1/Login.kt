@@ -1,6 +1,5 @@
 package com.example.fitquest.module1
 
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
-import com.example.fitquest.dataclass.User
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
@@ -102,48 +100,22 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
         //Login Button
         Button(
             onClick = {
-                    val auth = FirebaseHelper.auth
                     val trimmedEmail = email.trim()
                     val trimmedPassword = password.trim()
 
                     if (email.isEmpty() || password.isEmpty()) {
                         Toast.makeText(context, "Please fill in all fields", Toast.LENGTH_SHORT).show()
                     } else {
-                        auth.signInWithEmailAndPassword(trimmedEmail, trimmedPassword)
-                            .addOnCompleteListener { task ->
-                                if (task.isSuccessful) {
-                                    val currentUser = auth.currentUser
-                                    currentUser?.uid?.let { uid ->
-                                        Log.d("LoginDebug", "Fetching user profile for UID: $uid")
-                                        FirebaseHelper.databaseReference
-                                            .child("users").child(uid).get()
-                                            .addOnSuccessListener { snapshot ->
-                                                val user = snapshot.getValue(User::class.java)
-                                                if (user != null) {
-                                                    Log.d("LoginDebug", "User data retrieved: $user")
-                                                    navController.navigate(Screens.Home.screen){
-                                                        popUpTo(0)
-                                                    }
-                                                    Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    Log.e("LoginDebug", "User data is null")
-                                                    Toast.makeText(context, "Failed to retrieve user data", Toast.LENGTH_SHORT).show()
-                                                }
-                                            }
-                                            .addOnFailureListener { error ->
-                                                Log.e("LoginDebug", "Error fetching user data: ${error.message}")
-                                                Toast.makeText(context, "Error retrieving user data", Toast.LENGTH_SHORT).show()
-                                            }
-                                    }
-                                } else {
-                                    val exception = task.exception
-                                    val errorMessage = exception?.message ?: "An error occurred"
-                                    Toast.makeText(context, "Login Failed. $errorMessage", Toast.LENGTH_SHORT).show()
-                                }
-                            }
+                        userLogin(
+                            FirebaseHelper.auth,
+                            FirebaseHelper.databaseReference,
+                            trimmedEmail,
+                            trimmedPassword,
+                            context,
+                            navController
+                        )
                     }
                 },
-
             colors = ButtonDefaults.buttonColors(
                 containerColor = TertiaryColor,
                 contentColor = Color.White

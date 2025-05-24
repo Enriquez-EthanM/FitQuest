@@ -1,10 +1,12 @@
 package com.example.fitquest
 
 import android.annotation.SuppressLint
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +35,7 @@ import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("SuspiciousIndentation")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,7 +80,7 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.Home.screen){ Home(navController) }
 
                         // Module 1
-                        composable(Screens.Personalization.screen) {  Personalization(navController, user = userProfile)  }
+                        composable(Screens.Personalization.screen) {  Personalization(navController)  }
 
                         //Module 7
                         composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }

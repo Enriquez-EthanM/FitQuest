@@ -45,7 +45,6 @@ import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.Exercise
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.EditableExerciseTable
-import com.example.fitquest.module6and7.functions.uploadWorkout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White

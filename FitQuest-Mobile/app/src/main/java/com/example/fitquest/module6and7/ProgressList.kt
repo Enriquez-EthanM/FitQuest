@@ -11,7 +11,6 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
@@ -52,8 +51,8 @@ fun ProgressList(navController: NavHostController, user: User?) {
         userViewModel.fetchUserProfile()
     }
 
-    val workouts = workoutViewModel.workouts
-    val logs = workoutLogViewModel.logs
+    //val workouts = workoutViewModel.workouts
+    //val logs = workoutLogViewModel.logs
     val userProfile = userViewModel.userProfile.value
 
     val selectedTab = remember { mutableStateOf(0) }
