@@ -82,13 +82,15 @@ class MainActivity : ComponentActivity() {
                         // Module 1
                         composable(Screens.Personalization.screen) {  Personalization(navController)  }
 
+                        //Module 6
+                        composable(Screens.Progress.screen) { ProgressList(navController, user = userProfile) }
+
                         //Module 7
                         composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }
                         composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, user = userProfile) }
                         composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
                         composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
                         composable(Screens.WorkoutSession.screen) {WorkoutSession(navController, user = userProfile)}
-                        composable(Screens.Progress.screen) { ProgressList(navController, user = userProfile) }
                     }
                 }
             }

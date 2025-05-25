@@ -455,6 +455,61 @@ fun StrengthScoreCard(strengthScore: Int){
     }
 }
 
+@Composable
+fun ScoreCard(
+    title: String,
+    score: Int,
+    modifier: Modifier = Modifier,
+    progressColor: Color = NavBarColor,
+    titleColor: Color = TertiaryColor
+) {
+    Card(
+        modifier = modifier
+            .padding(14.dp)
+            .size(165.dp),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceAround
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = 1f,
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = Color.LightGray
+                )
+                CircularProgressIndicator(
+                    progress = { score / 100f },
+                    strokeWidth = 10.dp,
+                    modifier = Modifier.size(100.dp),
+                    color = progressColor
+                )
+                Text(
+                    text = "$score%",
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = titleColor
+                    )
+                )
+            }
+
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = titleColor,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
 //TODO CONSISTENCY SCORE CARD AND PLATEAU DETECTION CARD
 @Composable
 fun WorkoutLogItem(workoutLog: WorkoutLog) {

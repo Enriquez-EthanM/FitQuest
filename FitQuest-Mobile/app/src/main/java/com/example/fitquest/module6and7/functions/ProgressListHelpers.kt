@@ -86,21 +86,24 @@ fun calculateAttendanceRate(
 fun calculateStrengthScore(
     workouts: List<Workout>,
     workoutLogs: List<WorkoutLog>,
-    startOfWeek: Long,
     endOfWeek: Long
 ): Int {
-    val logsThisWeek = workoutLogs.filter { it.timestamp in startOfWeek..endOfWeek && it.completed }
+    // Get all completed logs up to current week's end
+    val allCompletedLogs = workoutLogs.filter { it.timestamp <= endOfWeek && it.completed }
 
     var totalWeightLifted = 0f
     var totalSets = 0
 
-    logsThisWeek.forEach { log ->
+    allCompletedLogs.forEach { log ->
         val workout = workouts.find { it.id == log.workoutId } ?: return@forEach
 
         log.completedExercises.forEach { completed ->
             val exercise = workout.exercises.find { it.name.equals(completed.name, ignoreCase = true) }
             if (exercise != null) {
-                totalWeightLifted += (exercise.weight * completed.setsCompleted)
+                // progression tracking by volume lifted
+                //calculate the volume by weight multiplied by how many reps and multiply it by sets
+                val volumeForSet = (exercise.weight * completed.reps) * completed.setsCompleted
+                totalWeightLifted += volumeForSet
                 totalSets += completed.setsCompleted
             }
         }
@@ -108,8 +111,40 @@ fun calculateStrengthScore(
 
     if (totalSets == 0) return 0
 
-    val averageWeightPerSet = totalWeightLifted / totalSets
-    val strengthScore = (averageWeightPerSet / 100f) * 100
+    // Calculate average volume per set
+    val averageVolumePerSet = totalWeightLifted / totalSets
+    // 1000 volume per set should be a good benchmark for 100%
+    val strengthScore = (averageVolumePerSet / 1000f) * 100
 
     return strengthScore.toInt().coerceIn(0, 100)
 }
+
+fun calculateConsistencyScore(
+    totalWeeksTracked: Int,
+    missedWorkoutWeeks: Int
+): Int {
+    if (totalWeeksTracked == 0) return 0
+
+    val weeksMet = totalWeeksTracked - missedWorkoutWeeks
+    val consistency = (weeksMet.toFloat() / totalWeeksTracked) * 100
+
+    return consistency.toInt().coerceIn(0, 100)
+}
+
+fun metAttendanceGoalThisWeek(
+    workoutLogs: List<WorkoutLog>,
+    startOfWeek: Long,
+    endOfWeek: Long,
+    attendanceGoal: Int
+): Boolean {
+    val completedDays = workoutLogs
+        .filter { it.timestamp in startOfWeek..endOfWeek && it.completed }
+        .map { millisToDayOfWeek(it.timestamp) }
+        .distinct()
+
+    return completedDays.size >= attendanceGoal
+}
+
+
+
+//TODO calculate Plateau detection score and consistency score

@@ -9,6 +9,7 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module6and7.updateAttendanceGoalInDb
 import com.google.firebase.database.DatabaseReference
+import java.util.Calendar
 
 class UserViewModel : ViewModel() {
     private val _userProfile = mutableStateOf<User?>(null)
@@ -19,6 +20,22 @@ class UserViewModel : ViewModel() {
 
     init {
         fetchUserProfile()
+    }
+
+
+    fun fetchUserProfile() {
+        val uid = FirebaseHelper.auth.currentUser?.uid
+        if (uid != null) {
+            _isLoading.value = true
+            FirebaseHelper.databaseReference.child("users").child(uid).get()
+                .addOnSuccessListener {
+                    _userProfile.value = it.getValue(User::class.java)
+                    _isLoading.value = false
+                }
+                .addOnFailureListener {
+                    _isLoading.value = false
+                }
+        }
     }
 
     fun updateUser(user: User) {
@@ -84,18 +101,65 @@ class UserViewModel : ViewModel() {
         )
     }
 
-    fun fetchUserProfile() {
-        val uid = FirebaseHelper.auth.currentUser?.uid
-        if (uid != null) {
-            _isLoading.value = true
-            FirebaseHelper.databaseReference.child("users").child(uid).get()
-                .addOnSuccessListener {
-                    _userProfile.value = it.getValue(User::class.java)
-                    _isLoading.value = false
+    private fun updateWeeklyConsistencyInDb(
+        metGoal: Boolean,
+        onSuccess: (User) -> Unit,
+        onFailure: () -> Unit
+    ) {
+        val uid = FirebaseHelper.auth.currentUser?.uid ?: return
+        val userRef = FirebaseHelper.databaseReference.child("users").child(uid)
+
+        userRef.get()
+            .addOnSuccessListener { snapshot ->
+                val currentUser = snapshot.getValue(User::class.java)
+                if (currentUser != null) {
+                    val calendar = Calendar.getInstance()
+                    val currentWeek = calendar.get(Calendar.WEEK_OF_YEAR)
+
+                    if (currentUser.lastConsistencyUpdateWeek != currentWeek) {
+                        val updatedTotalWeeks = (currentUser.totalWeeksTracked ?: 0) + 1
+                        val updatedMissedWeeks = if (!metGoal) (currentUser.missedWorkoutWeeks ?: 0) + 1 else currentUser.missedWorkoutWeeks
+
+                        val updates = mapOf(
+                            "totalWeeksTracked" to updatedTotalWeeks,
+                            "missedWorkoutWeeks" to updatedMissedWeeks,
+                            "lastConsistencyUpdateWeek" to currentWeek
+                        )
+
+                        userRef.updateChildren(updates)
+                            .addOnSuccessListener {
+                                val updatedUser = currentUser.copy(
+                                    totalWeeksTracked = updatedTotalWeeks,
+                                    missedWorkoutWeeks = updatedMissedWeeks,
+                                    lastConsistencyUpdateWeek = currentWeek
+                                )
+                                onSuccess(updatedUser)
+                            }
+                            .addOnFailureListener {
+                                onFailure()
+                            }
+                    } else { // Already updated this week, no change needed
+                        onSuccess(currentUser)
+                    }
+                } else {
+                    onFailure()
                 }
-                .addOnFailureListener {
-                    _isLoading.value = false
-                }
-        }
+            }
+            .addOnFailureListener {
+                onFailure()
+            }
     }
+
+    fun updateWeeklyConsistency(metGoal: Boolean) {
+        updateWeeklyConsistencyInDb(
+            metGoal = metGoal,
+            onSuccess = { updatedUser ->
+                _userProfile.value = updatedUser
+            },
+            onFailure = {
+                // Handle error if necessary (e.g., show a toast or log)
+            }
+        )
+    }
+
 }
