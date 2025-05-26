@@ -23,6 +23,7 @@ import com.example.fitquest.module6and7.functions.WorkoutLogItem
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -57,14 +58,14 @@ fun LoggedWorkoutHistoryTab(
                 !errorMessage.isNullOrEmpty() -> {
                     Text(
                         text = errorMessage ?: "Unknown error",
-                        color = Color.Red,
+                        color = TertiaryColor,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
                 workoutLogs.isEmpty() -> {
                     Text(
                         text = "No workout logs found.",
-                        color = Color.White,
+                        color = TertiaryColor,
                         modifier = Modifier.padding(16.dp)
                     )
                 }

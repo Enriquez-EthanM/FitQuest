@@ -118,7 +118,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
                         )
                     }
                 }
-
+                //Tab functions are found in progressListTabs package
                 when (selectedTab.value) {
                     0 -> WeeklyProgressTab( // Pass important view models for liev data to use as stats and progress tracking
                         user = userProfile,

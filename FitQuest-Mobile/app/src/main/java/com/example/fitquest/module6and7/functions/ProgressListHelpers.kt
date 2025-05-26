@@ -101,7 +101,7 @@ fun calculateStrengthScore(
             val exercise = workout.exercises.find { it.name.equals(completed.name, ignoreCase = true) }
             if (exercise != null) {
                 // progression tracking by volume lifted
-                //calculate the volume by weight multiplied by how many reps and multiply it by sets
+                //calculate the volume by weight multiplied by how many reps and multiply it by sets(weght * reps) * sets
                 val volumeForSet = (exercise.weight * completed.reps) * completed.setsCompleted
                 totalWeightLifted += volumeForSet
                 totalSets += completed.setsCompleted
@@ -113,7 +113,7 @@ fun calculateStrengthScore(
 
     // Calculate average volume per set
     val averageVolumePerSet = totalWeightLifted / totalSets
-    // 1000 volume per set should be a good benchmark for 100%
+    // 1000 volume per set should be a good benchmark for 100% I think
     val strengthScore = (averageVolumePerSet / 1000f) * 100
 
     return strengthScore.toInt().coerceIn(0, 100)
@@ -131,7 +131,7 @@ fun calculateConsistencyScore(
     return consistency.toInt().coerceIn(0, 100)
 }
 
-fun metAttendanceGoalThisWeek(
+fun metAttendanceGoalThisWeek(//Tracker for attendance goal and actual attendance
     workoutLogs: List<WorkoutLog>,
     startOfWeek: Long,
     endOfWeek: Long,
@@ -147,4 +147,4 @@ fun metAttendanceGoalThisWeek(
 
 
 
-//TODO calculate Plateau detection score and consistency score
+//TODO calculate Plateau detection score

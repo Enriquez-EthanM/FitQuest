@@ -63,17 +63,17 @@ fun WeeklyProgressTab(
     val daysOfWeek = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
     val workouts = workoutViewModel.workouts
     val workoutLogs = workoutLogViewModel.logs
-
+    var showGoalDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     // Manually count the week boundaries because idk how to setup proper timezones change later
     val (startOfWeek, endOfWeek) = getCurrentWeekBounds()
 
-    // Fetch and Filter completed workouts this week only
-    val completedDaysThisWeek = workoutLogViewModel.logs
+    val completedDaysThisWeek = workoutLogViewModel.logs// Fetch and Filter completed workouts this week only
         .filter { it.completed && it.timestamp in startOfWeek..endOfWeek }
         .map { getDayOfWeekFromTimestamp(it.timestamp) }
         .distinct()
 
-    // Calculate scores
+    // Calculate scores plateau, strength, attendance, and consistency
     val attendanceRate = calculateAttendanceRate(
         workouts,
         workoutLogs,
@@ -93,7 +93,7 @@ fun WeeklyProgressTab(
             workoutViewModel.fetchWorkouts(it)
             workoutLogViewModel.fetchWorkoutLogs(it)
 
-            // Check if we're at the end of the week (e.g., Sunday or Monday)
+            // Checker if we're at the end of the week (e.g., Sunday or Monday)
             val currentDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
             if (currentDay == Calendar.SUNDAY || currentDay == Calendar.MONDAY) {
                 val metGoal = metAttendanceGoalThisWeek(
@@ -109,8 +109,6 @@ fun WeeklyProgressTab(
         } ?: Log.d("ProgressTab", "User ID is null — skipping fetch.")
     }
 
-    var showGoalDialog by remember { mutableStateOf(false) }
-    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()

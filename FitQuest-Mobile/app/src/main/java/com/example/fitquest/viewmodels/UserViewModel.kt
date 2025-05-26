@@ -138,7 +138,7 @@ class UserViewModel : ViewModel() {
                             .addOnFailureListener {
                                 onFailure()
                             }
-                    } else { // Already updated this week, no change needed
+                    } else {
                         onSuccess(currentUser)
                     }
                 } else {
