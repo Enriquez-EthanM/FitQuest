@@ -35,20 +35,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.module6and7.functions.AttendanceRateCard
 import com.example.fitquest.module6and7.functions.DayIndicator
+import com.example.fitquest.module6and7.functions.ScoreCard
 import com.example.fitquest.module6and7.functions.SetAttendanceGoalDialog
-import com.example.fitquest.module6and7.functions.StrengthScoreCard
 import com.example.fitquest.module6and7.functions.calculateAttendanceRate
+import com.example.fitquest.module6and7.functions.calculateConsistencyScore
 import com.example.fitquest.module6and7.functions.calculateStrengthScore
 import com.example.fitquest.module6and7.functions.getCurrentWeekBounds
 import com.example.fitquest.module6and7.functions.getDayOfWeekFromTimestamp
+import com.example.fitquest.module6and7.functions.metAttendanceGoalThisWeek
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.viewmodels.UserViewModel
+import java.util.Calendar
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -58,27 +60,20 @@ fun WeeklyProgressTab(
     workoutLogViewModel: WorkoutLogViewModel = viewModel(),
     userViewModel: UserViewModel = viewModel(),
 ) {
-    val daysOfWeek = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    val daysOfWeek = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
     val workouts = workoutViewModel.workouts
     val workoutLogs = workoutLogViewModel.logs
-    LaunchedEffect(user?.id) {
-        user?.id?.let {
-            Log.d("ProgressTab", "Fetching data for userId: $it")
-            workoutViewModel.fetchWorkouts(it)
-            workoutLogViewModel.fetchWorkoutLogs(it)
-        } ?: Log.d("ProgressTab", "User ID is null — skipping fetch.")
-    }
-
+    var showGoalDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     // Manually count the week boundaries because idk how to setup proper timezones change later
     val (startOfWeek, endOfWeek) = getCurrentWeekBounds()
 
-    // Fetch and Filter completed workouts this week only
-    val completedDaysThisWeek = workoutLogViewModel.logs
+    val completedDaysThisWeek = workoutLogViewModel.logs// Fetch and Filter completed workouts this week only
         .filter { it.completed && it.timestamp in startOfWeek..endOfWeek }
         .map { getDayOfWeekFromTimestamp(it.timestamp) }
         .distinct()
 
-    // Calculate scores
+    // Calculate scores plateau, strength, attendance, and consistency
     val attendanceRate = calculateAttendanceRate(
         workouts,
         workoutLogs,
@@ -86,10 +81,34 @@ fun WeeklyProgressTab(
         endOfWeek,
         user?.attendanceGoal ?: 3
     )
-    val strengthScore = calculateStrengthScore(workouts, workoutLogs, startOfWeek, endOfWeek)
 
-    var showGoalDialog by remember { mutableStateOf(false) }
-    val context = LocalContext.current
+    val strengthScore = calculateStrengthScore(workouts, workoutLogs, startOfWeek)
+    val totalWeeksTracked = user?.totalWeeksTracked ?: 0
+    val missedWeeks = user?.missedWorkoutWeeks ?: 0
+    val consistencyScore = calculateConsistencyScore(totalWeeksTracked, missedWeeks)
+
+
+    LaunchedEffect(user?.id) {
+        user?.id?.let {
+            workoutViewModel.fetchWorkouts(it)
+            workoutLogViewModel.fetchWorkoutLogs(it)
+
+            // Checker if we're at the end of the week (e.g., Sunday or Monday)
+            val currentDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+            if (currentDay == Calendar.SUNDAY || currentDay == Calendar.MONDAY) {
+                val metGoal = metAttendanceGoalThisWeek(
+                    workoutLogViewModel.logs,
+                    startOfWeek,
+                    endOfWeek,
+                    user.attendanceGoal
+                )
+
+                // Update consistency fields
+                userViewModel.updateWeeklyConsistency(metGoal)
+            }
+        } ?: Log.d("ProgressTab", "User ID is null — skipping fetch.")
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -178,9 +197,14 @@ fun WeeklyProgressTab(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                Row() {
-                    AttendanceRateCard(attendanceRate)
-                    StrengthScoreCard(strengthScore)
+                Row{
+                    ScoreCard(title = "Attendance Rate", score = attendanceRate)
+                    ScoreCard(title = "Strength Score", score = strengthScore)
+                }
+
+                Row{
+                    ScoreCard(title = "Consistency Score", score = consistencyScore)
+                    ScoreCard(title = "Plateau Score", score = 0) // Placeholder for Plateau Score
                 }
             }
         }
