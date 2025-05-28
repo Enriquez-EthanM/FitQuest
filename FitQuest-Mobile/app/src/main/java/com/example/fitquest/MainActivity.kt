@@ -22,6 +22,7 @@ import com.example.fitquest.navigation.Home
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
+import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout
 import com.example.fitquest.module6and7.EditWorkout
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     // Determine the start destination based on user profile availability
                     val startDestination = if (userProfile != null) {
+                        WorkoutStreakManager.syncFromFirebase(this)
                         Screens.Home.screen  // or any other screen if the user is logged in
                     } else {
                         Screens.Login.screen
@@ -71,7 +73,7 @@ class MainActivity : ComponentActivity() {
                     NavHost(
                         navController = navController,
                         startDestination = startDestination,
-                        ) {
+                    ) {
                         // Auth screens
                         composable(Screens.Login.screen) { LoginScreen(navController/*, ::refreshUserProfile*/) }
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }

@@ -1,6 +1,7 @@
 package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,19 @@ import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.module3.WorkoutStreakManager
+import com.example.fitquest.module3.WorkoutStreakCelebration
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.window.Dialog
+import androidx.compose.material3.*
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.sp
+
+
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -40,6 +54,9 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
     val repsMap = remember { mutableStateMapOf<String, Int>() }
     val weightMap = remember { mutableStateMapOf<String, Double>() }
     val completedSetsMap = remember { mutableStateMapOf<String, Int>() }
+    var showStreakDialog by rememberSaveable { mutableStateOf(false) }
+    var streakCount by remember { mutableIntStateOf(0) }
+    val context = navController.context
 
     LaunchedEffect(workout) {
         exercises.forEach {
@@ -65,6 +82,13 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .background(PrimaryColor)
                 .padding(16.dp)
         ) {
+            Text(
+                text = "🔥 Current Streak: ${WorkoutStreakManager.getCurrentStreak(context)} days",
+                fontSize = 16.sp,
+                color = TertiaryColor,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             if (exercises.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -95,6 +119,10 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 Button(
                     onClick = {
                         if (user != null && workout != null) {
+                            val updatedStreak = WorkoutStreakManager.updateStreak(context)
+                            streakCount = updatedStreak
+                            showStreakDialog = true
+
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
@@ -105,6 +133,11 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                                 user = user,
                                 completed = true
                             )
+                            Toast.makeText(
+                                context,
+                                "Workout logged! Current streak: $streakCount days 🔥",
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     },
                     enabled = allCompleted,
@@ -118,6 +151,19 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 }
             } else {
                 Text("No exercises found", color = TertiaryColor)
+            }
+            if (showStreakDialog) {
+                BackHandler(enabled = true) { /* Block back press */ }
+                Dialog(onDismissRequest = { }) {
+                    WorkoutStreakCelebration(
+                        streakCount = streakCount,
+                        startDaysAgo = streakCount,
+                        onClose = { showStreakDialog = false },
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+                            .padding(16.dp)
+                    )
+                }
             }
         }
     }
