@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
@@ -55,15 +54,20 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalFoundationApi::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun WorkoutList(navController: NavHostController, user: User?) {
-    val viewModel: WorkoutViewModel = viewModel()
-
-    val workouts = viewModel.workouts
-    val isLoading by viewModel.isLoading
+fun WorkoutList(
+    navController: NavHostController,
+    user: User?,
+    workoutViewModel: WorkoutViewModel
+) {
+    val workouts = workoutViewModel.workouts
+    val isLoading by workoutViewModel.isLoading
+    LaunchedEffect(key1 = Unit) {
+        user?.id?.let { workoutViewModel.fetchWorkouts(it) }
+    }
 
     LaunchedEffect(user?.id) {
         if (workouts.isEmpty() && !user?.id.isNullOrBlank()) {
-            user!!.id?.let { viewModel.fetchWorkouts(it) }
+            user!!.id?.let { workoutViewModel.fetchWorkouts(it) }
         }
     }
 
@@ -92,7 +96,7 @@ fun WorkoutList(navController: NavHostController, user: User?) {
                     .background(PrimaryColor)
                     .padding(innerPadding)
             ) {
-                item { // Workout Card ffor navigating to createWorkout Screen
+                item { // Workout Card for navigating to createWorkout Screen
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -199,7 +203,8 @@ fun WorkoutList(navController: NavHostController, user: User?) {
                             navController = navController,
                             modifier = Modifier
                                 .padding(horizontal = 16.dp, vertical = 6.dp)
-                                .animateItemPlacement()
+                                .animateItemPlacement(),
+                            workoutViewModel =  workoutViewModel
                         )
                     }
                 }

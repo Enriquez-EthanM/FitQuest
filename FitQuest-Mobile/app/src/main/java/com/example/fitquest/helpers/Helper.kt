@@ -67,6 +67,7 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.White
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -407,3 +408,17 @@ fun CustomSearchOTF(
     )
 }
 
+fun getCurrentWeekId(): String {
+    val calendar = Calendar.getInstance()
+    val week = calendar.get(Calendar.WEEK_OF_YEAR)
+    val year = calendar.get(Calendar.YEAR)
+    return "$year-W$week"
+}
+
+fun getWeekIdFromTimestamp(timestamp: Long): String {
+    val calendar = Calendar.getInstance()
+    calendar.timeInMillis = timestamp
+    val week = calendar.get(Calendar.WEEK_OF_YEAR)
+    val year = calendar.get(Calendar.YEAR)
+    return "$year-W$week"
+}

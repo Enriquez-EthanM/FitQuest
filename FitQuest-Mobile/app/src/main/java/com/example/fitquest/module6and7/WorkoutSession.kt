@@ -1,6 +1,7 @@
 package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,35 +15,33 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
+import com.example.fitquest.module3.WorkoutStreakCelebrationContent
+import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.module3.WorkoutStreakManager
-import com.example.fitquest.module3.WorkoutStreakCelebrationContent
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.material3.*
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.sp
-
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -133,19 +132,19 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TertiaryColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
                 ) {
                     Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
                 }
             } else {
                 Text("No exercises found", color = TertiaryColor)
             }
-            // Optional debug log
-            LaunchedEffect(showStreakDialog) {
-                if (showStreakDialog) {
-                    println("🔥 Dialog is now shown")
-                }
-            }
+//            // Optional debug log
+//            LaunchedEffect(showStreakDialog) {
+//                if (showStreakDialog) {
+//                    println("🔥 Dialog is now shown")
+//                }
+//            }
 
             if (showStreakDialog) {
                 BackHandler(enabled = true) {

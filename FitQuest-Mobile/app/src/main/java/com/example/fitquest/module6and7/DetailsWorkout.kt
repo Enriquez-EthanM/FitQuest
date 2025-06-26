@@ -22,27 +22,37 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseTable
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun DetailWorkout(navController: NavHostController, user: User?) {
-    val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workouts")
-
+fun DetailWorkout(
+    navController: NavHostController,
+    user: User?,
+    workoutViewModel: WorkoutViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val workout by workoutViewModel.selectedWorkout.collectAsState()
     Scaffold(
         topBar = {
             CustomTopBar(
@@ -65,7 +75,7 @@ fun DetailWorkout(navController: NavHostController, user: User?) {
                 workout?.let {
                     WorkoutHeader(it, navController)
                     WorkoutDescription(it)
-                    WorkoutExercises(it, navController, user)
+                    WorkoutExercises(it, navController, user, workoutViewModel)
                 } ?: Text(
                     text = "Workout data not found.",
                     color = Color.Red,
@@ -110,7 +120,7 @@ fun WorkoutHeader(workout: Workout, navController: NavHostController) {
                 IconButton(
                     onClick = { startWorkout(workout, navController) },
                     modifier = Modifier
-                        .background(NavBarColor, shape = CircleShape)
+                        .background(SecondaryColor, shape = CircleShape)
                         .size(56.dp)
                 ) {
                     Icon(
@@ -155,7 +165,12 @@ fun WorkoutDescription(workout: Workout) {
 }
 
 @Composable
-fun WorkoutExercises(workout: Workout, navController: NavHostController, user: User?) {
+fun WorkoutExercises(
+    workout: Workout,
+    navController: NavHostController,
+    user: User?,
+    workoutViewModel: WorkoutViewModel
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = PrimaryColor),
@@ -179,10 +194,10 @@ fun WorkoutExercises(workout: Workout, navController: NavHostController, user: U
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     IconButton(
-                        onClick = { editWorkout(workout, navController) },
+                        onClick = { workoutViewModel.selectWorkout(workout, navController) },
                         modifier = Modifier
                             .size(44.dp)
-                            .background(NavBarColor, CircleShape)
+                            .background(SecondaryColor, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
@@ -191,7 +206,16 @@ fun WorkoutExercises(workout: Workout, navController: NavHostController, user: U
                         )
                     }
                     IconButton(
-                        onClick = { deleteWorkout(workout, navController, user) },
+                        onClick = { workoutViewModel.deleteWorkout(
+                            workout = workout,
+                            user = user,
+                            onSuccess = {
+                                navController.popBackStack()
+                            },
+                            onError = {
+
+                            }
+                        ) },
                         modifier = Modifier
                             .size(44.dp)
                             .background(NavBarColor, CircleShape)
