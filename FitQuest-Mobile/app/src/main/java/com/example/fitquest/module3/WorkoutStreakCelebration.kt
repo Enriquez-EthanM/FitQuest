@@ -35,7 +35,7 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
         streakCount = WorkoutStreakManager.getCurrentStreak(context)
 
         // Calculate how many days ago the streak started
-        val prefs = context.getSharedPreferences("WorkoutPrefs", Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences("WorkoutPrefs_$userId", Context.MODE_PRIVATE)
         val lastDateStr = prefs.getString("last_workout_date", null)
         val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val lastDate = lastDateStr?.let { formatter.parse(it) }
@@ -52,7 +52,6 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
     }
 
     if (isLoading) {
-        // Show loading indicator
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -60,7 +59,6 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
             CircularProgressIndicator()
         }
     } else if (streakCount == 0) {
-        // Show "Start Workout" button
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,17 +76,16 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
                 Text("Start Workout", color = Color.White, fontSize = 18.sp)
             }
         }
-    }else {
-        // Show celebration UI
+    } else {
         WorkoutStreakCelebrationContent(
             streakCount = streakCount,
             startDaysAgo = startDaysAgo,
             earnedBadges = earnedBadges,
-            onClose = { navController.popBackStack() }
+            onClose = { navController.popBackStack() },
+            onNavigateToLeaderboard = { navController.navigate("leaderboard") }
         )
     }
 }
-
 
 @Composable
 fun WorkoutStreakCelebrationContent(
@@ -96,6 +93,7 @@ fun WorkoutStreakCelebrationContent(
     startDaysAgo: Int = 0,
     earnedBadges: List<Int> = emptyList(),
     onClose: () -> Unit,
+    onNavigateToLeaderboard: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val progress = (streakCount % 30) / 30f
@@ -112,7 +110,7 @@ fun WorkoutStreakCelebrationContent(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp)
-    ){
+    ) {
         Text(
             text = "🎉 You're on Fire! 🎉",
             fontSize = 30.sp,
@@ -180,7 +178,6 @@ fun WorkoutStreakCelebrationContent(
                         BadgeBox(badgeDay)
                     }
                 }
-
             }
         }
 
@@ -190,6 +187,16 @@ fun WorkoutStreakCelebrationContent(
             color = Color.White.copy(alpha = 0.9f),
             textAlign = TextAlign.Center
         )
+
+        // ⬇️ Leaderboard Button
+        Button(
+            onClick = onNavigateToLeaderboard,
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD700)),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(top = 16.dp)
+        ) {
+            Text("🏆 View Leaderboard", color = Color.Black)
+        }
     }
 }
 

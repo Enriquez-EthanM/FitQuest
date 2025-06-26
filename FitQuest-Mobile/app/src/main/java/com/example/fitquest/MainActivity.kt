@@ -22,6 +22,7 @@ import com.example.fitquest.navigation.Home
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
+import com.example.fitquest.module3.LeaderboardScreen
 import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout
@@ -100,6 +101,10 @@ class MainActivity : ComponentActivity() {
                         //Module 3
                         composable(Screens.WorkoutStreakCelebration.screen) {
                             WorkoutStreakCelebration(navController, user = userProfile)}
+                        // ✅ ADD THIS
+                        composable("leaderboard") {
+                            LeaderboardScreen(navController)
+                        }
                     }
 
                 }

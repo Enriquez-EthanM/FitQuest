@@ -160,6 +160,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         onClose = {
                             showStreakDialog = false // This closes the dialog when "Close" button is tapped
                         },
+                        onNavigateToLeaderboard = { navController.navigate("leaderboard") }, // added leaderboard
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                             .padding(16.dp)
