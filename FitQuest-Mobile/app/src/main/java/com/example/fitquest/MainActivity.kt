@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fitquest.dataclass.User
 import com.example.fitquest.navigation.Home
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
@@ -41,6 +42,9 @@ import com.example.fitquest.module2.SmartGoalSetting
 import com.example.fitquest.module2.CreateGoal
 import com.example.fitquest.module2.GoalDetails
 import com.example.fitquest.module2.EditGoal
+import com.example.fitquest.module4.AddBuddyScreen
+import com.example.fitquest.module4.BuddiesScreen
+import com.example.fitquest.module4.viewmodels.UserViewModel as Module4UserViewModel
 
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
@@ -53,6 +57,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val viewModel: UserViewModel = viewModel()
+            val module4ViewModel: Module4UserViewModel = viewModel()
             val userProfile by viewModel.userProfile
             val isLoading by viewModel.isLoading
 
@@ -100,6 +105,22 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
                         composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
                         composable(Screens.WorkoutSession.screen) {WorkoutSession(navController, user = userProfile)}
+
+                        //Module 4 - Buddies
+                        composable(Screens.Buddies.screen) {
+                            BuddiesScreen(
+                                navController = navController,
+                                viewModel = module4ViewModel  // Use the Module4UserViewModel instance
+                            )
+                        }
+                        composable(Screens.AddBuddyScreen.screen) {
+                            AddBuddyScreen(
+                                navController = navController,
+                                currentUser = userProfile ?: User(), // Pass the current user
+                                onAddBuddy = { module4ViewModel.addBuddy(it) }, // Use ViewModel's addBuddy method
+                                onCancelBuddy = { module4ViewModel.cancelBuddy(it) } // Use ViewModel's cancelBuddy method
+                            )
+                        }
 
                         //Module 2 - Goals
                         composable(Screens.SmartGoals.screen) { 
