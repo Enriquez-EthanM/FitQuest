@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import java.text.SimpleDateFormat
 import java.util.*
@@ -27,10 +28,10 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
     var streakCount by remember { mutableStateOf(0) }
     var startDaysAgo by remember { mutableStateOf(0) }
     var earnedBadges by remember { mutableStateOf(listOf<Int>()) }
+    var isLoading by remember { mutableStateOf(true) }
 
     // Load streak and badge data once
     LaunchedEffect(Unit) {
-        // Get current streak from SharedPreferences
         streakCount = WorkoutStreakManager.getCurrentStreak(context)
 
         // Calculate how many days ago the streak started
@@ -43,19 +44,51 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
             startDaysAgo = (diff / (1000 * 60 * 60 * 24)).toInt()
         }
 
-        // Get earned badges from Firebase
+        // Get earned badges
         WorkoutStreakManager.getEarnedBadgesFromFirebase(userId) {
             earnedBadges = it
+            isLoading = false
         }
     }
 
-    WorkoutStreakCelebrationContent(
-        streakCount = streakCount,
-        startDaysAgo = startDaysAgo,
-        earnedBadges = earnedBadges,
-        onClose = { navController.popBackStack() }
-    )
+    if (isLoading) {
+        // Show loading indicator
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else if (streakCount == 0) {
+        // Show "Start Workout" button
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF4A5A84)),
+            contentAlignment = Alignment.Center
+        ) {
+            Button(
+                onClick = { navController.navigate(Screens.WorkoutList.screen) },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF6B00)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .padding(16.dp)
+                    .height(52.dp)
+            ) {
+                Text("Start Workout", color = Color.White, fontSize = 18.sp)
+            }
+        }
+    }else {
+        // Show celebration UI
+        WorkoutStreakCelebrationContent(
+            streakCount = streakCount,
+            startDaysAgo = startDaysAgo,
+            earnedBadges = earnedBadges,
+            onClose = { navController.popBackStack() }
+        )
+    }
 }
+
 
 @Composable
 fun WorkoutStreakCelebrationContent(
