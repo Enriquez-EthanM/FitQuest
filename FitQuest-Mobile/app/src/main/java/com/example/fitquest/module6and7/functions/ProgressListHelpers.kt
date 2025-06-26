@@ -1,7 +1,6 @@
 package com.example.fitquest.module6and7.functions
 
 import android.icu.text.SimpleDateFormat
-import com.example.fitquest.helpers.getWeekIdFromTimestamp
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
 import com.patrykandpatrick.vico.core.extension.sumOf
