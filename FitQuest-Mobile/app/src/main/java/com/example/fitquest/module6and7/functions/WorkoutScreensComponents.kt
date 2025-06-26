@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +40,7 @@ import com.example.fitquest.Screens
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.module6and7.dataclass.Exercise
 import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
@@ -259,7 +261,12 @@ fun EditableExerciseTable(
 }
 
 @Composable
-fun WorkoutItem(workout: Workout, navController: NavHostController, modifier: Modifier = Modifier) {
+fun WorkoutItem(
+    workout: Workout,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    workoutViewModel: WorkoutViewModel
+) {
     Text(
         text = workout.name,
         fontSize = 20.sp,
@@ -268,7 +275,7 @@ fun WorkoutItem(workout: Workout, navController: NavHostController, modifier: Mo
         modifier = Modifier
             .padding(16.dp)
             .clickable {
-                navController.currentBackStackEntry?.savedStateHandle?.set("workouts", workout)
+                workoutViewModel.selectWorkout(workout)
                 navController.navigate(Screens.DetailWorkout.screen)
             }
     )
@@ -285,7 +292,7 @@ fun ExerciseCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SecondaryColor),
+        colors = CardDefaults.cardColors(containerColor = PrimaryColor),
         elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -293,7 +300,7 @@ fun ExerciseCard(
                 text = exercise.name,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -301,7 +308,7 @@ fun ExerciseCard(
             Text(
                 text = "${exercise.sets} Sets × $reps Reps @ ${weight}kg",
                 fontSize = 16.sp,
-                color = PrimaryColor.copy(alpha = 0.8f)
+                color = TertiaryColor.copy(alpha = 0.8f)
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -316,7 +323,7 @@ fun ExerciseCard(
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isChecked) TertiaryColor.copy(0.2f) else SecondaryColor)
+                        .background(if (isChecked) SecondaryColor else TertiaryColor.copy(0.2f))
                         .clickable(enabled = isNext) {
                             onSetChecked(i, !isChecked)
                         }

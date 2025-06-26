@@ -28,6 +28,8 @@ import com.example.fitquest.module6and7.EditWorkout
 import com.example.fitquest.module6and7.ProgressList
 import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
+import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
@@ -47,7 +49,8 @@ class MainActivity : ComponentActivity() {
             val viewModel: UserViewModel = viewModel()
             val userProfile by viewModel.userProfile
             val isLoading by viewModel.isLoading
-
+            val workoutViewModel: WorkoutViewModel = viewModel()
+            val workoutLogsViewModel: WorkoutLogViewModel = viewModel()
             FitQuestTheme {
                 if (isLoading) {
                     Box(
@@ -86,10 +89,32 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.Progress.screen) { ProgressList(navController, user = userProfile) }
 
                         //Module 7
-                        composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }
-                        composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, user = userProfile) }
-                        composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
-                        composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
+                        composable(Screens.WorkoutList.screen) {
+                            WorkoutList(
+                                navController = navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            )
+                        }
+                        composable(Screens.CreateWorkout.screen){
+                            CreateWorkout(
+                                navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            ) }
+                        composable(Screens.DetailWorkout.screen) {
+                            DetailWorkout(
+                                navController = navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            )
+                        }
+                        composable(Screens.EditWorkout.screen){
+                            EditWorkout(
+                                navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            ) }
                         composable(Screens.WorkoutSession.screen) {WorkoutSession(navController, user = userProfile)}
                     }
                 }

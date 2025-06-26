@@ -30,6 +30,7 @@ import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -112,7 +113,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TertiaryColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
                 ) {
                     Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
                 }
