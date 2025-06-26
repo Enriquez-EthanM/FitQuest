@@ -31,8 +31,8 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
         DrawerItem("Workouts", Screens.WorkoutList.screen, onDestinationClick)
         DrawerItem("Progress", Screens.Progress.screen, onDestinationClick)
         DrawerItem("Personalization", Screens.Personalization.screen, onDestinationClick)
-        DrawerItem("SMART Goals", Screens.SmartGoals.screen, onDestinationClick)
-        DrawerItem("Buddies", Screens.Buddies.screen, onDestinationClick)        //e call ang function sa ubos then e sunod unsay variables gi pangayo
+        //Ari e sud inyo mga module navigations guys
+        //e call ang function sa ubos then e sunod unsay variables gi pangayo
     }
 }
 

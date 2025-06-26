@@ -1,7 +1,6 @@
 package com.example.fitquest.module6and7
 
 import android.annotation.SuppressLint
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,34 +14,24 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
-import com.example.fitquest.module3.WorkoutStreakCelebrationContent
-import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -52,9 +41,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
     val repsMap = remember { mutableStateMapOf<String, Int>() }
     val weightMap = remember { mutableStateMapOf<String, Double>() }
     val completedSetsMap = remember { mutableStateMapOf<String, Int>() }
-    var showStreakDialog by rememberSaveable { mutableStateOf(false) }
-    var streakCount by remember { mutableIntStateOf(0) }
-    val context = navController.context
 
     LaunchedEffect(workout) {
         exercises.forEach {
@@ -80,7 +66,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .background(PrimaryColor)
                 .padding(16.dp)
         ) {
-
             if (exercises.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -111,10 +96,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 Button(
                     onClick = {
                         if (user != null && workout != null) {
-                            val updatedStreak = WorkoutStreakManager.updateStreak(context)
-                            streakCount = updatedStreak
-                            showStreakDialog = true
-
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
@@ -139,34 +120,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
             } else {
                 Text("No exercises found", color = TertiaryColor)
             }
-//            // Optional debug log
-//            LaunchedEffect(showStreakDialog) {
-//                if (showStreakDialog) {
-//                    println("🔥 Dialog is now shown")
-//                }
-//            }
-
-            if (showStreakDialog) {
-                BackHandler(enabled = true) {
-                    // Optional: prevent hardware back from dismissing it
-                }
-
-                Dialog(onDismissRequest = { }) {
-                    WorkoutStreakCelebrationContent(
-                        streakCount = streakCount,
-                        startDaysAgo = streakCount,
-                        earnedBadges = listOf(), // Replace with real badges if needed
-                        onClose = {
-                            showStreakDialog = false // This closes the dialog when "Close" button is tapped
-                        },
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-                            .padding(16.dp)
-                    )
-                }
-            }
-
         }
-
     }
 }

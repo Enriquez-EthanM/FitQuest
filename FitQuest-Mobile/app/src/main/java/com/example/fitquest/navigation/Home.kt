@@ -19,18 +19,10 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import kotlinx.coroutines.launch
 
-import com.example.fitquest.dataclass.User
-import com.example.fitquest.module3.WorkoutStreakCelebration
-
-
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun Home(
-    navController: NavHostController,
-    user: User?, // Pass user here
-    showCelebration: Boolean = true // Optional flag
-) {
+fun Home(navController: NavHostController) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
 
@@ -57,13 +49,8 @@ fun Home(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (showCelebration && user != null) {
-                    WorkoutStreakCelebration(navController = navController, user = user)
-                } else {
-                    // TODO: Place your actual Home content here
-                }
+
             }
         }
     }
-
 }
