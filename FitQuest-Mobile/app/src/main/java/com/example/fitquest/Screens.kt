@@ -20,4 +20,5 @@ sealed class Screens(val screen: String) {
     data object WorkoutSession: Screens("WorkoutSession")
     //Logs screens module 7.2
     data object Progress: Screens("Progress")
+
 }

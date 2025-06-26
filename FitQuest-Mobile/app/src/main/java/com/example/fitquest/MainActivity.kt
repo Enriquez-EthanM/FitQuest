@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.WorkoutStreakCelebration.screen) {
                             WorkoutStreakCelebration(navController, user = userProfile)}
                     }
+
                 }
             }
         }

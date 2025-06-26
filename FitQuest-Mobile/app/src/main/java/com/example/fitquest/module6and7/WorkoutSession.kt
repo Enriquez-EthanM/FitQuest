@@ -168,5 +168,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
             }
 
         }
+
     }
 }
