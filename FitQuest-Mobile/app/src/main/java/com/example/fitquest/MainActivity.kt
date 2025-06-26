@@ -32,6 +32,7 @@ import com.example.fitquest.module6and7.EditWorkout
 import com.example.fitquest.module6and7.ProgressList
 import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
+import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
@@ -91,7 +92,9 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
 
                         //Main navigation
-                        composable(Screens.Home.screen){ Home(navController) }
+                        composable("home") {
+                            Home(navController = navController, user = userProfile)
+                        }
 
                         // Module 1
                         composable(Screens.Personalization.screen) {  Personalization(navController)  }
@@ -106,6 +109,10 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
                         composable(Screens.WorkoutSession.screen) {WorkoutSession(navController, user = userProfile)}
 
+                        //Module 3
+                        composable(Screens.WorkoutStreakCelebration.screen) {
+                            WorkoutStreakCelebration(navController, user = userProfile)}
+                        
                         //Module 4 - Buddies
                         composable(Screens.Buddies.screen) {
                             BuddiesScreen(
@@ -141,7 +148,9 @@ class MainActivity : ComponentActivity() {
                         ) {
                             EditGoal(navController = navController, user = userProfile)
                         }
+
                     }
+
                 }
             }
         }
