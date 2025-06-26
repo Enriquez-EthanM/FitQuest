@@ -6,10 +6,14 @@ import android.widget.Toast
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module6and7.updateAttendanceGoalInDb
 import com.google.firebase.database.DatabaseReference
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class UserViewModel : ViewModel() {
@@ -19,9 +23,81 @@ class UserViewModel : ViewModel() {
     private val _isLoading = mutableStateOf(false)
     val isLoading: State<Boolean> get() = _isLoading
 
+    private val _buddies = MutableStateFlow<List<String>>(emptyList())
+    val buddies: StateFlow<List<String>> get() = _buddies
+
+    private val _buddyRequests = MutableStateFlow<List<String>>(emptyList())
+    val buddyRequests: StateFlow<List<String>> get() = _buddyRequests
+
+    private val _groups = MutableStateFlow<List<String>>(emptyList())
+    val groups: StateFlow<List<String>> get() = _groups
+
+    val allUsers = mutableListOf<User>() // Add this in UserViewModel
     init {
         fetchUserProfile()
+        fetchBuddies()
+        fetchBuddyRequests()
+        fetchGroups()
+
     }
+//Module 4
+
+    fun fetchBuddies() {
+        viewModelScope.launch {
+            val uid = FirebaseHelper.auth.currentUser?.uid ?: return@launch
+            FirebaseHelper.databaseReference.child("users").child(uid).child("buddies").get()
+                .addOnSuccessListener { snapshot ->
+                    val buddyList = snapshot.children.mapNotNull { it.getValue(String::class.java) }
+                    _buddies.value = buddyList
+                }
+        }
+    }
+
+    fun fetchBuddyRequests() {
+        viewModelScope.launch {
+            val uid = FirebaseHelper.auth.currentUser?.uid ?: return@launch
+            FirebaseHelper.databaseReference.child("users").child(uid).child("buddyRequests").get()
+                .addOnSuccessListener { snapshot ->
+                    val requestList = snapshot.children.mapNotNull { it.getValue(String::class.java) }
+                    _buddyRequests.value = requestList
+                }
+        }
+    }
+
+    fun fetchGroups() {
+        viewModelScope.launch {
+            val uid = FirebaseHelper.auth.currentUser?.uid ?: return@launch
+            FirebaseHelper.databaseReference.child("users").child(uid).child("groups").get()
+                .addOnSuccessListener { snapshot ->
+                    val groupList = snapshot.children.mapNotNull { it.getValue(String::class.java) }
+                    _groups.value = groupList
+                }
+        }
+    }
+
+    fun handleBuddyRequest(
+        buddyId: String,
+        accept: Boolean,
+        onSuccess: () -> Unit,
+        onFailure: () -> Unit
+    ) {
+        val uid = FirebaseHelper.auth.currentUser?.uid ?: return
+        val userRef = FirebaseHelper.databaseReference.child("users").child(uid)
+
+        userRef.child("buddyRequests").child(buddyId).removeValue()
+            .addOnSuccessListener {
+                if (accept) {
+                    userRef.child("buddies").child(buddyId).setValue(true)
+                        .addOnSuccessListener { onSuccess() }
+                        .addOnFailureListener { onFailure() }
+                } else {
+                    onSuccess()
+                }
+            }
+            .addOnFailureListener { onFailure() }
+    }
+
+    //Module 4
 
 
     fun fetchUserProfile() {
