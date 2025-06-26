@@ -78,7 +78,7 @@ fun WeeklyProgressTab(
         user?.strengthScores ?: emptyMap()
     )//calculate plateau score based on user's historical strength scores
     val completedDaysThisWeek =
-        workoutLogViewModel.logs// fetch and filter completed workouts this week only
+        workoutLogViewModel.logs// fetch and filter completed workouts to this week only
             .filter { it.completed && it.timestamp in startOfWeek..endOfWeek }
             .map { getDayOfWeekFromTimestamp(it.timestamp) }
             .distinct()

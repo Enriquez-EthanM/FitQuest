@@ -161,7 +161,7 @@ class UserViewModel : ViewModel() {
                 _userProfile.value = updatedUser
             },
             onFailure = {
-                // Handle error if necessary (e.g., show a toast or log)
+                // Handle error if necessary like toast or error screen?
             }
         )
     }
