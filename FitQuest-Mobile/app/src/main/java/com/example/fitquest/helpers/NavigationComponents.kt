@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ fun BottomNavBar(navController: NavController) {
     val navItems = listOf(
         NavItem.VectorIcon(Icons.Filled.Home, Screens.Home.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.sprint_24px), Screens.WorkoutList.screen),
+        NavItem.VectorIcon(Icons.Filled.TrackChanges, Screens.SmartGoals.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.baseline_timer_24), Screens.Progress.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.settings_accessibility_24px), Screens.Personalization.screen)
     )

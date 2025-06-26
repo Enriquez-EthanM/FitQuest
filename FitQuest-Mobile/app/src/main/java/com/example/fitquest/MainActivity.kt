@@ -15,9 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.fitquest.dataclass.User
 import com.example.fitquest.navigation.Home
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
@@ -36,6 +39,14 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
 
+import com.example.fitquest.module2.SmartGoalSetting
+import com.example.fitquest.module2.CreateGoal
+import com.example.fitquest.module2.GoalDetails
+import com.example.fitquest.module2.EditGoal
+import com.example.fitquest.module4.AddBuddyScreen
+import com.example.fitquest.module4.BuddiesScreen
+import com.example.fitquest.module4.viewmodels.UserViewModel as Module4UserViewModel
+
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("SuspiciousIndentation")
@@ -47,6 +58,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val viewModel: UserViewModel = viewModel()
+            val module4ViewModel: Module4UserViewModel = viewModel()
             val userProfile by viewModel.userProfile
             val isLoading by viewModel.isLoading
 
@@ -100,6 +112,43 @@ class MainActivity : ComponentActivity() {
                         //Module 3
                         composable(Screens.WorkoutStreakCelebration.screen) {
                             WorkoutStreakCelebration(navController, user = userProfile)}
+                        
+                        //Module 4 - Buddies
+                        composable(Screens.Buddies.screen) {
+                            BuddiesScreen(
+                                navController = navController,
+                                viewModel = module4ViewModel  // Use the Module4UserViewModel instance
+                            )
+                        }
+                        composable(Screens.AddBuddyScreen.screen) {
+                            AddBuddyScreen(
+                                navController = navController,
+                                currentUser = userProfile ?: User(), // Pass the current user
+                                onAddBuddy = { module4ViewModel.addBuddy(it) }, // Use ViewModel's addBuddy method
+                                onCancelBuddy = { module4ViewModel.cancelBuddy(it) } // Use ViewModel's cancelBuddy method
+                            )
+                        }
+
+                        //Module 2 - Goals
+                        composable(Screens.SmartGoals.screen) { 
+                            SmartGoalSetting(navController, user = userProfile) 
+                        }
+                        composable(Screens.CreateGoal.screen) { 
+                            CreateGoal(navController, user = userProfile) 
+                        }
+                        composable(
+                            route = Screens.GoalDetails.screen,
+                            arguments = listOf(navArgument("goalId") { type = NavType.StringType })
+                        ) {
+                            GoalDetails(navController = navController, user = userProfile)
+                        }
+                        composable(
+                            route = Screens.EditGoal.screen,
+                            arguments = listOf(navArgument("goalId") { type = NavType.StringType })
+                        ) {
+                            EditGoal(navController = navController, user = userProfile)
+                        }
+
                     }
 
                 }
@@ -107,6 +156,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
-
