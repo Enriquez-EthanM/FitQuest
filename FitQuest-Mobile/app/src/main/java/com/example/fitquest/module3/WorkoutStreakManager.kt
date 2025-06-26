@@ -1,7 +1,6 @@
 package com.example.fitquest.module3
 
 import android.content.Context
-import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import java.text.SimpleDateFormat
@@ -15,6 +14,8 @@ object WorkoutStreakManager {
 
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseDatabase.getInstance().reference
+
+    private val milestoneBadges = listOf(2, 3, 7, 14, 30)
 
     fun updateStreak(context: Context): Int {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -43,27 +44,35 @@ object WorkoutStreakManager {
             .putString(LAST_WORKOUT_DATE_KEY, todayStr)
             .apply()
 
-        // ✅ Save to Firebase under correct path: users → [userId] → streakData
+        // Save to Firebase
         val userId = auth.currentUser?.uid
         if (userId != null) {
-            db.child("users").child(userId).child("streakData").setValue(
+            val userRef = db.child("users").child(userId).child("streakData")
+            userRef.setValue(
                 mapOf(
                     "streakCount" to newStreak,
                     "lastCompletedDate" to todayStr
                 )
             )
-        }
 
-        // Optional milestone toast
-        if (newStreak == 3 || newStreak == 7 || newStreak == 14 || newStreak == 30) {
-            Toast.makeText(context, "🏆 Congrats! $newStreak-day streak!", Toast.LENGTH_LONG).show()
+            // Award badge if it's a milestone
+            if (newStreak in milestoneBadges) {
+
+                val badgeName = "${newStreak}-day"
+                val badgeRef = userRef.child("badges").child(badgeName)
+
+                badgeRef.get().addOnSuccessListener { snapshot ->
+                    if (!snapshot.exists()) {
+                        badgeRef.setValue(true)
+                    }
+                }
+            }
         }
 
         return newStreak
     }
 
-
-    // New function for explicit update + saving streakCount in another node
+    // Explicit update with badge saving and userId passed
     fun updateStreakAndSaveToFirebase(context: Context, userId: String): Int {
         val newStreakCount = updateStreak(context)
         db.child("users").child(userId).child("streakData").child("streakCount").setValue(newStreakCount)
@@ -99,4 +108,24 @@ object WorkoutStreakManager {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
                 cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
     }
+
+    fun getEarnedBadgesFromFirebase(userId: String, onResult: (List<Int>) -> Unit) {
+        val badgeRef = FirebaseDatabase.getInstance().reference
+            .child("users").child(userId).child("streakData").child("badges")
+
+        badgeRef.get().addOnSuccessListener { snapshot ->
+            val badges = mutableListOf<Int>()
+            for (badge in snapshot.children) {
+                val name = badge.key // e.g., "7-day"
+                val day = name?.removeSuffix("-day")?.toIntOrNull()
+                if (day != null) {
+                    badges.add(day)
+                }
+            }
+            onResult(badges.sorted())
+        }.addOnFailureListener {
+            onResult(emptyList()) // fallback if error
+        }
+    }
+
 }
