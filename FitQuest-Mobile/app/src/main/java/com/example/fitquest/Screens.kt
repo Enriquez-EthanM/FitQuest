@@ -10,6 +10,9 @@ sealed class Screens(val screen: String) {
     data object Home: Screens("Home")
 
 
+    //Streak screens module 3
+    data object WorkoutStreakCelebration: Screens("WorkoutStreakCelebration")
+
     //Workout screens module 7.1
     data object WorkoutList: Screens("WorkoutList")
     data object CreateWorkout: Screens("CreateWorkout")

@@ -11,6 +11,9 @@ data class User(
     val gender: String? = "",
     val role: String? = "",
 
+    // Badge streaks earned
+    val badges: List<String> = emptyList(), // e.g., [2, 3, 7, 14, 30]
+
     //Fields for Consistency Score Tracking
     val lastConsistencyUpdateWeek: Int? = null, //Store the calendar Week number
     val attendanceGoal: Int = 4, //Default attendance goal is 4 workouts per week

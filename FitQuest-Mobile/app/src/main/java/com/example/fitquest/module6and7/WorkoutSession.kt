@@ -120,6 +120,35 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
             } else {
                 Text("No exercises found", color = TertiaryColor)
             }
+            // Optional debug log
+            /*LaunchedEffect(showStreakDialog) {
+                if (showStreakDialog) {
+                    println("🔥 Dialog is now shown")
+                }
+            }
+
+            if (showStreakDialog) {
+                BackHandler(enabled = true) {
+                    // Optional: prevent hardware back from dismissing it
+                }
+
+                Dialog(onDismissRequest = { }) {
+                    WorkoutStreakCelebrationContent(
+                        streakCount = streakCount,
+                        startDaysAgo = streakCount,
+                        earnedBadges = listOf(), // Replace with real badges if needed
+                        onClose = {
+                            showStreakDialog = false // This closes the dialog when "Close" button is tapped
+                        },
+                        onNavigateToLeaderboard = { navController.navigate("leaderboard") }, // added leaderboard
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+                            .padding(16.dp)
+                    )
+                }
+            }*/
+
         }
+
     }
 }
