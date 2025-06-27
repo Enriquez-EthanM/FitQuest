@@ -87,7 +87,6 @@ fun WeeklyProgressTab(
     val missedWeeks = user?.missedWorkoutWeeks ?: 0
     val consistencyScore = calculateConsistencyScore(totalWeeksTracked, missedWeeks)
 
-
     LaunchedEffect(user?.id) {
         user?.id?.let {
             workoutViewModel.fetchWorkouts(it)

@@ -33,7 +33,7 @@ import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.module3.WorkoutStreakManager
-import com.example.fitquest.module3.WorkoutStreakCelebration
+import com.example.fitquest.module3.WorkoutStreakCelebrationContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.window.Dialog
@@ -42,8 +42,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.sp
-
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -82,12 +80,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .background(PrimaryColor)
                 .padding(16.dp)
         ) {
-            Text(
-                text = "🔥 Current Streak: ${WorkoutStreakManager.getCurrentStreak(context)} days",
-                fontSize = 16.sp,
-                color = TertiaryColor,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
 
             if (exercises.isNotEmpty()) {
                 LazyColumn(
@@ -133,11 +125,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                                 user = user,
                                 completed = true
                             )
-                            Toast.makeText(
-                                context,
-                                "Workout logged! Current streak: $streakCount days 🔥",
-                                Toast.LENGTH_LONG
-                            ).show()
                         }
                     },
                     enabled = allCompleted,
@@ -152,19 +139,35 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
             } else {
                 Text("No exercises found", color = TertiaryColor)
             }
+            // Optional debug log
+            /*LaunchedEffect(showStreakDialog) {
+                if (showStreakDialog) {
+                    println("🔥 Dialog is now shown")
+                }
+            }
+
             if (showStreakDialog) {
-                BackHandler(enabled = true) { /* Block back press */ }
+                BackHandler(enabled = true) {
+                    // Optional: prevent hardware back from dismissing it
+                }
+
                 Dialog(onDismissRequest = { }) {
-                    WorkoutStreakCelebration(
+                    WorkoutStreakCelebrationContent(
                         streakCount = streakCount,
                         startDaysAgo = streakCount,
-                        onClose = { showStreakDialog = false },
+                        earnedBadges = listOf(), // Replace with real badges if needed
+                        onClose = {
+                            showStreakDialog = false // This closes the dialog when "Close" button is tapped
+                        },
+                        onNavigateToLeaderboard = { navController.navigate("leaderboard") }, // added leaderboard
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                             .padding(16.dp)
                     )
                 }
-            }
+            }*/
+
         }
+
     }
 }

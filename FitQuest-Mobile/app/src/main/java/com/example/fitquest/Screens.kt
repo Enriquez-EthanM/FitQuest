@@ -20,6 +20,9 @@ sealed class Screens(val screen: String) {
         fun createRoute(goalId: String) = "edit_goal/$goalId"
     }
 
+    //Streak screens module 3
+    data object WorkoutStreakCelebration: Screens("WorkoutStreakCelebration")
+
     //Workout screens module 7.1
     data object WorkoutList: Screens("WorkoutList")
     data object CreateWorkout: Screens("CreateWorkout")

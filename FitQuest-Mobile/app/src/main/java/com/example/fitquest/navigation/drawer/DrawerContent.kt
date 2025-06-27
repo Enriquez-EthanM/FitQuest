@@ -26,13 +26,15 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             .background(PrimaryColor)
             .padding(top = 32.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
     ) {
+        //e call ang function sa ubos then e sunod unsay variables gi pangayo
         Text("FitQuest", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
         DrawerItem("Workouts", Screens.WorkoutList.screen, onDestinationClick)
         DrawerItem("Progress", Screens.Progress.screen, onDestinationClick)
         DrawerItem("Personalization", Screens.Personalization.screen, onDestinationClick)
         DrawerItem("SMART Goals", Screens.SmartGoals.screen, onDestinationClick)
-        DrawerItem("Buddies", Screens.Buddies.screen, onDestinationClick)        //e call ang function sa ubos then e sunod unsay variables gi pangayo
+        DrawerItem("Buddies", Screens.Buddies.screen, onDestinationClick)
+        DrawerItem("Streaks", Screens.WorkoutStreakCelebration.screen, onDestinationClick)
     }
 }
 

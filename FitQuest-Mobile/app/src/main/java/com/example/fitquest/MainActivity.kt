@@ -42,6 +42,8 @@ import com.example.fitquest.module2.SmartGoalSetting
 import com.example.fitquest.module2.CreateGoal
 import com.example.fitquest.module2.GoalDetails
 import com.example.fitquest.module2.EditGoal
+import com.example.fitquest.module3.LeaderboardScreen
+import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module4.AddBuddyScreen
 import com.example.fitquest.module4.BuddiesScreen
 import com.example.fitquest.module4.viewmodels.UserViewModel as Module4UserViewModel
@@ -91,7 +93,9 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
 
                         //Main navigation
-                        composable(Screens.Home.screen){ Home(navController) }
+                        composable("home") {
+                            Home(navController = navController, user = userProfile)
+                        }
 
                         // Module 1
                         composable(Screens.Personalization.screen) {  Personalization(navController)  }
@@ -140,6 +144,12 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("goalId") { type = NavType.StringType })
                         ) {
                             EditGoal(navController = navController, user = userProfile)
+                        }
+                        //Module 3
+                        composable(Screens.WorkoutStreakCelebration.screen) {
+                            WorkoutStreakCelebration(navController, user = userProfile)}
+                        composable("leaderboard") {
+                            LeaderboardScreen(navController)
                         }
                     }
                 }
