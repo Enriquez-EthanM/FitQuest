@@ -18,7 +18,7 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 import kotlinx.coroutines.tasks.await
 
-@Composable
+/*@Composable
 fun LeaderboardScreen(navController: NavHostController) {
     val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
     var buddyUsers by remember { mutableStateOf<List<User>>(emptyList()) }
@@ -148,4 +148,4 @@ fun LeaderboardCard(user: User, rank: Int) {
         }
     }
 }
-
+*/

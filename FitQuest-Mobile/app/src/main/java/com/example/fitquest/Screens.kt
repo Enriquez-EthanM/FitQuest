@@ -9,16 +9,6 @@ sealed class Screens(val screen: String) {
     //Navbar screens
     data object Home: Screens("Home")
 
-    
-    //Module 2 - SMART Goals
-    data object SmartGoals: Screens("SmartGoals")
-    data object CreateGoal: Screens("CreateGoal")
-    data object GoalDetails: Screens("goal_details/{goalId}") {
-        fun createRoute(goalId: String) = "goal_details/$goalId"
-    }
-    data object EditGoal: Screens("edit_goal/{goalId}") {
-        fun createRoute(goalId: String) = "edit_goal/$goalId"
-    }
 
     //Streak screens module 3
     data object WorkoutStreakCelebration: Screens("WorkoutStreakCelebration")
@@ -31,9 +21,4 @@ sealed class Screens(val screen: String) {
     data object WorkoutSession: Screens("WorkoutSession")
     //Logs screens module 7.2
     data object Progress: Screens("Progress")
-
-    //Module 4 - Buddies
-    data object Buddies: Screens("Buddies")
-    data object AddBuddyScreen: Screens("AddBuddyScreen")
-
 }

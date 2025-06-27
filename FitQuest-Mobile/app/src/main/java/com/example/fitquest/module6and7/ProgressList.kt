@@ -51,13 +51,8 @@ fun ProgressList(navController: NavHostController, user: User?) {
         userViewModel.fetchUserProfile()
     }
 
-    //val workouts = workoutViewModel.workouts
-    //val logs = workoutLogViewModel.logs
     val userProfile = userViewModel.userProfile.value
-
     val selectedTab = remember { mutableStateOf(0) }
-
-
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
 
@@ -126,7 +121,10 @@ fun ProgressList(navController: NavHostController, user: User?) {
                         workoutLogViewModel = workoutLogViewModel,
                         userViewModel = userViewModel,
                     )
-                    1 -> LoggedWorkoutHistoryTab(user = userProfile,workoutLogViewModel = workoutLogViewModel) // p
+                    1 -> LoggedWorkoutHistoryTab(
+                        user = userProfile,
+                        workoutLogViewModel = workoutLogViewModel
+                    )
                 }
             }
         }
