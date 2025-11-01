@@ -1,5 +1,9 @@
 package com.example.fitquest
 
+//import com.example.fitquest.module2.SmartGoalSetting
+//import com.example.fitquest.module2.CreateGoal
+//import com.example.fitquest.module2.GoalDetails
+//import com.example.fitquest.module2.EditGoal
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
@@ -15,16 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import com.example.fitquest.dataclass.User
-import com.example.fitquest.navigation.Home
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
+//import com.example.fitquest.module3.LeaderboardScreen
+import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout
@@ -32,20 +34,18 @@ import com.example.fitquest.module6and7.EditWorkout
 import com.example.fitquest.module6and7.ProgressList
 import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
-import com.example.fitquest.module3.WorkoutStreakCelebration
+import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
+import com.example.fitquest.navigation.Home
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
 
-import com.example.fitquest.module2.SmartGoalSetting
-import com.example.fitquest.module2.CreateGoal
-import com.example.fitquest.module2.GoalDetails
-import com.example.fitquest.module2.EditGoal
-import com.example.fitquest.module4.AddBuddyScreen
-import com.example.fitquest.module4.BuddiesScreen
-import com.example.fitquest.module4.viewmodels.UserViewModel as Module4UserViewModel
+//import com.example.fitquest.module4.AddBuddyScreen
+//import com.example.fitquest.module4.BuddiesScreen
+//import com.example.fitquest.module4.viewmodels.UserViewModel as Module4UserViewModel
 
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
@@ -58,10 +58,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val viewModel: UserViewModel = viewModel()
-            val module4ViewModel: Module4UserViewModel = viewModel()
             val userProfile by viewModel.userProfile
             val isLoading by viewModel.isLoading
-
+            val workoutViewModel: WorkoutViewModel = viewModel()
+            val workoutLogsViewModel: WorkoutLogViewModel = viewModel()
             FitQuestTheme {
                 if (isLoading) {
                     Box(
@@ -107,38 +107,40 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.Progress.screen) { ProgressList(navController, user = userProfile) }
 
                         //Module 7
-                        composable(Screens.WorkoutList.screen){ WorkoutList(navController, user = userProfile) }
-                        composable(Screens.CreateWorkout.screen){ CreateWorkout(navController, user = userProfile) }
-                        composable(Screens.DetailWorkout.screen){ DetailWorkout(navController, user = userProfile) }
-                        composable(Screens.EditWorkout.screen){ EditWorkout(navController, user = userProfile) }
+                        composable(Screens.WorkoutList.screen) {
+                            WorkoutList(
+                                navController = navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            )
+                        }
+                        composable(Screens.CreateWorkout.screen){
+                            CreateWorkout(
+                                navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            ) }
+                        composable(Screens.DetailWorkout.screen) {
+                            DetailWorkout(
+                                navController = navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            )
+                        }
+                        composable(Screens.EditWorkout.screen){
+                            EditWorkout(
+                                navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            ) }
                         composable(Screens.WorkoutSession.screen) {WorkoutSession(navController, user = userProfile)}
 
-                        //Module 3
-                        composable(Screens.WorkoutStreakCelebration.screen) {
-                            WorkoutStreakCelebration(navController, user = userProfile)}
-                        
-                        //Module 4 - Buddies
-                        composable(Screens.Buddies.screen) {
-                            BuddiesScreen(
-                                navController = navController,
-                                viewModel = module4ViewModel  // Use the Module4UserViewModel instance
-                            )
-                        }
-                        composable(Screens.AddBuddyScreen.screen) {
-                            AddBuddyScreen(
-                                navController = navController,
-                                currentUser = userProfile ?: User(), // Pass the current user
-                                onAddBuddy = { module4ViewModel.addBuddy(it) }, // Use ViewModel's addBuddy method
-                                onCancelBuddy = { module4ViewModel.cancelBuddy(it) } // Use ViewModel's cancelBuddy method
-                            )
-                        }
-
                         //Module 2 - Goals
-                        composable(Screens.SmartGoals.screen) { 
-                            SmartGoalSetting(navController, user = userProfile) 
+                        /*composable(Screens.SmartGoals.screen) {
+                            SmartGoalSetting(navController, user = userProfile)
                         }
-                        composable(Screens.CreateGoal.screen) { 
-                            CreateGoal(navController, user = userProfile) 
+                        composable(Screens.CreateGoal.screen) {
+                            CreateGoal(navController, user = userProfile)
                         }
                         composable(
                             route = Screens.GoalDetails.screen,
@@ -151,10 +153,17 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("goalId") { type = NavType.StringType })
                         ) {
                             EditGoal(navController = navController, user = userProfile)
+                        }*/
+                        /*
+                        //Module 3
+                        composable(Screens.WorkoutStreakCelebration.screen) {
+                            WorkoutStreakCelebration(navController, user = userProfile)}
+                        composable("leaderboard") {
+                            LeaderboardScreen(navController)
                         }
 
+                         */
                     }
-
                 }
             }
         }

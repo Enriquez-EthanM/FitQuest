@@ -1,8 +1,10 @@
 package com.example.fitquest.module6and7.functions
 
 import android.icu.text.SimpleDateFormat
+import com.example.fitquest.helpers.getWeekIdFromTimestamp
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
+import com.patrykandpatrick.vico.core.extension.sumOf
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -91,7 +93,7 @@ fun calculateStrengthScore(
     // Get all completed logs up to current week's end
     val allCompletedLogs = workoutLogs.filter { it.timestamp <= endOfWeek && it.completed }
 
-    var totalWeightLifted = 0f
+    var totalWeightLifted = 0.0
     var totalSets = 0
 
     allCompletedLogs.forEach { log ->
@@ -102,7 +104,7 @@ fun calculateStrengthScore(
             if (exercise != null) {
                 // progression tracking by volume lifted
                 //calculate the volume by weight multiplied by how many reps and multiply it by sets(weght * reps) * sets
-                val volumeForSet = (exercise.weight * completed.reps) * completed.setsCompleted
+                val volumeForSet = (completed.weight * completed.reps) * completed.setsCompleted
                 totalWeightLifted += volumeForSet
                 totalSets += completed.setsCompleted
             }
@@ -111,9 +113,9 @@ fun calculateStrengthScore(
 
     if (totalSets == 0) return 0
 
-    // Calculate average volume per set
+    // calculate average volume per set
     val averageVolumePerSet = totalWeightLifted / totalSets
-    // 1000 volume per set should be a good benchmark for 100% I think
+    // 1000 volume per set should? be a good benchmark for 100% I think
     val strengthScore = (averageVolumePerSet / 1000f) * 100
 
     return strengthScore.toInt().coerceIn(0, 100)
@@ -145,6 +147,38 @@ fun metAttendanceGoalThisWeek(//Tracker for attendance goal and actual attendanc
     return completedDays.size >= attendanceGoal
 }
 
+fun calculatePlateauScore(strengthScores: Map<String, Int>): Int {
+    val sortedWeeklyScores = strengthScores.toSortedMap().values.toList()
+
+    if (sortedWeeklyScores.size < 4) return 100 // not enough data
+
+    val recentChanges = sortedWeeklyScores
+        .takeLast(4)
+        .zipWithNext()
+        .map { (prev, next) ->
+            val change = ((next - prev).toFloat() / maxOf(prev, 1)) * 100f
+            change
+        }
+
+    val plateauDetected = recentChanges.all { it < 5f }
+
+    return if (plateauDetected) 0 else 100
+}
 
 
-//TODO calculate Plateau detection score
+fun getWeeklyVolumeData(logs: List<WorkoutLog>): List<Float> {
+    val calendar = Calendar.getInstance()
+    val volumeByWeek = mutableMapOf<Int, Float>()
+
+    logs.filter { it.completed }.forEach { log ->
+        calendar.timeInMillis = log.timestamp
+        val weekNumber = calendar.get(Calendar.WEEK_OF_YEAR)
+        val volume = log.completedExercises.sumOf {
+            (it.weight * it.reps * it.setsCompleted).toFloat()
+        }
+        volumeByWeek[weekNumber] = volumeByWeek.getOrDefault(weekNumber, 0f) + volume
+    }
+
+    // Sorted by week number
+    return volumeByWeek.toSortedMap().values.toList()
+}

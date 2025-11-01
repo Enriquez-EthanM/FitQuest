@@ -30,20 +30,8 @@ import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.module3.WorkoutStreakManager
-import com.example.fitquest.module3.WorkoutStreakCelebrationContent
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.material3.*
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.sp
-
-
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -53,9 +41,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
     val repsMap = remember { mutableStateMapOf<String, Int>() }
     val weightMap = remember { mutableStateMapOf<String, Double>() }
     val completedSetsMap = remember { mutableStateMapOf<String, Int>() }
-    var showStreakDialog by rememberSaveable { mutableStateOf(false) }
-    var streakCount by remember { mutableIntStateOf(0) }
-    val context = navController.context
 
     LaunchedEffect(workout) {
         exercises.forEach {
@@ -81,7 +66,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .background(PrimaryColor)
                 .padding(16.dp)
         ) {
-
             if (exercises.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -112,10 +96,6 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 Button(
                     onClick = {
                         if (user != null && workout != null) {
-                            val updatedStreak = WorkoutStreakManager.updateStreak(context)
-                            streakCount = updatedStreak
-                            showStreakDialog = true
-
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
@@ -133,7 +113,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TertiaryColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
                 ) {
                     Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
                 }
@@ -141,7 +121,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 Text("No exercises found", color = TertiaryColor)
             }
             // Optional debug log
-            LaunchedEffect(showStreakDialog) {
+            /*LaunchedEffect(showStreakDialog) {
                 if (showStreakDialog) {
                     println("🔥 Dialog is now shown")
                 }
@@ -160,12 +140,13 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         onClose = {
                             showStreakDialog = false // This closes the dialog when "Close" button is tapped
                         },
+                        onNavigateToLeaderboard = { navController.navigate("leaderboard") }, // added leaderboard
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                             .padding(16.dp)
                     )
                 }
-            }
+            }*/
 
         }
 
