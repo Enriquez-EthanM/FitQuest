@@ -5,6 +5,7 @@ sealed class Screens(val screen: String) {
     data object Login : Screens("Login")
     data object SignUp : Screens("Signup")
     data object Personalization: Screens("Personalization")
+    data object Onboarding: Screens("Onboarding")
 
     //Navbar screens
     data object Home: Screens("Home")
