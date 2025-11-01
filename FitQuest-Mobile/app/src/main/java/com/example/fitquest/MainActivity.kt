@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                         WorkoutStreakManager.syncFromFirebase(this)
                         Screens.Home.screen  // or any other screen if the user is logged in
                     } else {
-                        Screens.Login.screen
+                        Screens.Onboarding.screen
                     }
 
                     val navController = rememberNavController()
@@ -87,6 +87,10 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         startDestination = startDestination,
                     ) {
+                        // Onboarding
+                        composable(Screens.Onboarding.screen) {
+                            com.example.fitquest.module1.Onboarding(navController)
+                        }
                         // Auth screens
                         composable(Screens.Login.screen) { LoginScreen(navController/*, ::refreshUserProfile*/) }
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
