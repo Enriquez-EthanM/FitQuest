@@ -41,6 +41,7 @@ import com.example.fitquest.helpers.getCurrentWeekId
 import com.example.fitquest.module6and7.functions.DayIndicator
 import com.example.fitquest.module6and7.functions.ScoreCard
 import com.example.fitquest.module6and7.functions.SetAttendanceGoalDialog
+import com.example.fitquest.module6and7.functions.StrengthTrendLineChart
 import com.example.fitquest.module6and7.functions.WeeklyBarChart
 import com.example.fitquest.module6and7.functions.calculateAttendanceRate
 import com.example.fitquest.module6and7.functions.calculateConsistencyScore
@@ -242,12 +243,13 @@ fun WeeklyProgressTab(
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 
-                    Row {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    )  {
                         ScoreCard(title = "Attendance Rate", score = attendanceRate)
                         ScoreCard(title = "Strength Score", score = strengthScore)
-                    }
-
-                    Row {
                         ScoreCard(title = "Consistency Score", score = consistencyScore)
                         ScoreCard(title = "Plateau Score", score = plateauScore)
                     }
@@ -256,6 +258,9 @@ fun WeeklyProgressTab(
                         weeklyData = weeklyData,
                     )
 
+                    StrengthTrendLineChart(
+                        strengthScores = user?.strengthScores?.mapValues {it.value.toFloat()} ?: emptyMap()
+                    )
                 }
             }
         }
