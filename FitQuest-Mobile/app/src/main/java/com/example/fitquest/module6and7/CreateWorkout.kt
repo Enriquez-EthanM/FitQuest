@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,7 +26,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
@@ -86,7 +88,7 @@ fun CreateWorkout(
     Scaffold(
         topBar = {
             CustomTopBar(
-                title = "Create Workout",
+                title = "",
                 navController = navController
             )
         },
@@ -99,7 +101,9 @@ fun CreateWorkout(
                 .fillMaxSize()
                 .background(PrimaryColor)
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             item {
                 WorkoutNameField(name) { name = it }
@@ -153,7 +157,7 @@ fun CreateWorkout(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(1.dp))
 
                 CreateWorkoutButton(
                     name = name,
@@ -333,33 +337,36 @@ fun CreateWorkoutButton(
     context: Context,
     onCreateClicked: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+            .wrapContentWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .height(48.dp)
             .clickable { onCreateClicked() },
-        colors = CardDefaults.cardColors(containerColor = SecondaryColor),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        color = SecondaryColor,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 4.dp
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .wrapContentWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            Text(
-                text = "Create New Workout",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryColor
-            )
             Icon(
                 imageVector = Icons.Rounded.Add,
-                contentDescription = "Create",
-                tint = PrimaryColor,
-                modifier = Modifier.size(30.dp)
+                contentDescription = "Add Workout",
+                tint = White,
+                modifier = Modifier.size(24.dp)
+            )
+
+            Text(
+                text = "Create Workout",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = White
+                )
             )
         }
     }

@@ -1,6 +1,10 @@
 package com.example.fitquest.module6and7.functions
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +34,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +46,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
@@ -90,7 +98,7 @@ fun SetAttendanceGoalDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Set Weekly Attendance Goal") },
+        title = { Text("Set Weekly Attendance Goal", fontSize = 18.sp) },
         text = {
             Column {
                 Text("Choose how many times per week you aim to work out.")
@@ -98,7 +106,7 @@ fun SetAttendanceGoalDialog(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Goal: $newGoal times/week")
+                    Text("$newGoal times/week")
                     Spacer(Modifier.width(16.dp))
                     Slider(
                         value = newGoal.toFloat(),
@@ -130,53 +138,88 @@ fun ScoreCard(
     progressColor: Color = NavBarColor,
     titleColor: Color = TertiaryColor
 ) {
+    // clamp and animate progress<testing simple animation>
+    val clamped = score.coerceIn(0, 100)
+    val animatedProgress by animateFloatAsState(
+        targetValue = clamped / 100f,
+        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
+    )
+
     Card(
         modifier = modifier
-            .padding(14.dp)
-            .size(165.dp),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(8.dp),
+            .fillMaxWidth()
+            .height(120.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceAround
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            // Progress circle on the left <testing for user clarity>
+            Box(
+                modifier = Modifier
+                    .size(88.dp)
+                    .padding(end = 12.dp),
+                contentAlignment = Alignment.Center
+            )  {
+                // background ring<behind  animated ring, testing phase yet>
                 CircularProgressIndicator(
-                    progress = 1f,
+                    progress = { 1f },
+                    modifier = Modifier.matchParentSize(),
+                    color = Color.LightGray.copy(alpha = 0.6f),
                     strokeWidth = 10.dp,
-                    modifier = Modifier.size(100.dp),
-                    color = Color.LightGray
                 )
+                // animated progress ring
                 CircularProgressIndicator(
-                    progress = { score / 100f },
+                    progress = { animatedProgress },
+                    modifier = Modifier.matchParentSize(),
+                    color = progressColor,
                     strokeWidth = 10.dp,
-                    modifier = Modifier.size(100.dp),
-                    color = progressColor
                 )
+                // center percentage
                 Text(
-                    text = "$score%",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = titleColor
-                    )
+                    text = "$clamped%",
+                    color = titleColor,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
 
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = titleColor,
-                fontSize = 13.sp
-            )
+            // Text content to the right <testing for better user clarity>
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = title,
+                    color = TertiaryColor,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    maxLines = 2
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                // Descriptive text based on score<not final yet>
+                Text(
+                    text = when {
+                        clamped >= 90 -> "Excellent"
+                        clamped >= 70 -> "Good"
+                        clamped >= 40 -> "Getting there"
+                        else -> "Room for Improvement"
+                    },
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }
-
 @Composable
 fun WorkoutLogItem(workoutLog: WorkoutLog) {
     var expanded by remember { mutableStateOf(false) }
@@ -303,19 +346,32 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
 }
 
 @Composable
-fun WeeklyBarChart(modifier: Modifier = Modifier, weeklyData: List<Float>) {
-    val maxVolume = (weeklyData.maxOrNull() ?: 0f).coerceAtLeast(1000f)
+fun WeeklyBarChart(
+    modifier: Modifier = Modifier,
+    weeklyData: List<Float>,
+    maxLabelCount: Int = 5, // number of Y-axis grid lines
+    title: String = "Weekly Strength Chart"
+) {
+    val maxValue = weeklyData.maxOrNull()?.takeIf { it > 0 } ?: 1f
+    val weeklyPercentages = weeklyData.map { (it / maxValue * 100f).coerceAtMost(100f) }
     val barColor = NavBarColor
+    val weekLabels = weeklyData.indices.map { "Workout ${it + 1}" }
 
-    val weekLabels = weeklyData.indices.map { "W${it + 1}" }
+    // Animate bar height changes smoothly
+    val animatedValues = weeklyPercentages.map { value ->
+        animateFloatAsState(
+            targetValue = value,
+            animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing)
+        ).value
+    }
 
     Card(
         modifier = modifier
-            .padding(14.dp)
             .fillMaxWidth()
-            .height(250.dp),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(8.dp),
+            .heightIn(min = 220.dp, max = 380.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(
@@ -323,70 +379,232 @@ fun WeeklyBarChart(modifier: Modifier = Modifier, weeklyData: List<Float>) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Weekly Strength Chart",
-                style = MaterialTheme.typography.titleMedium,
-                color = TertiaryColor,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 8.dp)
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = TertiaryColor
             )
+
+            Spacer(Modifier.height(12.dp))
 
             BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(bottom = 24.dp, top = 10.dp)
             ) {
-                val density = LocalDensity.current
-                val chartHeight = constraints.maxHeight.toFloat() - with(density) { 40.dp.toPx() }
-                val totalBars = weeklyData.size
-                val availableWidth = constraints.maxWidth.toFloat()
-                val spacePerBar = availableWidth / totalBars
+                val chartWidth = constraints.maxWidth.toFloat()//Don't change this
+                val chartHeight = constraints.maxHeight.toFloat()//Don't change this
+                //Chart height and width calculation is for dynamic sizing
+                val barCount = weeklyData.size
+                val spacePerBar = chartWidth / (barCount * 1.4f)
                 val barWidth = spacePerBar * 0.6f
-                val spaceBetween = spacePerBar * 0.4f
+                val gap = spacePerBar * 0.4f
 
-                // Canvas drawing
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    weeklyData.forEachIndexed { index, value ->
-                        val x = index * (barWidth + spaceBetween) + spaceBetween / 2f
-                        val barHeight = (value / maxVolume) * chartHeight
-                        val y = size.height - barHeight
+                    // horizontal gridlines & Y-axis labels (in %)
+                    for (i in 0..maxLabelCount) {
+                        val percentage = (i / maxLabelCount.toFloat()) * 100f
+                        val y = chartHeight - (percentage / 100f) * chartHeight
 
+                        drawLine(
+                            color = Color.LightGray.copy(alpha = 0.3f),
+                            start = Offset(0f, y),
+                            end = Offset(chartWidth, y),
+                            strokeWidth = 1.dp.toPx()
+                        )
+
+                        drawContext.canvas.nativeCanvas.apply {
+                            drawText(
+                                "${percentage.toInt()}%",
+                                8.dp.toPx(),
+                                y - 4.dp.toPx(),
+                                android.graphics.Paint().apply {
+                                    color = android.graphics.Color.DKGRAY
+                                    textSize = 15f
+                                    textAlign = android.graphics.Paint.Align.LEFT
+                                }
+                            )
+                        }
+                    }
+
+                    // Draw bars
+                    animatedValues.forEachIndexed { index, value ->
+                        val normalized = (value / 100f).coerceAtMost(1f)
+                        val barHeight = normalized * chartHeight
+                        val x = index * (barWidth + gap) + 60.dp.toPx()
+                        val y = chartHeight - barHeight
+
+                        // Bar
                         drawRoundRect(
                             brush = Brush.verticalGradient(
-                                colors = listOf(barColor.copy(alpha = 0.8f), barColor)
+                                colors = listOf(barColor.copy(alpha = 0.85f), barColor)
                             ),
                             topLeft = Offset(x, y),
                             size = Size(barWidth, barHeight),
                             cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx())
                         )
+
+                        // Value labels (%)
+                        drawContext.canvas.nativeCanvas.apply {
+                            drawText(
+                                "${value.toInt()}%",
+                                x + barWidth / 2f,
+                                y - 8.dp.toPx(),
+                                android.graphics.Paint().apply {
+                                    color = android.graphics.Color.DKGRAY
+                                    textSize = 15f
+                                    textAlign = android.graphics.Paint.Align.CENTER
+                                    isFakeBoldText = true
+                                }
+                            )
+
+                            // X-axis labels (Workout #)
+                            drawText(
+                                weekLabels[index],
+                                x + barWidth / 2f,
+                                chartHeight + 20.dp.toPx(),
+                                android.graphics.Paint().apply {
+                                    color = android.graphics.Color.GRAY
+                                    textSize = 15f
+                                    textAlign = android.graphics.Paint.Align.CENTER
+                                }
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+}
 
-                // Bar labels
-                weeklyData.forEachIndexed { index, value ->
-                    val density = LocalDensity.current
-                    val extraOffset = with(density) { if (index == 0) 1.dp.toPx() else 0f }
-                    val barOffsetX = index * (barWidth + spaceBetween) + spaceBetween / 5f + barWidth / 3f + extraOffset
+@Composable
+fun StrengthTrendLineChart(
+    modifier: Modifier = Modifier,
+    strengthScores: Map<String, Float>,
+    title: String = "Strength Progress Trend"
+) {
+    if (strengthScores.isEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No data yet", color = Color.Gray)
+        }
+        return
+    }
 
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .offset { IntOffset(barOffsetX.toInt(), 0) }
-                            .fillMaxHeight()
-                    ) {
-                        Text(
-                            text = "${value.toInt()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 11.sp,
-                            color = Color.DarkGray,
-                            modifier = Modifier.padding(bottom = 2.dp)
+    val sorted = strengthScores.toList().sortedBy { (key, _) ->
+        key.takeLastWhile { it.isDigit() }.toIntOrNull() ?: 0
+    }
+
+    val weekLabels = sorted.map { it.first }
+    val rawValues = sorted.map { it.second }
+
+    val animatedProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(rawValues) {
+        animatedProgress.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+    }
+
+    val animatedValues = rawValues.map { it * animatedProgress.value }
+
+    val maxValue = (rawValues.maxOrNull() ?: 1f).coerceAtLeast(1f)
+
+    val lineColor = NavBarColor
+    val pointColor = TertiaryColor
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(6.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = TertiaryColor,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            ) {
+                val width = constraints.maxWidth.toFloat()
+                val height = constraints.maxHeight.toFloat()
+                val horizontalPadding = with(LocalDensity.current) { 48.dp.toPx() }
+                val bottomPadding = with(LocalDensity.current) { 28.dp.toPx() }
+
+                Canvas(Modifier.fillMaxSize()) {
+                    val dataCount = animatedValues.size
+                    val xStep =
+                        if (dataCount > 1) (width - horizontalPadding * 2) / (dataCount - 1)
+                        else 0f
+
+                    val yScale = (height - bottomPadding) / maxValue
+
+                    for (i in 0..4) {
+                        val y = height - bottomPadding - (i / 4f) * (height - bottomPadding)
+                        drawLine(
+                            color = Color.LightGray.copy(alpha = 0.2f),
+                            start = Offset(horizontalPadding, y),
+                            end = Offset(width - horizontalPadding, y),
+                            strokeWidth = 1.dp.toPx()
                         )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = weekLabels[index],
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 12.sp,
-                            color = Color.White,
-                            modifier = Modifier.padding(top = 6.dp)
+                    }
+
+                    val path = Path()
+                    animatedValues.forEachIndexed { index, value ->
+                        val x = horizontalPadding + xStep * index
+                        val y = height - bottomPadding - (value * yScale)
+                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+
+                    drawPath(
+                        path = path,
+                        color = lineColor,
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                    )
+
+                    animatedValues.forEachIndexed { index, value ->
+                        val x = horizontalPadding + xStep * index
+                        val y = height - bottomPadding - (value * yScale)
+
+                        drawCircle(pointColor, radius = 5.dp.toPx(), center = Offset(x, y))
+
+                        drawContext.canvas.nativeCanvas.drawText(
+                            value.toInt().toString(),
+                            x,
+                            y - 8.dp.toPx(),
+                            android.graphics.Paint().apply {
+                                color = android.graphics.Color.DKGRAY
+                                textSize = 22f
+                                textAlign = android.graphics.Paint.Align.CENTER
+                            }
+                        )
+                    }
+
+                    weekLabels.forEachIndexed { index, label ->
+                        val x = horizontalPadding + xStep * index
+                        drawContext.canvas.nativeCanvas.drawText(
+                            label.takeLast(2), // "12" for W12
+                            x,
+                            height - 3.dp.toPx(),
+                            android.graphics.Paint().apply {
+                                color = android.graphics.Color.GRAY
+                                textSize = 22f
+                                textAlign = android.graphics.Paint.Align.CENTER
+                            }
                         )
                     }
                 }
@@ -394,3 +612,5 @@ fun WeeklyBarChart(modifier: Modifier = Modifier, weeklyData: List<Float>) {
         }
     }
 }
+
+

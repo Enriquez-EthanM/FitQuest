@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.androidx.foundation.android)
     implementation(libs.androidx.appcompat)
     implementation(libs.firebase.appdistribution.api.ktx)
+    implementation(libs.androidx.foundation.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

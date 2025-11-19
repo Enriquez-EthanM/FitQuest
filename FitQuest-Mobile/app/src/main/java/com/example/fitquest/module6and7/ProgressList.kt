@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.module6and7.progressListTabs.LoggedWorkoutHistoryTab
 import com.example.fitquest.module6and7.progressListTabs.WeeklyProgressTab
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
@@ -37,13 +38,14 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProgressList(navController: NavHostController, user: User?) {
     val workoutViewModel: WorkoutViewModel = viewModel()
     val workoutLogViewModel: WorkoutLogViewModel = viewModel()
     val userViewModel: UserViewModel = viewModel()
+
+
 
     LaunchedEffect(Unit) {
         workoutViewModel.fetchWorkouts(user?.id ?: return@LaunchedEffect)
@@ -55,6 +57,16 @@ fun ProgressList(navController: NavHostController, user: User?) {
     val selectedTab = remember { mutableStateOf(0) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
+
+    val showLoading = remember { mutableStateOf(true) }
+    if (showLoading.value) {
+        LoadingScreen(
+            loadingDuration = 4000L,
+
+            onLoadingComplete = { showLoading.value = false }
+        )
+        return
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -113,6 +125,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
                         )
                     }
                 }
+
                 //Tab functions are found in progressListTabs package
                 when (selectedTab.value) {
                     0 -> WeeklyProgressTab( // Pass important view models for liev data to use as stats and progress tracking

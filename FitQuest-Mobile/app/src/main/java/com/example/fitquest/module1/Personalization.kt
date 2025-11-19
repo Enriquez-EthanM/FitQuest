@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -89,8 +91,7 @@ fun Personalization(navController: NavHostController) {
     var isEditMode by remember { mutableStateOf(false) }
     var hasImagePermission by remember { mutableStateOf(false) }
     var requestPermission by remember { mutableStateOf(false) }
-    var newFirstname by remember { mutableStateOf("") }
-    var newLastName by remember { mutableStateOf("") }
+    var newName by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var newEmail by remember { mutableStateOf("") }
     var newImage by remember { mutableStateOf("") }
@@ -108,8 +109,7 @@ fun Personalization(navController: NavHostController) {
     LaunchedEffect(isEditMode) {
         if (isEditMode) {
             requestPermission = true
-            newFirstname = userProfile?.firstname ?: ""
-            newLastName = userProfile?.lastname ?: ""
+            newName = userProfile?.name ?: ""
             newEmail = userProfile?.email ?: ""
         }
     }
@@ -129,6 +129,15 @@ fun Personalization(navController: NavHostController) {
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
+
+    val showLoading = remember { mutableStateOf(true) }
+    if (showLoading.value) {
+        com.example.fitquest.helpers.LoadingScreen(
+            loadingDuration = 4000L,
+            onLoadingComplete = { showLoading.value = false }
+        )
+        return
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -216,9 +225,9 @@ fun Personalization(navController: NavHostController) {
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 CustomOutlinedTextField(
-                                    value = newFirstname,
-                                    onValueChange = { newFirstname = it },
-                                    label = "First Name",
+                                    value = newName,
+                                    onValueChange = { newName = it },
+                                    label = "Name",
                                     leadingIcon = {
                                         Icon(
                                             Icons.Default.Person,
@@ -230,20 +239,6 @@ fun Personalization(navController: NavHostController) {
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                CustomOutlinedTextField(
-                                    value = newLastName,
-                                    onValueChange = { newLastName = it },
-                                    label = "Last Name",
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Person,
-                                            null,
-                                            tint = PrimaryColor
-                                        )
-                                    },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
 
                                 CustomOutlinedTextField(
                                     value = newEmail,
@@ -287,11 +282,10 @@ fun Personalization(navController: NavHostController) {
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Button(
+                                OutlinedButton(
                                     onClick = {
                                         isEditMode = false
-                                        newFirstname = ""
-                                        newLastName = ""
+                                        newName = ""
                                         newEmail = ""
                                         newPassword = ""
                                     },
@@ -299,22 +293,21 @@ fun Personalization(navController: NavHostController) {
                                         .weight(1f)
                                         .height(50.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.Gray
+                                        contentColor = SecondaryColor,
+                                        containerColor = Color.Transparent,
                                     ),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(2.dp, SecondaryColor),
                                 ) {
-                                    Text("Cancel", fontSize = 16.sp)
+                                    Text("Cancel", fontSize = 16.sp, color = SecondaryColor)
                                 }
 
                                 Button(
                                     onClick = {
                                         val updatedUser = User(
                                             id = userProfile?.id,
-                                            firstname = newFirstname.ifBlank {
-                                                userProfile?.firstname ?: ""
-                                            },
-                                            lastname = newLastName.ifBlank {
-                                                userProfile?.lastname ?: ""
+                                            name = newName.ifBlank {
+                                                userProfile?.name ?: ""
                                             },
                                             email = newEmail.ifBlank { userProfile?.email ?: "" },
                                             password = newPassword.ifBlank { userProfile?.password },
@@ -338,7 +331,7 @@ fun Personalization(navController: NavHostController) {
                                     ),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Save", fontSize = 16.sp)
+                                    Text("Save", fontSize = 16.sp, color = PrimaryColor)
                                 }
                             }
                         }
@@ -378,7 +371,7 @@ fun Personalization(navController: NavHostController) {
                             Spacer(modifier = Modifier.height(12.dp))
                             // firstn ame and lastname
                             Text(
-                                text = "${userProfile?.firstname} ${userProfile?.lastname}",
+                                text = "${userProfile?.name}",
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TertiaryColor

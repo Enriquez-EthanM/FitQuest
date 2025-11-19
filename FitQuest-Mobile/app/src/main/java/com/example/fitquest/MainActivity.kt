@@ -4,6 +4,7 @@ package com.example.fitquest
 //import com.example.fitquest.module2.CreateGoal
 //import com.example.fitquest.module2.GoalDetails
 //import com.example.fitquest.module2.EditGoal
+//import com.example.fitquest.module3.LeaderboardScreen
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
@@ -25,8 +26,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fitquest.module1.LoginScreen
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
-//import com.example.fitquest.module3.LeaderboardScreen
-import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout

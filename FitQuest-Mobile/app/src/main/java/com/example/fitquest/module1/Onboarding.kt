@@ -46,6 +46,9 @@ fun Onboarding(navController: NavController) {
                 onClick = { navController.navigate(Screens.Login.screen) },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Log In") }
+
+            Spacer(Modifier.height(80.dp))
+
         }
     }
 }
