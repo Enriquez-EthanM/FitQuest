@@ -3,13 +3,15 @@ package com.example.fitquest.dataclass
 data class User(
     val id: String? = "",
     val profileImageBase64: String? = "",
-    val firstname: String? = "",
-    val lastname: String? = "",
+    val name: String? = "",
     val password: String? = "",
     val dob: String? = "",
     val email: String? = "",
     val gender: String? = "",
     val role: String? = "",
+    val weight: Int = 0,
+    val height: Int = 0,
+    val userCreated: String? = "",
 
     // Badge streaks earned
     val badges: List<String> = emptyList(), // e.g., [2, 3, 7, 14, 30]

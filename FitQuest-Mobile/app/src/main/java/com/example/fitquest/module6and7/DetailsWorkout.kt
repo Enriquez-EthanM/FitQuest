@@ -56,7 +56,7 @@ fun DetailWorkout(
     Scaffold(
         topBar = {
             CustomTopBar(
-                title = "Workout Details",
+                title = "W",
                 navController = navController
             )
         },
@@ -120,7 +120,7 @@ fun WorkoutHeader(workout: Workout, navController: NavHostController) {
                 IconButton(
                     onClick = { startWorkout(workout, navController) },
                     modifier = Modifier
-                        .background(SecondaryColor, shape = CircleShape)
+                        .background(TertiaryColor, shape = CircleShape)
                         .size(56.dp)
                 ) {
                     Icon(

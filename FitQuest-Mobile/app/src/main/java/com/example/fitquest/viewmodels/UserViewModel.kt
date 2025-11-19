@@ -54,8 +54,7 @@ class UserViewModel : ViewModel() {
             val updates = mutableMapOf<String, Any>()
 
             // Add non-null fields to updates map
-            user.firstname?.let { updates["firstname"] = it }
-            user.lastname?.let { updates["lastname"] = it }
+            user.name?.let { updates["name"] = it }
             user.email?.let { updates["email"] = it }
             updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
@@ -71,8 +70,7 @@ class UserViewModel : ViewModel() {
                     if (task.isSuccessful) {
                         // Update local user state while preserving other fields
                         _userProfile.value = _userProfile.value?.copy(
-                            firstname = user.firstname ?: _userProfile.value?.firstname ?: "",
-                            lastname = user.lastname ?: _userProfile.value?.lastname ?: "",
+                            name = user.name ?: _userProfile.value?.name ?: "",
                             email = user.email ?: _userProfile.value?.email ?: "",
                             password = if (user.password.isNullOrBlank()) _userProfile.value?.password else user.password,
                             profileImageBase64 = user.profileImageBase64

@@ -26,11 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,12 +42,10 @@ import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.module6and7.functions.DayIndicator
 import com.example.fitquest.module6and7.functions.getCurrentWeekBounds
 import com.example.fitquest.module6and7.functions.getDayOfWeekFromTimestamp
-import com.example.fitquest.module6and7.functions.metAttendanceGoalThisWeek
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -72,7 +71,14 @@ fun Home(
             workoutLogViewModel.fetchWorkoutLogs(it)
         } ?: Log.d("Error", "Ethan pls put proper debug log diri later")
     }
-
+    val showLoading = remember { mutableStateOf(true) }
+    if (showLoading.value) {
+        com.example.fitquest.helpers.LoadingScreen(
+            loadingDuration = 2000L,
+            onLoadingComplete = { showLoading.value = false }
+        )
+        return
+    }
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -129,7 +135,7 @@ fun Home(
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Text(
-                            text = "${user?.firstname.orEmpty()} ${user?.lastname.orEmpty()}",
+                            text = user?.name.orEmpty(),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.SemiBold
                             )

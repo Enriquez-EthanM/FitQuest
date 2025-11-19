@@ -1,6 +1,7 @@
 package com.example.fitquest.module6and7.functions
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -33,6 +34,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -164,7 +166,7 @@ fun ScoreCard(
                     .size(88.dp)
                     .padding(end = 12.dp),
                 contentAlignment = Alignment.Center
-            ) {
+            )  {
                 // background ring<behind  animated ring, testing phase yet>
                 CircularProgressIndicator(
                     progress = { 1f },
@@ -475,7 +477,7 @@ fun WeeklyBarChart(
     }
 }
 
-@Composable//Needs improvement after initial drawing of the graph
+@Composable
 fun StrengthTrendLineChart(
     modifier: Modifier = Modifier,
     strengthScores: Map<String, Float>,
@@ -489,27 +491,27 @@ fun StrengthTrendLineChart(
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "No data yet",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray
-            )
+            Text("No data yet", color = Color.Gray)
         }
         return
     }
 
-    // Sort data by weekId (you can adapt this based on your week format)
-    val sortedEntries = strengthScores.toSortedMap()
-    val weekLabels = sortedEntries.keys.toList()
-    val dataPoints = sortedEntries.values.toList()
-
-    val maxValue = (dataPoints.maxOrNull() ?: 1f).coerceAtLeast(1f)
-    val animatedValues = dataPoints.map {
-        animateFloatAsState(
-            targetValue = it,
-            animationSpec = tween(800, easing = FastOutSlowInEasing)
-        ).value
+    val sorted = strengthScores.toList().sortedBy { (key, _) ->
+        key.takeLastWhile { it.isDigit() }.toIntOrNull() ?: 0
     }
+
+    val weekLabels = sorted.map { it.first }
+    val rawValues = sorted.map { it.second }
+
+    val animatedProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(rawValues) {
+        animatedProgress.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+    }
+
+    val animatedValues = rawValues.map { it * animatedProgress.value }
+
+    val maxValue = (rawValues.maxOrNull() ?: 1f).coerceAtLeast(1f)
 
     val lineColor = NavBarColor
     val pointColor = TertiaryColor
@@ -517,11 +519,10 @@ fun StrengthTrendLineChart(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 220.dp, max = 340.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -539,30 +540,33 @@ fun StrengthTrendLineChart(
                     .fillMaxWidth()
                     .height(200.dp)
             ) {
-                val chartWidth = constraints.maxWidth.toFloat()
-                val chartHeight = constraints.maxHeight.toFloat()
-                val spacing = with(LocalDensity.current) { 48.dp.toPx() }
+                val width = constraints.maxWidth.toFloat()
+                val height = constraints.maxHeight.toFloat()
+                val horizontalPadding = with(LocalDensity.current) { 48.dp.toPx() }
+                val bottomPadding = with(LocalDensity.current) { 28.dp.toPx() }
 
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val xStep = (chartWidth - spacing * 2) / (animatedValues.size - 1).coerceAtLeast(1)
-                    val yScale = (chartHeight - spacing) / maxValue
+                Canvas(Modifier.fillMaxSize()) {
+                    val dataCount = animatedValues.size
+                    val xStep =
+                        if (dataCount > 1) (width - horizontalPadding * 2) / (dataCount - 1)
+                        else 0f
 
-                    // Draw grid lines (optional)
+                    val yScale = (height - bottomPadding) / maxValue
+
                     for (i in 0..4) {
-                        val y = chartHeight - (i / 4f) * (chartHeight - spacing)
+                        val y = height - bottomPadding - (i / 4f) * (height - bottomPadding)
                         drawLine(
-                            color = Color.LightGray.copy(alpha = 0.3f),
-                            start = Offset(spacing, y),
-                            end = Offset(chartWidth - spacing, y),
+                            color = Color.LightGray.copy(alpha = 0.2f),
+                            start = Offset(horizontalPadding, y),
+                            end = Offset(width - horizontalPadding, y),
                             strokeWidth = 1.dp.toPx()
                         )
                     }
 
-                    // Draw line path
                     val path = Path()
                     animatedValues.forEachIndexed { index, value ->
-                        val x = spacing + xStep * index
-                        val y = chartHeight - (value * yScale)
+                        val x = horizontalPadding + xStep * index
+                        val y = height - bottomPadding - (value * yScale)
                         if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
                     }
 
@@ -572,53 +576,33 @@ fun StrengthTrendLineChart(
                         style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                     )
 
-                    // Fill area under curve (optional aesthetic)
-                    val fillPath = Path().apply {
-                        addPath(path)
-                        lineTo(spacing + xStep * (animatedValues.size - 1), chartHeight)
-                        lineTo(spacing, chartHeight)
-                        close()
-                    }
-
-                    drawPath(
-                        path = fillPath,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(lineColor.copy(alpha = 0.25f), Color.Transparent)
-                        )
-                    )
-
-                    // Draw data points and labels
                     animatedValues.forEachIndexed { index, value ->
-                        val x = spacing + xStep * index
-                        val y = chartHeight - (value * yScale)
+                        val x = horizontalPadding + xStep * index
+                        val y = height - bottomPadding - (value * yScale)
 
-                        // point
-                        drawCircle(color = pointColor, radius = 5.dp.toPx(), center = Offset(x, y))
+                        drawCircle(pointColor, radius = 5.dp.toPx(), center = Offset(x, y))
 
-                        // value label
                         drawContext.canvas.nativeCanvas.drawText(
                             value.toInt().toString(),
                             x,
-                            y - 10.dp.toPx(),
+                            y - 8.dp.toPx(),
                             android.graphics.Paint().apply {
                                 color = android.graphics.Color.DKGRAY
-                                textSize = 28f
+                                textSize = 22f
                                 textAlign = android.graphics.Paint.Align.CENTER
-                                isFakeBoldText = true
                             }
                         )
                     }
 
-                    // X-axis labels
                     weekLabels.forEachIndexed { index, label ->
-                        val x = spacing + xStep * index
+                        val x = horizontalPadding + xStep * index
                         drawContext.canvas.nativeCanvas.drawText(
-                            label.takeLast(2), // show last digits (e.g., "W12")
+                            label.takeLast(2), // "12" for W12
                             x,
-                            chartHeight - 4.dp.toPx(),
+                            height - 3.dp.toPx(),
                             android.graphics.Paint().apply {
                                 color = android.graphics.Color.GRAY
-                                textSize = 26f
+                                textSize = 22f
                                 textAlign = android.graphics.Paint.Align.CENTER
                             }
                         )

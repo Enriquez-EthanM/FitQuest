@@ -3,6 +3,7 @@ package com.example.fitquest.helpers
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
@@ -28,8 +29,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.fitquest.R
 import com.example.fitquest.Screens
-import com.example.fitquest.ui.theme.NavBarColor
-import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
 
 sealed class NavItem(
@@ -51,10 +52,10 @@ fun BottomNavBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     BottomAppBar(
-        containerColor = NavBarColor,
+        containerColor = SecondaryColor,
         modifier = Modifier
             .fillMaxWidth()
-            .height(100.dp)
+            .height(84.dp)
     ) {
         navItems.forEach { item ->
             IconButton(
@@ -109,14 +110,16 @@ fun CustomTopBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = TertiaryColor
+                        tint = PrimaryColor
                     )
                 }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = NavBarColor
+            containerColor = SecondaryColor
         ),
-        modifier = Modifier.height(70.dp),
+        modifier = Modifier
+            .height(76.dp)
+            .fillMaxWidth(),
     )
 }
