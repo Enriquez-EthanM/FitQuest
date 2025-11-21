@@ -7,6 +7,7 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
 
 class WorkoutLogViewModel : ViewModel() {
+    //Backend file for creating and storing functions that talk ot the database
     private val _workoutLogs = mutableStateListOf<WorkoutLog>()
     val logs: List<WorkoutLog> = _workoutLogs
 

@@ -305,6 +305,7 @@ fun CustomOutlinedTextField(
     modifier: Modifier = Modifier.fillMaxWidth(),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     maxLines: Int = 1,
+    readOnly: Boolean = false,
     textStyle: TextStyle = LocalTextStyle.current,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     leadingIcon: @Composable (() -> Unit)? = null
@@ -315,14 +316,19 @@ fun CustomOutlinedTextField(
         label = { Text(label) },
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        keyboardOptions = keyboardOptions, // Uses default if not provided
+        keyboardOptions = keyboardOptions, // use default if no value
+        readOnly = readOnly,
+        enabled = !readOnly,
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = if (value.isNotEmpty()) SecondaryColor else White,
             unfocusedTextColor = if (value.isNotEmpty()) SecondaryColor else Gray,
             focusedBorderColor = SecondaryColor,
             unfocusedBorderColor = SecondaryColor,
             focusedLabelColor = SecondaryColor,
-            unfocusedLabelColor = SecondaryColor
+            unfocusedLabelColor = SecondaryColor,
+            disabledTextColor = SecondaryColor,
+            disabledBorderColor = SecondaryColor,
+            disabledLabelColor = SecondaryColor
         ),
         maxLines = maxLines,
     )

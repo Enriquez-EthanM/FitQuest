@@ -3,7 +3,6 @@ package com.example.fitquest.helpers
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
@@ -33,6 +32,7 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.White
 
+
 sealed class NavItem(
     open val destination: String
 ) {
@@ -43,6 +43,7 @@ sealed class NavItem(
 
 @Composable
 fun BottomNavBar(navController: NavController) {
+
     val navItems = listOf(
         NavItem.VectorIcon(Icons.Filled.Home, Screens.Home.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.sprint_24px), Screens.WorkoutList.screen),
@@ -55,7 +56,7 @@ fun BottomNavBar(navController: NavController) {
         containerColor = SecondaryColor,
         modifier = Modifier
             .fillMaxWidth()
-            .height(84.dp)
+            .height(86.dp)
     ) {
         navItems.forEach { item ->
             IconButton(
@@ -119,7 +120,7 @@ fun CustomTopBar(
             containerColor = SecondaryColor
         ),
         modifier = Modifier
-            .height(76.dp)
+            .height(72.dp)
             .fillMaxWidth(),
     )
 }

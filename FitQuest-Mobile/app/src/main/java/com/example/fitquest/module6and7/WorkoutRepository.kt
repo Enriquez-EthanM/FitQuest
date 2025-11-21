@@ -1,7 +1,6 @@
 package com.example.fitquest.module6and7
 
 import android.content.Context
-import android.widget.Toast
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
@@ -19,6 +18,7 @@ fun startWorkout(workout: Workout, navController: NavHostController) {
 fun logWorkoutSession(
     workout: Workout,
     completedSetsMap: Map<String, Int>,
+    muscleGroupMap: Map<String, String>,
     repsMap: Map<String, Int>,
     weightMap: Map<String, Double>,
     context: Context,
@@ -31,6 +31,7 @@ fun logWorkoutSession(
             val name = it.name
             CompletedExercise(
                 name = name,
+                muscleGroup = muscleGroupMap[name] ?: it.muscleGroup,
                 setsCompleted = completedSetsMap[name] ?: 0,
                 totalSets = it.sets,
                 reps = repsMap[name] ?: it.reps,
