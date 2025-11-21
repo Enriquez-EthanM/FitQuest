@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class WorkoutViewModel : ViewModel() {
+    //Backend file for creating and storing functions that talk ot the database
     private val _workouts = mutableStateListOf<Workout>()
     val workouts: SnapshotStateList<Workout> = _workouts
 

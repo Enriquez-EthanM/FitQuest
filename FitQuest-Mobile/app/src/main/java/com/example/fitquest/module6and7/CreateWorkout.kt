@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
@@ -69,12 +70,15 @@ fun CreateWorkout(
 ) {
     val context = LocalContext.current
 
+    //For Entire Workout
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     val selectedDays = remember { mutableStateListOf<String>() }
     val exerciseList = remember { mutableStateListOf<Exercise>() }
 
+    //For exercises
     var exerciseName by remember { mutableStateOf("") }
+    var exerciseMuscleGroup by remember {mutableStateOf("")}
     var exerciseRep by remember { mutableStateOf("") }
     var exerciseWeight by remember { mutableStateOf("") }
     var exerciseSet by remember { mutableStateOf("") }
@@ -84,7 +88,14 @@ fun CreateWorkout(
         return
     }
 
-
+    val showLoading = remember { mutableStateOf(true) }
+    if (showLoading.value) {
+        com.example.fitquest.helpers.LoadingScreen(
+            loadingDuration = 2000L,
+            onLoadingComplete = { showLoading.value = false }
+        )
+        return
+    }
     Scaffold(
         topBar = {
             CustomTopBar(
@@ -122,29 +133,36 @@ fun CreateWorkout(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 ExerciseInputCard(
-                    exerciseName, exerciseSet, exerciseRep, exerciseWeight,
+                    exerciseName = exerciseName,
+                    exerciseSet = exerciseSet,
+                    exerciseRep = exerciseRep,
+                    exerciseWeight = exerciseWeight,
+                    muscleGroup = exerciseMuscleGroup,
                     onNameChange = { exerciseName = it },
+                    onMuscleGroupChange = { exerciseMuscleGroup = it },
                     onSetChange = { exerciseSet = it },
                     onRepChange = { exerciseRep = it },
                     onWeightChange = { exerciseWeight = it },
                     onAddExercise = {
-                        if (exerciseName.isNotEmpty() && exerciseRep.isNotEmpty() && exerciseWeight.isNotEmpty() && exerciseSet.isNotEmpty()) {
+                        if (exerciseName.isNotEmpty() && exerciseMuscleGroup.isNotEmpty() && exerciseRep.isNotEmpty() && exerciseWeight.isNotEmpty() && exerciseSet.isNotEmpty()) {
                             exerciseList.add(
                                 Exercise(
                                     name = exerciseName,
+                                    muscleGroup = exerciseMuscleGroup,
                                     weight = exerciseWeight.toIntOrNull() ?: 0,
                                     reps = exerciseRep.toIntOrNull() ?: 0,
                                     sets = exerciseSet.toIntOrNull() ?: 0
                                 )
                             )
                             exerciseName = ""
+                            exerciseMuscleGroup = ""
                             exerciseRep = ""
                             exerciseWeight = ""
                             exerciseSet = ""
                         } else {
                             showToast(context, "Please fill all fields")
                         }
-                    }
+                    },
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -261,6 +279,8 @@ fun ExerciseInputCard(
     exerciseSet: String,
     exerciseRep: String,
     exerciseWeight: String,
+    muscleGroup: String,
+    onMuscleGroupChange: (String) -> Unit,
     onNameChange: (String) -> Unit,
     onSetChange: (String) -> Unit,
     onRepChange: (String) -> Unit,
@@ -273,11 +293,27 @@ fun ExerciseInputCard(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F9F9)),
     ) {
+
+        var showDialog by remember { mutableStateOf(false) }
+
         Column(modifier = Modifier.padding(12.dp)) {
+
             CustomOutlinedTextField(
                 value = exerciseName,
                 onValueChange = onNameChange,
                 label = "Exercise Name"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            CustomOutlinedTextField(
+                value = muscleGroup,
+                onValueChange = {},
+                label = "Muscle Group",
+                readOnly = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showDialog = true }
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -309,13 +345,12 @@ fun ExerciseInputCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Button(
                 onClick = onAddExercise,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SecondaryColor,
                     contentColor = White
@@ -323,9 +358,53 @@ fun ExerciseInputCard(
             ) {
                 Text("Add Exercise")
             }
+
+            if (showDialog) {
+                Dialog(
+                    onDismissRequest = { showDialog = false },
+                ) {
+                    val groups = listOf(
+                        "Back", "Chest", "Arms", "Legs", "Shoulders"
+                    )
+
+                    Card(//Change dialog UI Later
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        elevation = CardDefaults.cardElevation(8.dp)
+                    ){
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Select Muscle Group",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+
+                            groups.forEach { group ->
+                                Text(
+                                    text = group,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            onMuscleGroupChange(group)
+                                            showDialog = false
+                                        }
+                                        .padding(vertical = 14.dp),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
 
 @Composable
 fun CreateWorkoutButton(

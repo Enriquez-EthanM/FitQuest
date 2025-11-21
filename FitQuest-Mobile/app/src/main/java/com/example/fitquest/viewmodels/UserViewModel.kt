@@ -13,6 +13,7 @@ import com.google.firebase.database.DatabaseReference
 import java.util.Calendar
 
 class UserViewModel : ViewModel() {
+    //Backend file for creating and storing functions that talk ot the database
     private val _userProfile = mutableStateOf<User?>(null)
     val userProfile: State<User?> get() = _userProfile
 

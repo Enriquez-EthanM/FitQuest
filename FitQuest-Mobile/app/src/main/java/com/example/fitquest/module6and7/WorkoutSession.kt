@@ -39,12 +39,14 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
     val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workoutToStart")
     val exercises = workout?.exercises ?: emptyList()
     val repsMap = remember { mutableStateMapOf<String, Int>() }
+    val muscleGroup = remember { mutableStateMapOf<String, String>() }
     val weightMap = remember { mutableStateMapOf<String, Double>() }
     val completedSetsMap = remember { mutableStateMapOf<String, Int>() }
 
     LaunchedEffect(workout) {
         exercises.forEach {
             repsMap[it.name] = it.reps
+            muscleGroup[it.name] = it.muscleGroup
             weightMap[it.name] = it.weight.toDouble()
             completedSetsMap[it.name] = 0
         }
@@ -52,7 +54,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
 
     Scaffold(
         topBar = {
-            CustomTopBar(title = "Workout Session", navController = navController)
+            CustomTopBar(title = "", navController = navController)
         },
         bottomBar = {
             BottomNavBar(navController = navController)
@@ -64,7 +66,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(PrimaryColor)
-                .padding(16.dp)
+                .padding(20.dp)
         ) {
             if (exercises.isNotEmpty()) {
                 LazyColumn(
@@ -74,6 +76,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                     items(exercises) { exercise ->
                         ExerciseCard(
                             exercise = exercise,
+                            muscleGroup = muscleGroup[exercise.muscleGroup] ?: "",
                             reps = repsMap[exercise.name] ?: 0,
                             weight = weightMap[exercise.name] ?: 0.0,
                             completedSets = completedSetsMap[exercise.name] ?: 0,
@@ -99,6 +102,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
+                                muscleGroupMap = muscleGroup,
                                 repsMap = repsMap,
                                 weightMap = weightMap,
                                 context = navController.context,
@@ -118,37 +122,8 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                     Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
                 }
             } else {
-                Text("No exercises found", color = TertiaryColor)
+                Text("", color = TertiaryColor)
             }
-            // Optional debug log
-            /*LaunchedEffect(showStreakDialog) {
-                if (showStreakDialog) {
-                    println("🔥 Dialog is now shown")
-                }
-            }
-
-            if (showStreakDialog) {
-                BackHandler(enabled = true) {
-                    // Optional: prevent hardware back from dismissing it
-                }
-
-                Dialog(onDismissRequest = { }) {
-                    WorkoutStreakCelebrationContent(
-                        streakCount = streakCount,
-                        startDaysAgo = streakCount,
-                        earnedBadges = listOf(), // Replace with real badges if needed
-                        onClose = {
-                            showStreakDialog = false // This closes the dialog when "Close" button is tapped
-                        },
-                        onNavigateToLeaderboard = { navController.navigate("leaderboard") }, // added leaderboard
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-                            .padding(16.dp)
-                    )
-                }
-            }*/
-
         }
-
     }
 }

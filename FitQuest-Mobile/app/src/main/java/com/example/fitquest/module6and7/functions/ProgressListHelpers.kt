@@ -181,3 +181,31 @@ fun getWeeklyVolumeData(logs: List<WorkoutLog>): List<Float> {
     // Sorted by week number
     return volumeByWeek.toSortedMap().values.toList()
 }
+
+fun findStrongestMuscleGroup(workoutLogs: List<WorkoutLog>):String? {
+    val muscleGroupTotals = mutableMapOf<String, Double>()
+
+    workoutLogs.forEach { logs ->
+        logs.completedExercises.forEach { exercise ->
+            val totalWeightForExercise = exercise.weight * exercise.setsCompleted
+            muscleGroupTotals[exercise.muscleGroup] =
+                (muscleGroupTotals[exercise.muscleGroup] ?: 0.0) + totalWeightForExercise
+        }
+    }
+        return muscleGroupTotals.maxByOrNull { it.value }?.key
+}
+
+fun getMuscleStrengthDistribution(workoutLogs: List<WorkoutLog>): Map<String, Float> {
+    val totals = mutableMapOf<String, Float>()
+
+    workoutLogs.forEach { log ->
+        log.completedExercises.forEach { ex ->
+            totals[ex.muscleGroup] =
+                (totals[ex.muscleGroup] ?: 0f) + (ex.weight * ex.setsCompleted).toFloat()
+        }
+    }
+
+    // Normalize to 100%
+    val maxVal = totals.maxOfOrNull { it.value } ?: 1f
+    return totals.mapValues { (it.value / maxVal) * 100f }
+}

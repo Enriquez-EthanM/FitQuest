@@ -14,6 +14,7 @@ data class WorkoutLog(
 
 data class CompletedExercise(
     val name: String = "",
+    val muscleGroup: String = "",
     val setsCompleted: Int = 0,
     val totalSets: Int = 0,
     val reps: Int = 0,

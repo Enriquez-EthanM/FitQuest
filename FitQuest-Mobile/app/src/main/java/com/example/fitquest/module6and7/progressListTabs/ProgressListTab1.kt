@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.getCurrentWeekId
 import com.example.fitquest.module6and7.functions.DayIndicator
+import com.example.fitquest.module6and7.functions.MuscleSpiderChart
 import com.example.fitquest.module6and7.functions.ScoreCard
 import com.example.fitquest.module6and7.functions.SetAttendanceGoalDialog
 import com.example.fitquest.module6and7.functions.StrengthTrendLineChart
@@ -48,6 +49,7 @@ import com.example.fitquest.module6and7.functions.calculatePlateauScore
 import com.example.fitquest.module6and7.functions.calculateStrengthScore
 import com.example.fitquest.module6and7.functions.getCurrentWeekBounds
 import com.example.fitquest.module6and7.functions.getDayOfWeekFromTimestamp
+import com.example.fitquest.module6and7.functions.getMuscleStrengthDistribution
 import com.example.fitquest.module6and7.functions.getWeeklyVolumeData
 import com.example.fitquest.module6and7.functions.metAttendanceGoalThisWeek
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
@@ -108,6 +110,9 @@ fun WeeklyProgressTab(
             }
         }
     }
+    //For spider chart(experimental)
+    val muscleScores = getMuscleStrengthDistribution(workoutLogs)//replace with WorkoutLogs later for true data
+
     LaunchedEffect(workoutLogs) {
         Log.d("WeeklyChart", "Weekly logs observed: ${workoutLogs.size}")
     }
@@ -260,6 +265,10 @@ fun WeeklyProgressTab(
                     StrengthTrendLineChart(
                         strengthScores = user?.strengthScores?.mapValues {it.value.toFloat()} ?: emptyMap()
                     )
+                    MuscleSpiderChart(
+                        muscleScores = muscleScores
+                    )
+
                 }
             }
         }

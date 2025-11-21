@@ -56,7 +56,7 @@ fun DetailWorkout(
     Scaffold(
         topBar = {
             CustomTopBar(
-                title = "W",
+                title = "",
                 navController = navController
             )
         },

@@ -1,6 +1,5 @@
 package com.example.fitquest.module6and7.functions
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -8,13 +7,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,18 +47,20 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.fitquest.module6and7.dataclass.WorkoutLog
 import com.example.fitquest.ui.theme.NavBarColor
+import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 
 @Composable
@@ -220,130 +221,7 @@ fun ScoreCard(
         }
     }
 }
-@Composable
-fun WorkoutLogItem(workoutLog: WorkoutLog) {
-    var expanded by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clickable { expanded = !expanded },
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(workoutLog.timestamp)),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = TertiaryColor
-            )
-            Text(
-                text = workoutLog.workoutName,
-                fontSize = 16.sp,
-                color = TertiaryColor
-            )
-
-            // Expandable Section
-            AnimatedVisibility(visible = expanded) {
-                Column(
-                    modifier = Modifier
-                        .padding(top = 16.dp)
-                        .fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Completed Exercises",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TertiaryColor,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-
-                    workoutLog.completedExercises.forEach { exercise ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFFF5F5F5)
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(12.dp)
-                                    .fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(
-                                        text = exercise.name,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = TertiaryColor,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Row(
-                                        horizontalArrangement = Arrangement.Start,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    NavBarColor,
-                                                    RoundedCornerShape(4.dp)
-                                                )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Text(
-                                                text = "${exercise.setsCompleted}/${exercise.totalSets} sets",
-                                                color = Color.White,
-                                                fontSize = 12.sp
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    NavBarColor,
-                                                    RoundedCornerShape(4.dp)
-                                                )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Text(
-                                                text = "${exercise.reps} reps",
-                                                color = Color.White,
-                                                fontSize = 12.sp
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    NavBarColor,
-                                                    RoundedCornerShape(4.dp)
-                                                )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Text(
-                                                text = "${exercise.weight} kg",
-                                                color = Color.White,
-                                                fontSize = 12.sp
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun WeeklyBarChart(
@@ -484,14 +362,34 @@ fun StrengthTrendLineChart(
     title: String = "Strength Progress Trend"
 ) {
     if (strengthScores.isEmpty()) {
-        Box(
+        Card(
             modifier = modifier
                 .fillMaxWidth()
-                .height(220.dp)
                 .padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("No data yet", color = Color.Gray)
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            shape = RoundedCornerShape(20.dp),
+            elevation = CardDefaults.cardElevation(6.dp)
+        ){
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = TertiaryColor,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                    Text("No data yet", color = Color.Gray)
+                }
+            }
         }
         return
     }
@@ -613,4 +511,165 @@ fun StrengthTrendLineChart(
     }
 }
 
+@Composable
+fun MuscleSpiderChart(
+    muscleScores: Map<String, Float>,
+    modifier: Modifier = Modifier,
+    title: String = "Strength Distribution",
+    primaryColor: Color = SecondaryColor,
+    backgroundColor: Color = Color.White
+) {
+    val labels = listOf("Back", "Chest", "Arms", "Shoulders", "Legs")
+    val orderedValues = labels.map { muscleScores[it] ?: 0f }
 
+    val animatedValues = orderedValues.map { target ->
+        animateFloatAsState(
+            targetValue = target.coerceIn(0f, 100f),
+            animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
+            label = "muscle_anim"
+        ).value
+    }
+
+    val labelPaint = remember {
+        android.graphics.Paint().apply {
+            color = Color.Black.toArgb()
+            textSize = 28f
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.DEFAULT
+            isAntiAlias = true
+        }
+    }
+    val valuePaint = remember {
+        android.graphics.Paint().apply {
+            color = Color.Gray.toArgb()
+            textSize = 26f
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+        }
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(6.dp)
+    ){
+        Column(
+            modifier = modifier
+                .background(backgroundColor, RoundedCornerShape(24.dp))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Title
+            Text(
+                text = title,
+                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = Color.Black.copy(alpha = 0.85f),
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val maxRadius = size.minDimension / 2.8f  // Smaller to give labels more room
+                val angleStep = (2 * PI / labels.size).toFloat()
+                val minFraction = 0.12f
+
+                fun scaledRadius(percent: Float) =
+                    if (percent <= 0f) 0f else maxRadius * (percent / 100f).coerceAtLeast(minFraction)
+
+                fun pointAt(index: Int, percent: Float): Offset {
+                    val angle = angleStep * index - PI.toFloat() / 2
+                    return Offset(
+                        x = center.x + scaledRadius(percent) * cos(angle),
+                        y = center.y + scaledRadius(percent) * sin(angle)
+                    )
+                }
+
+                //web rings
+                listOf(20f, 40f, 60f, 80f, 100f).forEach { level ->
+                    val path = Path().apply {
+                        moveTo(pointAt(0, level).x, pointAt(0, level).y)
+                        for (i in 1 until labels.size) lineTo(pointAt(i, level).x, pointAt(i, level).y)
+                        close()
+                    }
+                    drawPath(
+                        path,
+                        color = Color.Black.copy(alpha = if (level == 100f) 0.15f else 0.06f),
+                        style = Stroke(if (level == 100f) 2f else 1.2f)
+                    )
+                }
+
+                // Axis lines
+                for (i in labels.indices) {
+                    drawLine(
+                        color = Color.Black.copy(alpha = 0.1f),
+                        start = center,
+                        end = pointAt(i, 100f),
+                        strokeWidth = 1f
+                    )
+                }
+
+                //data polygon
+                val dataPoints = List(labels.size) { i -> pointAt(i, animatedValues[i]) }
+                val dataPath = Path().apply {
+                    moveTo(dataPoints[0].x, dataPoints[0].y)
+                    for (i in 1 until dataPoints.size) lineTo(dataPoints[i].x, dataPoints[i].y)
+                    close()
+                }
+
+                //gradient fill
+                drawPath(
+                    path = dataPath,
+                    brush = Brush.radialGradient(
+                        colors = listOf(primaryColor.copy(alpha = 0.5f), primaryColor.copy(alpha = 0.2f)),
+                        center = center,
+                        radius = maxRadius
+                    )
+                )
+
+                //outlein
+                drawPath(
+                    path = dataPath,
+                    color = primaryColor,
+                    style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                )
+
+                // glwoing nodes
+                dataPoints.forEach { pt ->
+                    drawCircle(color = primaryColor.copy(alpha = 0.3f), radius = 10f, center = pt)
+                    drawCircle(color = primaryColor, radius = 6f, center = pt)
+                    drawCircle(color = Color.White, radius = 2.5f, center = pt)
+                }
+
+                val labelRadius = maxRadius * 1.35f
+                labels.forEachIndexed { i, label ->
+                    val angle = angleStep * i - PI.toFloat() / 2
+                    val labelPos = Offset(
+                        x = center.x + labelRadius * cos(angle),
+                        y = center.y + labelRadius * sin(angle)
+                    )
+                    val value = animatedValues[i].toInt()
+
+                    val verticalAdjust = when {
+                        i == 0 -> -12f      // top la el
+                        i == 2 || i == 3 -> 8f  // botom labels
+                        else -> 0f
+                    }
+
+                    drawContext.canvas.nativeCanvas.apply {
+                        drawText(label, labelPos.x, labelPos.y + verticalAdjust, labelPaint)
+                        drawText("$value%", labelPos.x, labelPos.y + verticalAdjust + 28f, valuePaint)
+                    }
+                }
+            }
+        }
+    }
+}
