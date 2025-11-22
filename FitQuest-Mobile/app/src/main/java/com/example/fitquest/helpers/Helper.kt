@@ -3,24 +3,30 @@ package com.example.fitquest.helpers
 import android.content.Context
 import android.icu.text.SimpleDateFormat
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -30,7 +36,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -46,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
@@ -144,57 +151,121 @@ fun DaySelector(
         "S" to "Saturday"
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        daysOfWeek.forEach { (abbreviation, fullDay) ->
-            val isSelected = selectedDays.contains(fullDay)
-            DayButton(
-                abbreviation = abbreviation,
-                fullDay = fullDay,
-                isSelected = isSelected,
-                onToggle = {
-                    val updatedDays = if (isSelected) {
-                        selectedDays - fullDay
-                    } else {
-                        selectedDays + fullDay
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // Section label
+        Text(
+            text = "Schedule",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = TertiaryColor.copy(alpha = 0.6f),
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
+
+        // Days row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(TertiaryColor.copy(alpha = 0.05f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            daysOfWeek.forEach { (abbreviation, fullDay) ->
+                val isSelected = selectedDays.contains(fullDay)
+                DayButton(
+                    abbreviation = abbreviation,
+                    fullDay = fullDay,
+                    isSelected = isSelected,
+                    onToggle = {
+                        val updatedDays = if (isSelected) {
+                            selectedDays - fullDay
+                        } else {
+                            selectedDays + fullDay
+                        }
+                        onDaysSelected(updatedDays)
                     }
-                    onDaysSelected(updatedDays)
-                }
-            )
+                )
+            }
+        }
+
+        // Selected days summary
+        if (selectedDays.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = formatSelectedDays(selectedDays),
+                    fontSize = 13.sp,
+                    color = SecondaryColor,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
     }
 }
 
 @Composable
-fun DayButton(
+private fun DayButton(
     abbreviation: String,
     fullDay: String,
     isSelected: Boolean,
     onToggle: () -> Unit
 ) {
-    Button(
-        onClick = onToggle,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) SecondaryColor else PrimaryColor,
-            contentColor = if (isSelected) White else SecondaryColor,
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = SecondaryColor
-        ),
-        shape = RoundedCornerShape(50),
-        modifier = Modifier.size(44.dp),
-        contentPadding = PaddingValues(0.dp)
+    val backgroundColor by animateColorAsState(
+        targetValue = if (isSelected) SecondaryColor else Color.Transparent,
+        animationSpec = tween(200),
+        label = "bg_anim"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) PrimaryColor else TertiaryColor.copy(alpha = 0.6f),
+        animationSpec = tween(200),
+        label = "content_anim"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0.92f,
+        animationSpec = spring(dampingRatio = 0.6f),
+        label = "scale_anim"
+    )
+
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .scale(scale)
+            .clip(CircleShape)
+            .background(backgroundColor)
+            .border(
+                width = if (isSelected) 0.dp else 1.5.dp,
+                color = if (isSelected) Color.Transparent else TertiaryColor.copy(alpha = 0.15f),
+                shape = CircleShape
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = rememberRipple(bounded = true, radius = 20.dp),
+                onClick = onToggle
+            ),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = abbreviation,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            fontSize = 12.sp
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = contentColor
         )
+    }
+}
+
+//helper for formating days
+private fun formatSelectedDays(days: List<String>): String {
+    val orderedDays = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    val sorted = days.sortedBy { orderedDays.indexOf(it) }
+
+    return when {
+        sorted.size == 7 -> "Every day"
+        sorted.size == 5 && sorted.containsAll(listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")) -> "Weekdays"
+        sorted.size == 2 && sorted.containsAll(listOf("Saturday", "Sunday")) -> "Weekends"
+        sorted.size <= 3 -> sorted.joinToString(", ")
+        else -> "${sorted.size} days selected"
     }
 }
 

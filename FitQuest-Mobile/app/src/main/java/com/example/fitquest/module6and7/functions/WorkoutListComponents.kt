@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,10 +45,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.example.fitquest.Screens
 import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+
+@Composable
+fun WorkoutItem(//
+    workout: Workout,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    workoutViewModel: WorkoutViewModel
+) {
+    Text(
+        text = workout.name,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+        color = TertiaryColor,
+        modifier = Modifier
+            .padding(16.dp)
+            .clickable {
+                workoutViewModel.selectWorkout(workout)
+                navController.navigate(Screens.DetailWorkout.screen)
+            }
+    )
+}
 
 @Composable
 fun WorkoutListHeader(
