@@ -120,7 +120,7 @@ fun CustomTopBar(
             containerColor = SecondaryColor
         ),
         modifier = Modifier
-            .height(72.dp)
+            .height(76.dp)
             .fillMaxWidth(),
     )
 }
