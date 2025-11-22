@@ -26,6 +26,7 @@ foundationAndroid = "1.7.2"
 appcompat = "1.7.0"
 firebaseAppdistributionApiKtx = "16.0.0-beta15"
 vico = "1.13.0"
+cronetEmbedded = "141.7340.3"
 
 
 [libraries]
@@ -66,6 +67,7 @@ androidx-foundation-layout-android = { group = "androidx.compose.foundation", na
 androidx-foundation-android = { group = "androidx.compose.foundation", name = "foundation-android", version.ref = "foundationAndroid" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 firebase-appdistribution-api-ktx = { group = "com.google.firebase", name = "firebase-appdistribution-api-ktx", version.ref = "firebaseAppdistributionApiKtx" }
+cronet-embedded = { group = "org.chromium.net", name = "cronet-embedded", version.ref = "cronetEmbedded" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

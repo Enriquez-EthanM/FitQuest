@@ -1,7 +1,6 @@
 package com.example.fitquest.module6and7.functions
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,15 +28,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
-import com.example.fitquest.Screens
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.module6and7.dataclass.Exercise
-import com.example.fitquest.module6and7.dataclass.Workout
-import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.TertiaryColor
 
-//Functions for Create Workout SCREEN
+//Functions for Edit Workout?>
 @Composable
 fun ExerciseTable(exerciseList: List<Exercise>) {
     Card(
@@ -98,7 +93,7 @@ fun ExerciseTable(exerciseList: List<Exercise>) {
     }
 }
 
-@Composable
+@Composable//use this for both edit and create workout screens
 fun EditableExerciseTable(
     exerciseList: MutableList<Exercise>,
     onExerciseChange: (List<Exercise>) -> Unit
@@ -251,25 +246,6 @@ fun EditableExerciseTable(
     }
 }
 
-@Composable
-fun WorkoutItem(
-    workout: Workout,
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
-    workoutViewModel: WorkoutViewModel
-) {
-    Text(
-        text = workout.name,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        color = TertiaryColor,
-        modifier = Modifier
-            .padding(16.dp)
-            .clickable {
-                workoutViewModel.selectWorkout(workout)
-                navController.navigate(Screens.DetailWorkout.screen)
-            }
-    )
-}
+
 
 

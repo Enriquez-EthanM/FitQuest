@@ -5,22 +5,10 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,15 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.getCurrentWeekId
-import com.example.fitquest.module6and7.functions.DayIndicator
 import com.example.fitquest.module6and7.functions.MuscleSpiderChart
 import com.example.fitquest.module6and7.functions.ScoreCard
 import com.example.fitquest.module6and7.functions.SetAttendanceGoalDialog
-import com.example.fitquest.module6and7.functions.StrengthTrendLineChart
+import com.example.fitquest.module6and7.functions.WeeklyAttendanceSection
 import com.example.fitquest.module6and7.functions.WeeklyBarChart
 import com.example.fitquest.module6and7.functions.calculateAttendanceRate
 import com.example.fitquest.module6and7.functions.calculateConsistencyScore
@@ -54,8 +40,6 @@ import com.example.fitquest.module6and7.functions.getWeeklyVolumeData
 import com.example.fitquest.module6and7.functions.metAttendanceGoalThisWeek
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
-import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import java.util.Calendar
@@ -68,13 +52,11 @@ fun WeeklyProgressTab(
     workoutLogViewModel: WorkoutLogViewModel,
     userViewModel: UserViewModel,
 ) {
-    val daysOfWeek =
-        listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
     val workouts = workoutViewModel.workouts
     val workoutLogs = workoutLogViewModel.logs
     var showGoalDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    // Manually count the week boundaries because idk how to setup proper timezones change later
+    //manually count the days
     val (startOfWeek, endOfWeek) = getCurrentWeekBounds()//Find where the week starts and ends based on the current date
     val plateauScore = calculatePlateauScore(
         user?.strengthScores ?: emptyMap()
@@ -164,54 +146,13 @@ fun WeeklyProgressTab(
     ) {
         item {
             Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Weekly Attendance",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TertiaryColor,
-                        fontWeight = FontWeight.Bold
-                    )
+                //god tier abstraction  all functions found in proglist components kt
+                WeeklyAttendanceSection(
+                    completedDaysThisWeek = completedDaysThisWeek,
+                    attendanceGoal = user?.attendanceGoal ?: 3,
+                    onEditGoalClick = { showGoalDialog = true }
+                )
 
-                    Button(
-                        onClick = { showGoalDialog = true },
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = SecondaryColor,
-                            contentColor = PrimaryColor
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp,
-                            pressedElevation = 4.dp
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Goal",
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Goal: ${user?.attendanceGoal ?: 3}",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
                 if (showGoalDialog) {
                     SetAttendanceGoalDialog(
                         currentGoal = user?.attendanceGoal ?: 3,
@@ -223,22 +164,11 @@ fun WeeklyProgressTab(
                     )
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    daysOfWeek.forEach { day ->
-                        val completed = completedDaysThisWeek.contains(day)
-                        DayIndicator(day = day, completed = completed)
-                    }
-                }
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 32.dp)
+                        .padding(top = 26.dp)
                 ) {
                     Text(
                         "Progress Score and Analytics",
@@ -262,9 +192,6 @@ fun WeeklyProgressTab(
                         weeklyData = weeklyData,
                     )
 
-                    StrengthTrendLineChart(
-                        strengthScores = user?.strengthScores?.mapValues {it.value.toFloat()} ?: emptyMap()
-                    )
                     MuscleSpiderChart(
                         muscleScores = muscleScores
                     )

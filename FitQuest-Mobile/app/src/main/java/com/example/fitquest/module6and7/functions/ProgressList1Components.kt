@@ -1,12 +1,12 @@
 package com.example.fitquest.module6and7.functions
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,22 +24,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -51,41 +59,361 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fitquest.ui.theme.NavBarColor
+import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import org.chromium.base.Flag
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+@Composable
+fun WeeklyAttendanceSection(
+    completedDaysThisWeek: List<String>,
+    attendanceGoal: Int,
+    onEditGoalClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val daysOfWeek = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    val completedCount = completedDaysThisWeek.size
+    val progressPercent = (completedCount.toFloat() / attendanceGoal.toFloat() * 100).coerceAtMost(100f)
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+        ) {
+            // Header row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Weekly Attendance",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "$completedCount of $attendanceGoal day goal",
+                        fontSize = 13.sp,
+                        color = TertiaryColor.copy(alpha = 0.6f)
+                    )
+                }
+
+                // Goal edit chip
+                Surface(
+                    onClick = onEditGoalClick,
+                    shape = RoundedCornerShape(10.dp),
+                    color = SecondaryColor.copy(alpha = 0.1f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Flag,
+                            contentDescription = null,
+                            tint = SecondaryColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "$attendanceGoal days",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = SecondaryColor
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Day indicators row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(TertiaryColor.copy(alpha = 0.04f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 8.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                daysOfWeek.forEach { day ->
+                    DayIndicatorWithLabel(
+                        day = day,
+                        completed = completedDaysThisWeek.contains(day)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Progress bar toward goal
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Goal Progress",
+                        fontSize = 12.sp,
+                        color = TertiaryColor.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        text = "${progressPercent.toInt()}%",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (completedCount >= attendanceGoal) SecondaryColor else TertiaryColor.copy(alpha = 0.6f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Animated progress bar
+                val animatedProgress by animateFloatAsState(
+                    targetValue = progressPercent / 100f,
+                    animationSpec = tween(600, easing = FastOutSlowInEasing),
+                    label = "progress"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(TertiaryColor.copy(alpha = 0.1f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(animatedProgress)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(
+                                        SecondaryColor,
+                                        SecondaryColor.copy(alpha = 0.8f)
+                                    )
+                                )
+                            )
+                    )
+                }
+
+                // Goal achieved message
+                if (completedCount >= attendanceGoal) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SecondaryColor.copy(alpha = 0.1f), RoundedCornerShape(10.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EmojiEvents,
+                            contentDescription = null,
+                            tint = SecondaryColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Goal achieved! Great work! 🎉",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = SecondaryColor
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
-fun DayIndicator(day: String, completed: Boolean) {
+fun DayIndicator(
+    day: String,
+    completed: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor by animateColorAsState(
+        targetValue = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.08f),
+        animationSpec = tween(300),
+        label = "bg_anim"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (completed) PrimaryColor else TertiaryColor.copy(alpha = 0.5f),
+        animationSpec = tween(300),
+        label = "content_anim"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (completed) 1f else 0.9f,
+        animationSpec = spring(dampingRatio = 0.6f),
+        label = "scale_anim"
+    )
+
     Box(
-        modifier = Modifier
-            .size(40.dp)
-            .border(
-                width = 1.dp,
-                color = TertiaryColor,
-                shape = CircleShape
+        modifier = modifier
+            .size(38.dp)
+            .scale(scale)
+            .shadow(
+                elevation = if (completed) 4.dp else 0.dp,
+                shape = CircleShape,
+                ambientColor = SecondaryColor.copy(alpha = 0.3f),
+                spotColor = SecondaryColor.copy(alpha = 0.3f)
             )
-            .background(
-                color = if (completed) NavBarColor else Color.LightGray,
-                shape = CircleShape
-            ),
+            .background(backgroundColor, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = day.take(1),
-            color = if (completed) Color.White else TertiaryColor,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.Bold
+        if (completed) {
+            // Show checkmark for completed days
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = "Completed",
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
             )
+        } else {
+            // Show day letter for incomplete days
+            Text(
+                text = day.take(1).uppercase(),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor
+            )
+        }
+    }
+}
+
+//lavbeled day indicator
+@Composable
+fun DayIndicatorWithLabel(
+    day: String,
+    completed: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor by animateColorAsState(
+        targetValue = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.08f),
+        animationSpec = tween(300),
+        label = "bg_anim"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (completed) PrimaryColor else TertiaryColor.copy(alpha = 0.4f),
+        animationSpec = tween(300),
+        label = "content_anim"
+    )
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        // Day circle
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .shadow(
+                    elevation = if (completed) 4.dp else 0.dp,
+                    shape = CircleShape,
+                    ambientColor = SecondaryColor.copy(alpha = 0.3f),
+                    spotColor = SecondaryColor.copy(alpha = 0.3f)
+                )
+                .background(backgroundColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (completed) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = "Completed",
+                    tint = contentColor,
+                    modifier = Modifier.size(16.dp)
+                )
+            } else {
+                Text(
+                    text = day.take(1).uppercase(),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        //
+        Text(
+            text = day.take(3),
+            fontSize = 10.sp,
+            color = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.4f),
+            fontWeight = if (completed) FontWeight.Medium else FontWeight.Normal
         )
+    }
+}
+
+//week view
+@Composable
+fun WeekProgressIndicator(
+    completedDays: List<String>, // e.g., ["Monday", "Wednesday"]
+    modifier: Modifier = Modifier
+) {
+    val daysOfWeek = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "This Week",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = TertiaryColor.copy(alpha = 0.6f),
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(TertiaryColor.copy(alpha = 0.04f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 12.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            daysOfWeek.forEach { day ->
+                DayIndicator(
+                    day = day,
+                    completed = completedDays.contains(day)
+                )
+            }
+        }
+
+        //summary
+        val completedCount = completedDays.size
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "$completedCount of 7 days",
+                fontSize = 13.sp,
+                color = TertiaryColor.copy(alpha = 0.6f)
+            )
+            Text(
+                text = "${(completedCount * 100 / 7)}% complete",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SecondaryColor
+            )
+        }
     }
 }
 
@@ -348,162 +676,6 @@ fun WeeklyBarChart(
                                 }
                             )
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun StrengthTrendLineChart(
-    modifier: Modifier = Modifier,
-    strengthScores: Map<String, Float>,
-    title: String = "Strength Progress Trend"
-) {
-    if (strengthScores.isEmpty()) {
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            shape = RoundedCornerShape(20.dp),
-            elevation = CardDefaults.cardElevation(6.dp)
-        ){
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = TertiaryColor,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
-                    Text("No data yet", color = Color.Gray)
-                }
-            }
-        }
-        return
-    }
-
-    val sorted = strengthScores.toList().sortedBy { (key, _) ->
-        key.takeLastWhile { it.isDigit() }.toIntOrNull() ?: 0
-    }
-
-    val weekLabels = sorted.map { it.first }
-    val rawValues = sorted.map { it.second }
-
-    val animatedProgress = remember { Animatable(0f) }
-
-    LaunchedEffect(rawValues) {
-        animatedProgress.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
-    }
-
-    val animatedValues = rawValues.map { it * animatedProgress.value }
-
-    val maxValue = (rawValues.maxOrNull() ?: 1f).coerceAtLeast(1f)
-
-    val lineColor = NavBarColor
-    val pointColor = TertiaryColor
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(6.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = TertiaryColor,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-            ) {
-                val width = constraints.maxWidth.toFloat()
-                val height = constraints.maxHeight.toFloat()
-                val horizontalPadding = with(LocalDensity.current) { 48.dp.toPx() }
-                val bottomPadding = with(LocalDensity.current) { 28.dp.toPx() }
-
-                Canvas(Modifier.fillMaxSize()) {
-                    val dataCount = animatedValues.size
-                    val xStep =
-                        if (dataCount > 1) (width - horizontalPadding * 2) / (dataCount - 1)
-                        else 0f
-
-                    val yScale = (height - bottomPadding) / maxValue
-
-                    for (i in 0..4) {
-                        val y = height - bottomPadding - (i / 4f) * (height - bottomPadding)
-                        drawLine(
-                            color = Color.LightGray.copy(alpha = 0.2f),
-                            start = Offset(horizontalPadding, y),
-                            end = Offset(width - horizontalPadding, y),
-                            strokeWidth = 1.dp.toPx()
-                        )
-                    }
-
-                    val path = Path()
-                    animatedValues.forEachIndexed { index, value ->
-                        val x = horizontalPadding + xStep * index
-                        val y = height - bottomPadding - (value * yScale)
-                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    }
-
-                    drawPath(
-                        path = path,
-                        color = lineColor,
-                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                    )
-
-                    animatedValues.forEachIndexed { index, value ->
-                        val x = horizontalPadding + xStep * index
-                        val y = height - bottomPadding - (value * yScale)
-
-                        drawCircle(pointColor, radius = 5.dp.toPx(), center = Offset(x, y))
-
-                        drawContext.canvas.nativeCanvas.drawText(
-                            value.toInt().toString(),
-                            x,
-                            y - 8.dp.toPx(),
-                            android.graphics.Paint().apply {
-                                color = android.graphics.Color.DKGRAY
-                                textSize = 22f
-                                textAlign = android.graphics.Paint.Align.CENTER
-                            }
-                        )
-                    }
-
-                    weekLabels.forEachIndexed { index, label ->
-                        val x = horizontalPadding + xStep * index
-                        drawContext.canvas.nativeCanvas.drawText(
-                            label.takeLast(2), // "12" for W12
-                            x,
-                            height - 3.dp.toPx(),
-                            android.graphics.Paint().apply {
-                                color = android.graphics.Color.GRAY
-                                textSize = 22f
-                                textAlign = android.graphics.Paint.Align.CENTER
-                            }
-                        )
                     }
                 }
             }
