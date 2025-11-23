@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -62,11 +61,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import org.chromium.base.Flag
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -460,107 +457,15 @@ fun SetAttendanceGoalDialog(
 }
 
 @Composable
-fun ScoreCard(
-    title: String,
-    score: Int,
-    modifier: Modifier = Modifier,
-    progressColor: Color = NavBarColor,
-    titleColor: Color = TertiaryColor
-) {
-    // clamp and animate progress<testing simple animation>
-    val clamped = score.coerceIn(0, 100)
-    val animatedProgress by animateFloatAsState(
-        targetValue = clamped / 100f,
-        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
-    )
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(120.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Progress circle on the left <testing for user clarity>
-            Box(
-                modifier = Modifier
-                    .size(88.dp)
-                    .padding(end = 12.dp),
-                contentAlignment = Alignment.Center
-            )  {
-                // background ring<behind  animated ring, testing phase yet>
-                CircularProgressIndicator(
-                    progress = { 1f },
-                    modifier = Modifier.matchParentSize(),
-                    color = Color.LightGray.copy(alpha = 0.6f),
-                    strokeWidth = 10.dp,
-                )
-                // animated progress ring
-                CircularProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier.matchParentSize(),
-                    color = progressColor,
-                    strokeWidth = 10.dp,
-                )
-                // center percentage
-                Text(
-                    text = "$clamped%",
-                    color = titleColor,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                )
-            }
-
-            // Text content to the right <testing for better user clarity>
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .weight(1f),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = title,
-                    color = TertiaryColor,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 2
-                )
-
-                Spacer(Modifier.height(6.dp))
-
-                // Descriptive text based on score<not final yet>
-                Text(
-                    text = when {
-                        clamped >= 90 -> "Excellent"
-                        clamped >= 70 -> "Good"
-                        clamped >= 40 -> "Getting there"
-                        else -> "Room for Improvement"
-                    },
-                    color = Color.Gray,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
 fun WeeklyBarChart(
     modifier: Modifier = Modifier,
     weeklyData: List<Float>,
-    maxLabelCount: Int = 5, // number of Y-axis grid lines
+    maxLabelCount: Int = 5, //max number of Y axis popints
     title: String = "Weekly Strength Chart"
 ) {
     val maxValue = weeklyData.maxOrNull()?.takeIf { it > 0 } ?: 1f
     val weeklyPercentages = weeklyData.map { (it / maxValue * 100f).coerceAtMost(100f) }
-    val barColor = NavBarColor
+    val barColor = SecondaryColor
     val weekLabels = weeklyData.indices.map { "Workout ${it + 1}" }
 
     // Animate bar height changes smoothly
@@ -684,7 +589,7 @@ fun WeeklyBarChart(
 }
 
 @Composable
-fun MuscleSpiderChart(
+fun MuscleSpiderChart(//final version of this function
     muscleScores: Map<String, Float>,
     modifier: Modifier = Modifier,
     title: String = "Strength Distribution",

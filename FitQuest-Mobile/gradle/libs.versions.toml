@@ -27,6 +27,7 @@ appcompat = "1.7.0"
 firebaseAppdistributionApiKtx = "16.0.0-beta15"
 vico = "1.13.0"
 cronetEmbedded = "141.7340.3"
+animationCoreAndroid = "1.7.2"
 
 
 [libraries]
@@ -68,6 +69,7 @@ androidx-foundation-android = { group = "androidx.compose.foundation", name = "f
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 firebase-appdistribution-api-ktx = { group = "com.google.firebase", name = "firebase-appdistribution-api-ktx", version.ref = "firebaseAppdistributionApiKtx" }
 cronet-embedded = { group = "org.chromium.net", name = "cronet-embedded", version.ref = "cronetEmbedded" }
+androidx-animation-core-android = { group = "androidx.compose.animation", name = "animation-core-android", version.ref = "animationCoreAndroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

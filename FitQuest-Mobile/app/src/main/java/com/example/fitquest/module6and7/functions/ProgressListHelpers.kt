@@ -3,8 +3,8 @@ package com.example.fitquest.module6and7.functions
 import android.icu.text.SimpleDateFormat
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
-import com.patrykandpatrick.vico.core.extension.sumOf
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -39,17 +39,20 @@ fun millisToDayOfWeek(millis: Long): String {
 }
 
 fun getCurrentWeekBounds(): Pair<Long, Long> {
-    val calendar = Calendar.getInstance()
-    calendar.firstDayOfWeek = Calendar.SUNDAY
-    calendar.timeZone = TimeZone.getTimeZone("Asia/Manila")
+    val calendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.SUNDAY
+        timeZone = TimeZone.getTimeZone("Asia/Manila")
 
-    calendar.set(Calendar.HOUR_OF_DAY, 0)
-    calendar.set(Calendar.MINUTE, 0)
-    calendar.set(Calendar.SECOND, 0)
-    calendar.set(Calendar.MILLISECOND, 0)
-    calendar.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+        // Start of week (Sunday 00:00:00)
+        set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
     val startOfWeek = calendar.timeInMillis
 
+    // End of week (Saturday 23:59:59)
     calendar.add(Calendar.DAY_OF_WEEK, 6)
     calendar.set(Calendar.HOUR_OF_DAY, 23)
     calendar.set(Calendar.MINUTE, 59)
@@ -60,12 +63,23 @@ fun getCurrentWeekBounds(): Pair<Long, Long> {
     return Pair(startOfWeek, endOfWeek)
 }
 
-fun getDayOfWeekFromTimestamp(timestamp: Long): String {
-    val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Manila"))
-    calendar.timeInMillis = timestamp
-    return SimpleDateFormat("EEEE", Locale.getDefault()).format(calendar.time)
+fun getDayOfWeekFromTimestamp(millis: Long): String {
+    return SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(millis))
 }
 
+fun getCurrentWeekId(): String {
+    val calendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.SUNDAY
+    }
+    val year = calendar.get(Calendar.YEAR)
+    val week = calendar.get(Calendar.WEEK_OF_YEAR)
+    return "$year-W$week"
+}
+
+fun isEndOfWeek(): Boolean {
+    val currentDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+    return currentDay == Calendar.SUNDAY || currentDay == Calendar.MONDAY
+}
 
 fun calculateAttendanceRate(
     workouts: List<Workout>,
@@ -164,48 +178,24 @@ fun calculatePlateauScore(strengthScores: Map<String, Int>): Int {
     return if (plateauDetected) 0 else 100
 }
 
-
-fun getWeeklyVolumeData(logs: List<WorkoutLog>): List<Float> {
-    val calendar = Calendar.getInstance()
-    val volumeByWeek = mutableMapOf<Int, Float>()
-
-    logs.filter { it.completed }.forEach { log ->
-        calendar.timeInMillis = log.timestamp
-        val weekNumber = calendar.get(Calendar.WEEK_OF_YEAR)
-        val volume = log.completedExercises.sumOf {
-            (it.weight * it.reps * it.setsCompleted).toFloat()
-        }
-        volumeByWeek[weekNumber] = volumeByWeek.getOrDefault(weekNumber, 0f) + volume
-    }
-
-    // Sorted by week number
-    return volumeByWeek.toSortedMap().values.toList()
-}
-
-fun findStrongestMuscleGroup(workoutLogs: List<WorkoutLog>):String? {
-    val muscleGroupTotals = mutableMapOf<String, Double>()
-
-    workoutLogs.forEach { logs ->
-        logs.completedExercises.forEach { exercise ->
-            val totalWeightForExercise = exercise.weight * exercise.setsCompleted
-            muscleGroupTotals[exercise.muscleGroup] =
-                (muscleGroupTotals[exercise.muscleGroup] ?: 0.0) + totalWeightForExercise
-        }
-    }
-        return muscleGroupTotals.maxByOrNull { it.value }?.key
-}
-
 fun getMuscleStrengthDistribution(workoutLogs: List<WorkoutLog>): Map<String, Float> {
-    val totals = mutableMapOf<String, Float>()
+    val muscleGroups = listOf("Back", "Chest", "Arms", "Shoulders", "Legs")
+    val muscleVolumes = mutableMapOf<String, Int>()
 
     workoutLogs.forEach { log ->
-        log.completedExercises.forEach { ex ->
-            totals[ex.muscleGroup] =
-                (totals[ex.muscleGroup] ?: 0f) + (ex.weight * ex.setsCompleted).toFloat()
+        log.completedExercises.forEach { exercise ->
+            val volume = exercise.setsCompleted * exercise.reps * exercise.weight
+            muscleVolumes[exercise.muscleGroup] =
+                (muscleVolumes.getOrDefault(exercise.muscleGroup, 0) + volume).toInt()
         }
     }
 
-    // Normalize to 100%
-    val maxVal = totals.maxOfOrNull { it.value } ?: 1f
-    return totals.mapValues { (it.value / maxVal) * 100f }
+    // Find max volume to normalize
+    val maxVolume = muscleVolumes.values.maxOrNull()?.toFloat() ?: 1f
+
+    // Return normalized scores (0-100)
+    return muscleGroups.associateWith { muscle ->
+        val volume = muscleVolumes[muscle]?.toFloat() ?: 0f
+        (volume / maxVolume * 100f).coerceIn(0f, 100f)
+    }
 }
