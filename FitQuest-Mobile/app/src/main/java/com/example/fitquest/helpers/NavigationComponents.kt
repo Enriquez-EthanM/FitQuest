@@ -56,7 +56,7 @@ fun BottomNavBar(navController: NavController) {
         containerColor = SecondaryColor,
         modifier = Modifier
             .fillMaxWidth()
-            .height(86.dp)
+            .height(100.dp)
     ) {
         navItems.forEach { item ->
             IconButton(
@@ -71,14 +71,14 @@ fun BottomNavBar(navController: NavController) {
                     is NavItem.VectorIcon -> Icon(
                         imageVector = item.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(28.dp),
                         tint = if (currentRoute == item.destination) White else Color.DarkGray
                     )
 
                     is NavItem.PainterIcon -> Icon(
                         painter = item.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(28.dp),
                         tint = if (currentRoute == item.destination) White else Color.DarkGray
                     )
                 }
