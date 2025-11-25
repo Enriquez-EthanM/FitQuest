@@ -11,7 +11,10 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 val Gray = Color(0xFF666969)
 
-val NavBarColor = Color(0xFFFF5722)
+
+val TextColor = Color(0xFFFDFDFF)
+val BackgroundColor = Color(0xFFF5F7FA)
+val NavBarColor = Color(0xFF1C2E44)
 val PrimaryColor = Color(0xFFF5F7FA)
-val SecondaryColor = Color(0xFF3A7CA5)
+val SecondaryColor = Color(0xFF64B5F6)
 val TertiaryColor = Color(0xFF1C2E44)

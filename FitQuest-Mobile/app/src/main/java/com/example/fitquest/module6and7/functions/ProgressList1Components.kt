@@ -599,13 +599,16 @@ fun MuscleSpiderChart(//final version of this function
     val labels = listOf("Back", "Chest", "Arms", "Shoulders", "Legs")
     val orderedValues = labels.map { muscleScores[it] ?: 0f }
 
-    val animatedValues = orderedValues.map { target ->
+    val animatedValues = remember(orderedValues) {
+        orderedValues.map { it }
+    }.mapIndexed { index, target ->
         animateFloatAsState(
             targetValue = target.coerceIn(0f, 100f),
             animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
-            label = "muscle_anim"
+            label = "muscle_anim_$index"
         ).value
     }
+
 
     val labelPaint = remember {
         android.graphics.Paint().apply {

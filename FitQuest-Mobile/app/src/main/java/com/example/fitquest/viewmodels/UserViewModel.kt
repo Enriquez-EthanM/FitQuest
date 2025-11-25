@@ -1,7 +1,6 @@
 package com.example.fitquest.viewmodels
 
 import android.content.Context
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +22,6 @@ class UserViewModel : ViewModel() {
     init {
         fetchUserProfile()
     }
-
 
     fun fetchUserProfile() {
         val uid = FirebaseHelper.auth.currentUser?.uid
@@ -153,28 +151,28 @@ class UserViewModel : ViewModel() {
             }
     }
 
-        fun updateWeeklyConsistency(metGoal: Boolean) {
-        updateWeeklyConsistencyInDb(
-            metGoal = metGoal,
-            onSuccess = { updatedUser ->
-                _userProfile.value = updatedUser
-            },
-            onFailure = {
-                // Handle error if necessary like toast or error screen?
-            }
-        )
-    }
+//        fun updateWeeklyConsistency(metGoal: Boolean) {
+//        updateWeeklyConsistencyInDb(
+//            metGoal = metGoal,
+//            onSuccess = { updatedUser ->
+//                _userProfile.value = updatedUser
+//            },
+//            onFailure = {
+//                // Handle error if necessary like toast or error screen?
+//            }
+//        )
+//    }
 
-    fun updateStrengthScores(newScores: Map<String, Int>) {
-        val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: return
-        val userRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
-
-        userRef.child("strengthScores").setValue(newScores)
-            .addOnSuccessListener {
-                Log.d("UserViewModel", "Strength scores updated successfully")
-            }
-            .addOnFailureListener { e ->
-                Log.e("UserViewModel", "Failed to update strength scores", e)
-            }
-    }
+//    fun updateStrengthScores(newScores: Map<String, Int>) {
+//        val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: return
+//        val userRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
+//
+//        userRef.child("strengthScores").setValue(newScores)
+//            .addOnSuccessListener {
+//                Log.d("UserViewModel", "Strength scores updated successfully")
+//            }
+//            .addOnFailureListener { e ->
+//                Log.e("UserViewModel", "Failed to update strength scores", e)
+//            }
+//    }
 }
