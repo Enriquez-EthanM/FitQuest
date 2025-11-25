@@ -1,11 +1,6 @@
 package com.example.fitquest.module6and7.functions
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -54,22 +50,23 @@ import java.util.Locale
 @Composable
 fun WorkoutLogItem(workoutLog: WorkoutLog) {
     var expanded by remember { mutableStateOf(false) }
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
-        label = "chevron_rotation"
-    )
 
-    val dateFormatted = remember(workoutLog.timestamp) {
-        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(workoutLog.timestamp))
+    val rotationAngle = if (expanded) 180f else 0f
+
+    val dayOfMonth by remember(workoutLog.timestamp) {
+        mutableStateOf(SimpleDateFormat("dd", Locale.getDefault()).format(Date(workoutLog.timestamp)))
     }
-    val dayOfWeek = remember(workoutLog.timestamp) {
-        SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(workoutLog.timestamp))
+    val monthShort by remember(workoutLog.timestamp) {
+        mutableStateOf(SimpleDateFormat("MMM", Locale.getDefault()).format(Date(workoutLog.timestamp)).uppercase())
+    }
+    val dayOfWeek by remember(workoutLog.timestamp) {
+        mutableStateOf(SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(workoutLog.timestamp)))
     }
 
-    // Calculate summary stats
-    val totalExercises = workoutLog.completedExercises.size
-    val totalSetsCompleted = workoutLog.completedExercises.sumOf { it.setsCompleted }
+    val totalExercises by remember(workoutLog.completedExercises) { mutableStateOf(workoutLog.completedExercises.size) }
+    val totalSetsCompleted by remember(workoutLog.completedExercises) {
+        mutableStateOf(workoutLog.completedExercises.sumOf { it.setsCompleted })
+    }
 
     Card(
         modifier = Modifier
@@ -80,7 +77,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column {
-            // Header - always visible
+            //header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -88,7 +85,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Date badge
+                //date
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -96,13 +93,13 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = SimpleDateFormat("dd", Locale.getDefault()).format(Date(workoutLog.timestamp)),
+                        text = dayOfMonth,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = SecondaryColor
                     )
                     Text(
-                        text = SimpleDateFormat("MMM", Locale.getDefault()).format(Date(workoutLog.timestamp)).uppercase(),
+                        text = monthShort,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = SecondaryColor.copy(alpha = 0.8f)
@@ -111,7 +108,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                // Workout info
+                //workout info
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = workoutLog.workoutName,
@@ -127,7 +124,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                     )
                 }
 
-                // Expand indicator
+                //expand icon
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse" else "Expand",
@@ -138,19 +135,21 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                 )
             }
 
-            // Expandable content
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically(animationSpec = tween(300)) + fadeIn(),
-                exit = shrinkVertically(animationSpec = tween(300)) + fadeOut()
-            ) {
+            if (expanded) {
+               //fade in animation
+                val alphaAnim by animateFloatAsState(
+                    targetValue = 1f,
+                    animationSpec = tween(150),
+                    label = "fade_in"
+                )
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Color(0xFFFAFAFA))
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp)
+                        .alpha(alphaAnim)
                 ) {
-                    // Section header
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -165,13 +164,13 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                             color = TertiaryColor.copy(alpha = 0.7f)
                         )
                         Text(
-                            text = "${workoutLog.completedExercises.size} total",
+                            text = "$totalExercises total",
                             fontSize = 12.sp,
                             color = TertiaryColor.copy(alpha = 0.5f)
                         )
                     }
 
-                    // Exercise list
+                    //exercise list
                     workoutLog.completedExercises.forEachIndexed { index, exercise ->
                         ExerciseLogRow(exercise = exercise)
                         if (index < workoutLog.completedExercises.lastIndex) {
@@ -186,8 +185,12 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
 
 @Composable
 private fun ExerciseLogRow(exercise: CompletedExercise) {
-    val completionRatio = exercise.setsCompleted.toFloat() / exercise.totalSets.toFloat()
-    val isFullyCompleted = exercise.setsCompleted == exercise.totalSets
+    val completionRatio by remember(exercise) {
+        mutableStateOf(exercise.setsCompleted.toFloat() / exercise.totalSets.toFloat())
+    }
+    val isFullyCompleted by remember(exercise) {
+        mutableStateOf(exercise.setsCompleted == exercise.totalSets)
+    }
 
     Row(
         modifier = Modifier
@@ -236,16 +239,17 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
             )
             Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // StatChips are lightweight but can be optimized with remember for text/icon
                 StatChip(
-                    text = "${exercise.setsCompleted}/${exercise.totalSets}",
+                    text = remember(exercise) { "${exercise.setsCompleted}/${exercise.totalSets}" },
                     icon = Icons.Outlined.Repeat
                 )
                 StatChip(
-                    text = "${exercise.reps} reps",
+                    text = remember(exercise) { "${exercise.reps} reps" },
                     icon = Icons.Outlined.FitnessCenter
                 )
                 StatChip(
-                    text = "${exercise.weight}kg",
+                    text = remember(exercise) { "${exercise.weight}kg" },
                     icon = Icons.Outlined.Scale
                 )
             }

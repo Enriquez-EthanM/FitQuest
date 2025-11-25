@@ -2,6 +2,7 @@ package com.example.fitquest.module6and7.dataclass
 
 import java.util.UUID
 
+
 data class WorkoutLog(
     val id: String = UUID.randomUUID().toString(),
     val uid: String = "",

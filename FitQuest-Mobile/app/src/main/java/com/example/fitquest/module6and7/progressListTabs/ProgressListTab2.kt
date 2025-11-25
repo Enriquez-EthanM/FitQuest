@@ -13,11 +13,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.module6and7.functions.WorkoutLogItem
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
@@ -41,6 +44,15 @@ fun LoggedWorkoutHistoryTab(
                 user.id?.let { workoutLogViewModel.fetchWorkoutLogs(it) }
             }
         }
+    }
+
+    val showLoading = remember { mutableStateOf(true) }
+    if (showLoading.value) {
+        LoadingScreen(
+            loadingDuration = 2000L,
+            onLoadingComplete = { showLoading.value = false }
+        )
+        return
     }
 
     Scaffold { innerPadding ->

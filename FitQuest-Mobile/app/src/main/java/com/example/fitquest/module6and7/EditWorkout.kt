@@ -44,12 +44,12 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.Exercise
 import com.example.fitquest.module6and7.functions.DaySelectorSection
 import com.example.fitquest.module6and7.functions.EditableExerciseTable
 import com.example.fitquest.module6and7.functions.ExerciseInputCard
-import com.example.fitquest.module6and7.functions.LoadingScreen
 import com.example.fitquest.module6and7.functions.WorkoutDescriptionField
 import com.example.fitquest.module6and7.functions.WorkoutNameField
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
@@ -68,9 +68,13 @@ fun EditWorkout(
     val context = LocalContext.current
     val workout by workoutViewModel.selectedWorkout.collectAsState()
 
-    // Loading/null state
-    if (user == null || workout == null) {
-        LoadingScreen()
+    val showLoading = remember { mutableStateOf(true) }
+
+    if (user == null || showLoading.value) {
+        LoadingScreen(
+            loadingDuration = 4000L,
+            onLoadingComplete = { showLoading.value = false }
+        )
         return
     }
 

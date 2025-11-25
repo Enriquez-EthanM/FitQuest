@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
@@ -12,9 +13,12 @@ import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.Workout
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class WorkoutViewModel : ViewModel() {
     //Backend file for creating and storing functions that talk ot the database
@@ -64,16 +68,22 @@ class WorkoutViewModel : ViewModel() {
         isLoading.value = true
         errorMessage.value = null
 
-        FirebaseHelper.databaseReference.child("users").child(userId).child("workouts")
+        FirebaseHelper.databaseReference
+            .child("users")
+            .child(userId)
+            .child("workouts")
             .get()
             .addOnSuccessListener { snapshot ->
-                _workouts.clear()
-                for (workoutSnapshot in snapshot.children) {
-                    workoutSnapshot.getValue(Workout::class.java)?.let {
-                        _workouts.add(it)
+                viewModelScope.launch(Dispatchers.Default) {
+                    val workoutsList = snapshot.children.mapNotNull {
+                        it.getValue(Workout::class.java)
+                    }
+                    withContext(Dispatchers.Main) {
+                        _workouts.clear()
+                        _workouts.addAll(workoutsList)
+                        isLoading.value = false
                     }
                 }
-                isLoading.value = false
             }
             .addOnFailureListener {
                 isLoading.value = false

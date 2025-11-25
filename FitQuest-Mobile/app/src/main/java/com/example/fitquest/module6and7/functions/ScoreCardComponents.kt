@@ -171,9 +171,9 @@ fun ConsistencyScoreCard(score: Float, streakWeeks: Int) {
 @Composable
 fun PlateauScoreCard(score: Float) {
     val (status, statusColor) = when {
-        score >= 75f -> "High risk" to Color(0xFFF44336) // Red
-        score >= 50f -> "Moderate" to Color(0xFFFF9800) // Orange
-        score >= 25f -> "Low risk" to Color(0xFFFFC107) // Amber
+        score >= 75f -> "Great Improvements" to Color(0xFFF44336) // Red
+        score >= 50f -> "Improving" to Color(0xFFFF9800) // Orange
+        score >= 25f -> "Plateauing" to Color(0xFFFFC107) // Amber
         else -> "Good progress" to Color(0xFF4CAF50) // Green
     }
 
@@ -313,54 +313,54 @@ fun ScoreCardsSection_Stacked(
 }
 
 //compact 2x2 grid
-@Composable
-fun ScoreCardsSection_Grid(
-    attendanceRate: Float,
-    strengthScore: Float,
-    consistencyScore: Float,
-    plateauScore: Float
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CompactScoreCard(
-                title = "Attendance",
-                score = attendanceRate,
-                icon = Icons.Outlined.CalendarMonth,
-                color = Color(0xFF4CAF50),
-                modifier = Modifier.weight(1f)
-            )
-            CompactScoreCard(
-                title = "Strength",
-                score = strengthScore,
-                icon = Icons.Outlined.FitnessCenter,
-                color = Color(0xFFFF9800),
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CompactScoreCard(
-                title = "Consistency",
-                score = consistencyScore,
-                icon = Icons.Outlined.TrendingUp,
-                color = Color(0xFF2196F3),
-                modifier = Modifier.weight(1f)
-            )
-            CompactScoreCard(
-                title = "Plateau Risk",
-                score = plateauScore,
-                icon = Icons.Outlined.ShowChart,
-                color = Color(0xFFF44336),
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
+//@Composable
+//fun ScoreCardsSection_Grid(
+//    attendanceRate: Float,
+//    strengthScore: Float,
+//    consistencyScore: Float,
+//    plateauScore: Float
+//) {
+//    Column(
+//        modifier = Modifier.fillMaxWidth(),
+//        verticalArrangement = Arrangement.spacedBy(12.dp)
+//    ) {
+//        Row(
+//            modifier = Modifier.fillMaxWidth(),
+//            horizontalArrangement = Arrangement.spacedBy(12.dp)
+//        ) {
+//            CompactScoreCard(
+//                title = "Attendance",
+//                score = attendanceRate,
+//                icon = Icons.Outlined.CalendarMonth,
+//                color = Color(0xFF4CAF50),
+//                modifier = Modifier.weight(1f)
+//            )
+//            CompactScoreCard(
+//                title = "Strength",
+//                score = strengthScore,
+//                icon = Icons.Outlined.FitnessCenter,
+//                color = Color(0xFFFF9800),
+//                modifier = Modifier.weight(1f)
+//            )
+//        }
+//        Row(
+//            modifier = Modifier.fillMaxWidth(),
+//            horizontalArrangement = Arrangement.spacedBy(12.dp)
+//        ) {
+//            CompactScoreCard(
+//                title = "Consistency",
+//                score = consistencyScore,
+//                icon = Icons.Outlined.TrendingUp,
+//                color = Color(0xFF2196F3),
+//                modifier = Modifier.weight(1f)
+//            )
+//            CompactScoreCard(
+//                title = "Plateau Risk",
+//                score = plateauScore,
+//                icon = Icons.Outlined.ShowChart,
+//                color = Color(0xFFF44336),
+//                modifier = Modifier.weight(1f)
+//            )
+//        }
+//    }
+//}

@@ -44,6 +44,7 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.module6and7.functions.EmptyState
 import com.example.fitquest.module6and7.functions.LoadingState
 import com.example.fitquest.module6and7.functions.QuickStatsCard
@@ -77,15 +78,7 @@ fun WorkoutList(
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
-
     val showLoading = remember { mutableStateOf(true) }
-    if (showLoading.value) {
-        com.example.fitquest.helpers.LoadingScreen(
-            loadingDuration = 4000L,
-            onLoadingComplete = { showLoading.value = false }
-        )
-        return
-    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -122,89 +115,96 @@ fun WorkoutList(
             },
             floatingActionButtonPosition = FabPosition.End
         ) { innerPadding ->
+            if (showLoading.value) {
+                LoadingScreen(
+                    loadingDuration = 2000L,
+                    onLoadingComplete = { showLoading.value = false }
+                )
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(PrimaryColor)
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(bottom = 80.dp)
-            ) {
-                //jheader
-                item {
-                    WorkoutListHeader(
-                        workoutCount = workouts.size,
-                        onMenuClick = { coroutineScope.launch { drawerState.open() } }
-                    )
-                }
-
-                //stats card for workouts
-                if (!isLoading && workouts.isNotEmpty()) {
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(PrimaryColor)
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(bottom = 80.dp)
+                ) {
+                    //jheader
                     item {
-                        QuickStatsCard(
-                            workouts = workouts,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        WorkoutListHeader(
+                            workoutCount = workouts.size,
+                            onMenuClick = { coroutineScope.launch { drawerState.open() } }
                         )
                     }
-                }
 
-                //states
-                when {
-                    isLoading -> item { LoadingState() }
-                    workouts.isEmpty() -> item { EmptyState() }
-                    else -> {
+                    //stats card for workouts
+                    if (!isLoading && workouts.isNotEmpty()) {
                         item {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "All Workouts",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TertiaryColor.copy(alpha = 0.6f)
-                                )
-                                // Optional: Sort/Filter button
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable { /* Sort action */ }
-                                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.SwapVert,
-                                        contentDescription = "Sort",
-                                        tint = TertiaryColor.copy(alpha = 0.5f),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "Recent",
-                                        fontSize = 13.sp,
-                                        color = TertiaryColor.copy(alpha = 0.5f)
-                                    )
-                                }
-                            }
-                        }
-
-                        itemsIndexed(workouts, key = { _, w -> w.id }) { index, workout ->
-                            WorkoutItem(
-                                workout = workout,
-                                navController = navController,
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                                    .animateItem(fadeInSpec = null, fadeOutSpec = null),
-                                workoutViewModel = workoutViewModel
+                            QuickStatsCard(
+                                workouts = workouts,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                             )
                         }
                     }
-                }
 
-                item { Spacer(modifier = Modifier.height(16.dp)) }
+                    //states
+                    when {
+                        isLoading -> item { LoadingState() }
+                        workouts.isEmpty() -> item { EmptyState() }
+                        else -> {
+                            item {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "All Workouts",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TertiaryColor.copy(alpha = 0.6f)
+                                    )
+                                    // Optional: Sort/Filter button
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { /* Sort action */ }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SwapVert,
+                                            contentDescription = "Sort",
+                                            tint = TertiaryColor.copy(alpha = 0.5f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "Recent",
+                                            fontSize = 13.sp,
+                                            color = TertiaryColor.copy(alpha = 0.5f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            itemsIndexed(workouts, key = { _, w -> w.id }) { index, workout ->
+                                WorkoutItem(
+                                    workout = workout,
+                                    navController = navController,
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null),
+                                    workoutViewModel = workoutViewModel
+                                )
+                            }
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
+                }
             }
         }
     }
