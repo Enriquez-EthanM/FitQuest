@@ -49,6 +49,7 @@ import com.example.fitquest.helpers.convertMillisToDate
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,9 +88,9 @@ fun SignupScreen(navController: NavHostController){
 
             Text(
                 text = "Create Account",
-                color = Color.White,
+                color = TertiaryColor,
                 fontWeight = FontWeight.Bold,
-                fontSize = 30.sp
+                fontSize = 32.sp
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -106,13 +107,17 @@ fun SignupScreen(navController: NavHostController){
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(40.dp))
-                        .background(Color.White),
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground),
                     colors = TextFieldDefaults.colors(
+                        focusedContainerColor = CardBackground,
+                        unfocusedContainerColor = CardBackground,
                         focusedIndicatorColor = SecondaryColor,
-                        unfocusedIndicatorColor = SecondaryColor,
+                        unfocusedIndicatorColor = Color.Transparent,
                         focusedLabelColor = SecondaryColor,
-                        unfocusedLabelColor = SecondaryColor
+                        unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                        focusedTextColor = TertiaryColor,
+                        unfocusedTextColor = TertiaryColor
                     )
                 )
 
@@ -123,16 +128,20 @@ fun SignupScreen(navController: NavHostController){
                     onValueChange = { lastname = it },
                     label = { Text("Last Name") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(40.dp))
-                        .background(Color.White),
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground),
                     colors = TextFieldDefaults.colors(
+                        focusedContainerColor = CardBackground,
+                        unfocusedContainerColor = CardBackground,
                         focusedIndicatorColor = SecondaryColor,
-                        unfocusedIndicatorColor = SecondaryColor,
+                        unfocusedIndicatorColor = Color.Transparent,
                         focusedLabelColor = SecondaryColor,
-                        unfocusedLabelColor = SecondaryColor
+                        unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                        focusedTextColor = TertiaryColor,
+                        unfocusedTextColor = TertiaryColor
                     )
                 )
             }
@@ -147,13 +156,17 @@ fun SignupScreen(navController: NavHostController){
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(40.dp))
-                    .background(Color.White),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
                     focusedIndicatorColor = SecondaryColor,
-                    unfocusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
                     focusedLabelColor = SecondaryColor,
-                    unfocusedLabelColor = SecondaryColor
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
                 )
             )
 
@@ -164,16 +177,20 @@ fun SignupScreen(navController: NavHostController){
                 onValueChange = { phonenumber = it },
                 label = { Text("Phone Number") },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(40.dp))
-                    .background(Color.White),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
                     focusedIndicatorColor = SecondaryColor,
-                    unfocusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
                     focusedLabelColor = SecondaryColor,
-                    unfocusedLabelColor = SecondaryColor
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
                 )
             )
 
@@ -184,16 +201,20 @@ fun SignupScreen(navController: NavHostController){
                 onValueChange = { address = it },
                 label = { Text("Address") },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(40.dp))
-                    .background(Color.White),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
                     focusedIndicatorColor = SecondaryColor,
-                    unfocusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
                     focusedLabelColor = SecondaryColor,
-                    unfocusedLabelColor = SecondaryColor
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
                 )
             )
 
@@ -218,13 +239,17 @@ fun SignupScreen(navController: NavHostController){
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(40.dp))
-                    .background(Color.White),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
                     focusedIndicatorColor = SecondaryColor,
-                    unfocusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
                     focusedLabelColor = SecondaryColor,
-                    unfocusedLabelColor = SecondaryColor
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
                 )
             )
 
@@ -279,23 +304,30 @@ fun SignupScreen(navController: NavHostController){
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TertiaryColor,
+                    containerColor = SecondaryColor,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(600.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .fillMaxWidth()
+                    .height(56.dp),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp,
+                    pressedElevation = 8.dp
+                )
             ) {
                 Text(
                     text = "Sign Up",
-                    color = Color.White
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Log in",
-                color = SecondaryColor,
+                color = TertiaryColor,
                 fontSize = 15.sp,
                 modifier = Modifier
                     .clickable {

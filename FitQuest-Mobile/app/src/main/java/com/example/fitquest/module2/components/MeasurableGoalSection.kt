@@ -16,6 +16,7 @@ import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.module2.dataclass.GoalType
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
 
 @Composable
 fun MeasurableGoalSection(
@@ -95,7 +96,8 @@ fun MeasurableGoalSection(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = SecondaryColor.copy(alpha = 0.1f))
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp)

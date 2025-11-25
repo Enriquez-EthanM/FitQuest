@@ -32,6 +32,7 @@ import com.example.fitquest.module2.viewmodels.GoalViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
 import java.text.SimpleDateFormat
 import java.util.*
 import com.example.fitquest.module2.components.EnhancedProgressChart
@@ -261,7 +262,7 @@ fun GoalDetailsCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(

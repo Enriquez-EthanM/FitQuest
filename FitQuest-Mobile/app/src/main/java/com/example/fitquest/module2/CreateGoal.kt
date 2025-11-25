@@ -25,6 +25,8 @@ import com.example.fitquest.module2.viewmodels.GoalViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 
 @Composable
 fun CreateGoal(navController: NavHostController, user: User?) {
@@ -157,11 +159,14 @@ fun StepIndicator(currentStep: Int, totalSteps: Int) {
             val stepNumber = step + 1
             val isActive = stepNumber <= currentStep
 
-            Card(
+                Card(
                 modifier = Modifier.size(32.dp),
                 shape = androidx.compose.foundation.shape.CircleShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isActive) SecondaryColor else Color.Gray.copy(alpha = 0.3f)
+                    containerColor = if (isActive) SecondaryColor else CardBackground
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = if (isActive) 4.dp else 0.dp
                 )
             ) {
                 Box(
@@ -170,8 +175,9 @@ fun StepIndicator(currentStep: Int, totalSteps: Int) {
                 ) {
                     Text(
                         text = stepNumber.toString(),
-                        color = if (isActive) Color.White else Color.Gray,
-                        fontWeight = FontWeight.Bold
+                        color = if (isActive) Color.White else Color.Gray.copy(alpha = 0.5f),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -227,7 +233,8 @@ fun GoalDetailsInput(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = SecondaryColor.copy(alpha = 0.1f))
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp)

@@ -15,6 +15,7 @@ import com.example.fitquest.module2.dataclass.Goal
 import com.example.fitquest.module2.dataclass.GoalProgress
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
 
 @Composable
 fun EnhancedProgressChart(
@@ -25,7 +26,7 @@ fun EnhancedProgressChart(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(

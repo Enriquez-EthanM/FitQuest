@@ -42,6 +42,8 @@ import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 
 @Composable
 fun ExerciseTable(exerciseList: List<Exercise>) {
@@ -51,7 +53,7 @@ fun ExerciseTable(exerciseList: List<Exercise>) {
             .padding(vertical = 12.dp),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         val nameWeight = 0.50f
         val setsWeight = 0.15f
@@ -75,7 +77,7 @@ fun ExerciseTable(exerciseList: List<Exercise>) {
 
             // Table Content
             exerciseList.forEachIndexed { index, exercise ->
-                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
+                val backgroundColor = if (index % 2 == 0) DarkSurface else CardBackground
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -122,7 +124,7 @@ fun EditableExerciseTable(
             .padding(vertical = 8.dp),  // Reduced vertical padding
         shape = RoundedCornerShape(8.dp), // Smaller corner radius
         elevation = CardDefaults.cardElevation(2.dp), // Reduced elevation
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column(modifier = Modifier.padding(8.dp)) { // Reduced padding
             Row(
@@ -161,7 +163,7 @@ fun EditableExerciseTable(
             Spacer(modifier = Modifier.height(2.dp))
 
             exerciseList.forEachIndexed { index, exercise ->
-                val backgroundColor = if (index % 2 == 0) Color(0xFFF9F9F9) else Color(0xFFFFFFFF)
+                val backgroundColor = if (index % 2 == 0) DarkSurface else CardBackground
 
                 Row(
                     modifier = Modifier
@@ -285,7 +287,7 @@ fun ExerciseCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SecondaryColor),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
         elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -293,7 +295,7 @@ fun ExerciseCard(
                 text = exercise.name,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -301,7 +303,7 @@ fun ExerciseCard(
             Text(
                 text = "${exercise.sets} Sets × $reps Reps @ ${weight}kg",
                 fontSize = 16.sp,
-                color = PrimaryColor.copy(alpha = 0.8f)
+                color = TertiaryColor.copy(alpha = 0.7f)
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -316,7 +318,7 @@ fun ExerciseCard(
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isChecked) TertiaryColor.copy(0.2f) else SecondaryColor)
+                        .background(if (isChecked) SecondaryColor else DarkSurface)
                         .clickable(enabled = isNext) {
                             onSetChecked(i, !isChecked)
                         }
@@ -325,11 +327,16 @@ fun ExerciseCard(
                     Icon(
                         imageVector = if (isChecked) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                         contentDescription = "Set $i",
-                        tint = if (isChecked) TertiaryColor else TertiaryColor.copy(alpha = 0.5f),
+                        tint = if (isChecked) Color.White else TertiaryColor.copy(alpha = 0.5f),
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Set $i", fontSize = 15.sp, color = TertiaryColor)
+                    Text(
+                        "Set $i",
+                        fontSize = 15.sp,
+                        color = if (isChecked) Color.White else TertiaryColor,
+                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal
+                    )
                 }
             }
         }

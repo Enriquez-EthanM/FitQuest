@@ -3,47 +3,139 @@ package com.example.fitquest.navigation.drawer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.fitquest.Screens
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
 
 @Composable
 fun DrawerContent(onDestinationClick: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .width(280.dp)
-            .background(PrimaryColor)
-            .padding(top = 32.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
+            .width(300.dp)
+            .background(DarkSurface)
+            .padding(vertical = 24.dp)
     ) {
-        Text("FitQuest", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(16.dp))
-        DrawerItem("Workouts", Screens.WorkoutList.screen, onDestinationClick)
-        DrawerItem("Progress", Screens.Progress.screen, onDestinationClick)
-        DrawerItem("Personalization", Screens.Personalization.screen, onDestinationClick)
-        DrawerItem("SMART Goals", Screens.SmartGoals.screen, onDestinationClick)
-        DrawerItem("Buddies", Screens.Buddies.screen, onDestinationClick)        //e call ang function sa ubos then e sunod unsay variables gi pangayo
+        // Header
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        ) {
+            Text(
+                text = "🏋️ FitQuest",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Text(
+                text = "Your Fitness Journey",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f)
+            )
+        }
+        
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 8.dp),
+            color = Color.White.copy(alpha = 0.1f)
+        )
+        
+        Spacer(Modifier.height(8.dp))
+        
+        // Menu Items
+        DrawerItem(
+            label = "Workouts",
+            icon = Icons.Filled.FitnessCenter,
+            route = Screens.WorkoutList.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Progress",
+            icon = Icons.Filled.TrendingUp,
+            route = Screens.Progress.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "SMART Goals",
+            icon = Icons.Filled.TrackChanges,
+            route = Screens.SmartGoals.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Buddies",
+            icon = Icons.Filled.Group,
+            route = Screens.Buddies.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Profile",
+            icon = Icons.Filled.Person,
+            route = Screens.Personalization.screen,
+            onClick = onDestinationClick
+        )
     }
 }
 
 @Composable
-fun DrawerItem(label: String, route: String, onClick: (String) -> Unit) {
-    Text(
-        text = label,
+fun DrawerItem(
+    label: String,
+    icon: ImageVector,
+    route: String,
+    onClick: (String) -> Unit
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable { onClick(route) }
-            .padding(vertical = 12.dp),
-        style = MaterialTheme.typography.bodyLarge
-    )
+            .background(CardBackground.copy(alpha = 0.5f))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = SecondaryColor,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = Color.White
+        )
+    }
 }

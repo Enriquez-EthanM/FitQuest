@@ -28,6 +28,7 @@ import com.example.fitquest.module2.components.UserGreetingHeader
 import com.example.fitquest.module2.components.GoalFilterChips
 import com.example.fitquest.module2.dataclass.GoalType
 import com.example.fitquest.module2.viewmodels.GoalViewModel
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
@@ -157,7 +158,7 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                             .fillMaxWidth()
                             .padding(vertical = 32.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
+                        colors = CardDefaults.cardColors(containerColor = CardBackground)
                     ) {
                         Column(
                             modifier = Modifier

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -92,7 +93,8 @@ fun BottomNavBar(navController: NavController) {
 fun CustomTopBar(
     title: String,
     navController: NavHostController,
-    showBackButton: Boolean = true
+    showBackButton: Boolean = true,
+    onMenuClick: (() -> Unit)? = null
 ) {
     TopAppBar(
         title = {
@@ -112,6 +114,20 @@ fun CustomTopBar(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
                         tint = TertiaryColor
+                    )
+                }
+            }
+        },
+        actions = {
+            if (onMenuClick != null) {
+                IconButton(
+                    onClick = onMenuClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Menu,
+                        contentDescription = "Menu",
+                        tint = White,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }

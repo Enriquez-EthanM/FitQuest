@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.module2.dataclass.GoalType
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 
 @Composable
 fun GoalTypeSelection(
@@ -60,35 +62,36 @@ fun GoalTypeCard(
                 selected = isSelected,
                 onClick = onSelected
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) SecondaryColor.copy(alpha = 0.1f) else Color.White
+            containerColor = if (isSelected) SecondaryColor else CardBackground
         ),
-        border = if (isSelected) 
-            CardDefaults.outlinedCardBorder().copy(width = 2.dp, brush = androidx.compose.ui.graphics.SolidColor(SecondaryColor))
-        else null
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isSelected) 6.dp else 2.dp
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
                 selected = isSelected,
                 onClick = onSelected,
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = SecondaryColor
+                    selectedColor = Color.White,
+                    unselectedColor = TertiaryColor.copy(alpha = 0.6f)
                 )
             )
             
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
             
             Text(
                 text = goalType.displayName,
-                fontSize = 16.sp,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                color = TertiaryColor
+                fontSize = 18.sp,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color = if (isSelected) Color.White else TertiaryColor
             )
         }
     }

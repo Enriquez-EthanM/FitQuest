@@ -77,6 +77,8 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
 
@@ -178,7 +180,7 @@ fun Personalization(navController: NavHostController) {
                                 modifier = Modifier
                                     .size(140.dp)
                                     .clip(CircleShape)
-                                    .border(3.dp, PrimaryColor, CircleShape)
+                                    .border(3.dp, SecondaryColor, CircleShape)
                                     .padding(3.dp)
                             ) {
                                 Base64Image(
@@ -223,7 +225,7 @@ fun Personalization(navController: NavHostController) {
                                         Icon(
                                             Icons.Default.Person,
                                             null,
-                                            tint = PrimaryColor
+                                            tint = SecondaryColor
                                         )
                                     },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
@@ -238,7 +240,7 @@ fun Personalization(navController: NavHostController) {
                                         Icon(
                                             Icons.Default.Person,
                                             null,
-                                            tint = PrimaryColor
+                                            tint = SecondaryColor
                                         )
                                     },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
@@ -253,7 +255,7 @@ fun Personalization(navController: NavHostController) {
                                         Icon(
                                             Icons.Default.Email,
                                             null,
-                                            tint = PrimaryColor
+                                            tint = SecondaryColor
                                         )
                                     },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -268,7 +270,7 @@ fun Personalization(navController: NavHostController) {
                                         Icon(
                                             Icons.Default.Lock,
                                             null,
-                                            tint = PrimaryColor
+                                            tint = SecondaryColor
                                         )
                                     },
                                     keyboardOptions = KeyboardOptions(
@@ -297,13 +299,16 @@ fun Personalization(navController: NavHostController) {
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(50.dp),
+                                        .height(56.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.Gray
+                                        containerColor = CardBackground
                                     ),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(16.dp),
+                                    elevation = ButtonDefaults.buttonElevation(
+                                        defaultElevation = 2.dp
+                                    )
                                 ) {
-                                    Text("Cancel", fontSize = 16.sp)
+                                    Text("Cancel", fontSize = 16.sp, color = TertiaryColor, fontWeight = FontWeight.Bold)
                                 }
 
                                 Button(
@@ -332,13 +337,17 @@ fun Personalization(navController: NavHostController) {
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(50.dp),
+                                        .height(56.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = SecondaryColor
                                     ),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(16.dp),
+                                    elevation = ButtonDefaults.buttonElevation(
+                                        defaultElevation = 4.dp,
+                                        pressedElevation = 8.dp
+                                    )
                                 ) {
-                                    Text("Save", fontSize = 16.sp)
+                                    Text("Save", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -371,7 +380,7 @@ fun Personalization(navController: NavHostController) {
                                     modifier = Modifier
                                         .size(120.dp)
                                         .clip(CircleShape)
-                                        .border(2.dp, Color.White, CircleShape)
+                                        .border(3.dp, SecondaryColor, CircleShape)
                                 )
                             }
 
@@ -399,14 +408,14 @@ fun Personalization(navController: NavHostController) {
                                     modifier = Modifier
                                         .size(60.dp)
                                         .background(
-                                            Color.DarkGray,
+                                            SecondaryColor,
                                             shape = RoundedCornerShape(16.dp)
                                         )
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Edit,
                                         contentDescription = "Edit Profile",
-                                        tint = PrimaryColor,
+                                        tint = Color.White,
                                         modifier = Modifier.size(30.dp)
                                     )
                                 }
@@ -421,14 +430,14 @@ fun Personalization(navController: NavHostController) {
                                     modifier = Modifier
                                         .size(60.dp)
                                         .background(
-                                            Color.DarkGray,
+                                            CardBackground,
                                             shape = RoundedCornerShape(16.dp)
                                         )
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PowerSettingsNew,
                                         contentDescription = "Logout",
-                                        tint = PrimaryColor,
+                                        tint = TertiaryColor,
                                         modifier = Modifier.size(30.dp)
                                     )
                                 }
@@ -442,7 +451,7 @@ fun Personalization(navController: NavHostController) {
                                     .fillMaxWidth()
                                     .padding(horizontal = 24.dp)
                             ) {
-                                HorizontalDivider(color = Color.Gray)
+                                HorizontalDivider(color = CardBackground, thickness = 1.dp)
 
                                 Text(
                                     text = "Email",
@@ -458,7 +467,7 @@ fun Personalization(navController: NavHostController) {
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
 
-                                HorizontalDivider(color = Color.Gray)
+                                HorizontalDivider(color = CardBackground, thickness = 1.dp)
 
                                 Text(
                                     text = "Date of Birth",

@@ -28,15 +28,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,13 +67,17 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(40.dp))
-                .background(Color.White),
-            colors = TextFieldDefaults.textFieldColors(
+                .clip(RoundedCornerShape(16.dp))
+                .background(CardBackground),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = CardBackground,
+                unfocusedContainerColor = CardBackground,
                 focusedIndicatorColor = SecondaryColor,
-                unfocusedIndicatorColor = SecondaryColor,
+                unfocusedIndicatorColor = Color.Transparent,
                 focusedLabelColor = SecondaryColor,
-                unfocusedLabelColor = SecondaryColor
+                unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                focusedTextColor = TertiaryColor,
+                unfocusedTextColor = TertiaryColor
             )
         )
 
@@ -82,20 +89,24 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
             label = { Text("Password") },
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(40.dp))
-                .background(Color.White),
+                .clip(RoundedCornerShape(16.dp))
+                .background(CardBackground),
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            colors = TextFieldDefaults.textFieldColors(
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = CardBackground,
+                unfocusedContainerColor = CardBackground,
                 focusedIndicatorColor = SecondaryColor,
-                unfocusedIndicatorColor = SecondaryColor,
+                unfocusedIndicatorColor = Color.Transparent,
                 focusedLabelColor = SecondaryColor,
-                unfocusedLabelColor = SecondaryColor
+                unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                focusedTextColor = TertiaryColor,
+                unfocusedTextColor = TertiaryColor
             )
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         //Login Button
         Button(
@@ -117,16 +128,23 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
                     }
                 },
             colors = ButtonDefaults.buttonColors(
-                containerColor = TertiaryColor,
+                containerColor = SecondaryColor,
                 contentColor = Color.White
             ),
             modifier = Modifier
-                .clip(RoundedCornerShape(600.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .fillMaxWidth()
+                .height(56.dp),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 4.dp,
+                pressedElevation = 8.dp
+            )
         ) {
             Text(
                 text = "Login",
-                color = SecondaryColor
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
@@ -135,7 +153,7 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
         TextButton(onClick = { //Signup Link
             navController.navigate(Screens.SignUp.screen)
         }) {
-            Text("Don't have an account? Sign up", color = SecondaryColor )
+            Text("Don't have an account? Sign up", color = TertiaryColor )
         }
     }
 }

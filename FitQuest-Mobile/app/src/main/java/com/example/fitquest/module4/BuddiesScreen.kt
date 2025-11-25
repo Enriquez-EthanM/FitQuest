@@ -52,7 +52,13 @@ fun BuddiesScreen(navController: NavController, viewModel: UserViewModel = viewM
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Scaffold { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -91,6 +97,7 @@ fun BuddiesScreen(navController: NavController, viewModel: UserViewModel = viewM
             0 -> BuddiesTab(navController, buddies)
             1 -> BuddyRequestsTab(buddyRequests, viewModel)
             2 -> GroupsTab(groups)
+        }
         }
     }
 }

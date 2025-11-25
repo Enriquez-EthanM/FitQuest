@@ -37,6 +37,8 @@ import com.example.fitquest.module6and7.functions.ExerciseTable
 import com.example.fitquest.ui.theme.NavBarColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.SecondaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -82,8 +84,8 @@ fun WorkoutHeader(workout: Workout, navController: NavHostController) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = PrimaryColor),
-        elevation = CardDefaults.cardElevation(4.dp)
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -110,13 +112,13 @@ fun WorkoutHeader(workout: Workout, navController: NavHostController) {
                 IconButton(
                     onClick = { startWorkout(workout, navController) },
                     modifier = Modifier
-                        .background(NavBarColor, shape = CircleShape)
+                        .background(SecondaryColor, shape = CircleShape)
                         .size(56.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = "Start Workout",
-                        tint = PrimaryColor,
+                        tint = Color.White,
                         modifier = Modifier.size(32.dp)
                     )
                 }
@@ -132,7 +134,7 @@ fun WorkoutDescription(workout: Workout) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
-            colors = CardDefaults.cardColors(containerColor = PrimaryColor),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
             elevation = CardDefaults.cardElevation(4.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -158,7 +160,7 @@ fun WorkoutDescription(workout: Workout) {
 fun WorkoutExercises(workout: Workout, navController: NavHostController, user: User?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = PrimaryColor),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -182,24 +184,24 @@ fun WorkoutExercises(workout: Workout, navController: NavHostController, user: U
                         onClick = { editWorkout(workout, navController) },
                         modifier = Modifier
                             .size(44.dp)
-                            .background(NavBarColor, CircleShape)
+                            .background(SecondaryColor, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = "Edit",
-                            tint = PrimaryColor
+                            tint = Color.White
                         )
                     }
                     IconButton(
                         onClick = { deleteWorkout(workout, navController, user) },
                         modifier = Modifier
                             .size(44.dp)
-                            .background(NavBarColor, CircleShape)
+                            .background(Color(0xFFFF3B30), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Delete",
-                            tint = PrimaryColor
+                            tint = Color.White
                         )
                     }
                 }

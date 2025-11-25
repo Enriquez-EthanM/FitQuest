@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.SecondaryColor
 
 @Composable
 fun AddGoalCard(onAddGoalClick: () -> Unit) {
@@ -22,7 +24,7 @@ fun AddGoalCard(onAddGoalClick: () -> Unit) {
             .fillMaxWidth()
             .clickable { onAddGoalClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = SecondaryColor),
         elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Row(
@@ -37,19 +39,19 @@ fun AddGoalCard(onAddGoalClick: () -> Unit) {
                     text = "Create New Goal",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TertiaryColor
+                    color = Color.White
                 )
                 Text(
                     text = "Set SMART fitness goals to track your progress",
                     fontSize = 14.sp,
-                    color = TertiaryColor.copy(alpha = 0.7f)
+                    color = Color.White.copy(alpha = 0.9f)
                 )
             }
             
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = "Add Goal",
-                tint = TertiaryColor,
+                tint = Color.White,
                 modifier = Modifier.size(32.dp)
             )
         }
