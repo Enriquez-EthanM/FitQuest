@@ -1,0 +1,242 @@
+package com.example.fitquest.module4
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.fitquest.FirebaseHelper
+import com.example.fitquest.module4.theme.CardBackground
+import com.example.fitquest.module4.theme.SecondaryColor
+
+@Composable
+fun WorkoutPreferencesDialog(
+    userId: String,
+    currentWorkoutTypes: List<String>,
+    currentGoals: List<String>,
+    currentTimes: List<Int>,
+    onDismiss: () -> Unit
+) {
+    var selectedWorkoutTypes by remember { mutableStateOf(currentWorkoutTypes.toMutableList()) }
+    var selectedGoals by remember { mutableStateOf(currentGoals.toMutableList()) }
+    var selectedTimes by remember { mutableStateOf(currentTimes.toMutableList()) }
+    
+    val availableWorkoutTypes = listOf(
+        "Running", "Yoga", "Gym", "Swimming", "Cycling", 
+        "Walking", "HIIT", "Pilates", "Boxing", "Dance"
+    )
+    
+    val availableGoals = listOf(
+        "Weight Loss", "Muscle Gain", "Endurance", 
+        "Flexibility", "General Fitness", "Stress Relief"
+    )
+    
+    val availableTimes = listOf(
+        6 to "6 AM - Morning",
+        9 to "9 AM - Late Morning",
+        12 to "12 PM - Noon",
+        15 to "3 PM - Afternoon",
+        18 to "6 PM - Evening",
+        21 to "9 PM - Night"
+    )
+    
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = null,
+                    tint = SecondaryColor
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Workout Preferences")
+            }
+        },
+        text = {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Workout Types Section
+                item {
+                    Column {
+                        Text(
+                            "Workout Types",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Select your favorite workout activities",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+                
+                items(availableWorkoutTypes.chunked(2)) { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowItems.forEach { type ->
+                            val isSelected = selectedWorkoutTypes.contains(type)
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    if (isSelected) {
+                                        selectedWorkoutTypes.remove(type)
+                                    } else {
+                                        selectedWorkoutTypes.add(type)
+                                    }
+                                },
+                                label = { Text(type) },
+                                modifier = Modifier.weight(1f),
+                                leadingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null
+                            )
+                        }
+                        // Fill empty space if odd number
+                        if (rowItems.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                
+                // Fitness Goals Section
+                item {
+                    Column {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Fitness Goals",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "What do you want to achieve?",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+                
+                items(availableGoals.chunked(2)) { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowItems.forEach { goal ->
+                            val isSelected = selectedGoals.contains(goal)
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    if (isSelected) {
+                                        selectedGoals.remove(goal)
+                                    } else {
+                                        selectedGoals.add(goal)
+                                    }
+                                },
+                                label = { Text(goal) },
+                                modifier = Modifier.weight(1f),
+                                leadingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null
+                            )
+                        }
+                        if (rowItems.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                
+                // Preferred Times Section
+                item {
+                    Column {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Preferred Workout Times",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "When do you usually work out?",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+                
+                items(availableTimes) { (hour, label) ->
+                    val isSelected = selectedTimes.contains(hour)
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = {
+                            if (isSelected) {
+                                selectedTimes.remove(hour)
+                            } else {
+                                selectedTimes.add(hour)
+                            }
+                        },
+                        label = { Text(label) },
+                        modifier = Modifier.fillMaxWidth(),
+                        leadingIcon = if (isSelected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Default.AccessTime,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        } else null
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    // Save preferences to Firebase
+                    PresenceManager.updateWorkoutTypes(userId, selectedWorkoutTypes)
+                    PresenceManager.updateFitnessGoals(userId, selectedGoals)
+                    PresenceManager.updateWorkoutTimes(userId, selectedTimes)
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}

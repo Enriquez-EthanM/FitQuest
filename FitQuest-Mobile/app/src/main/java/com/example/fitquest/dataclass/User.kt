@@ -20,6 +20,18 @@ data class User(
 
     val buddies: MutableList<String> = mutableListOf(), // List of buddy IDs
     val buddyRequests: MutableList<String> = mutableListOf(), // List of incoming buddy requests
-    val groups: MutableList<String> = mutableListOf() // List of group IDs the user belongs to
+    val groups: MutableList<String> = mutableListOf(), // List of group IDs the user belongs to
+    val lastActive: Long = 0L, // Last active timestamp in milliseconds
+    
+    // Online status tracking
+    val isOnline: Boolean = false, // Current online status
+    
+    // Shared activities tracking
+    val workoutTypes: MutableList<String> = mutableListOf(), // e.g., ["Running", "Yoga", "Gym"]
+    val preferredWorkoutTimes: MutableList<Int> = mutableListOf(), // Hours when user works out (0-23)
+    val fitnessGoals: MutableList<String> = mutableListOf(), // e.g., ["Weight Loss", "Muscle Gain"]
+    
+    // Notification tracking
+    val unreadBuddyRequests: Int = 0 // Count of unread buddy requests
 
 )
