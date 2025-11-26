@@ -1,19 +1,38 @@
 package com.example.fitquest
 
 sealed class Screens(val screen: String) {
+
+    //Navbar screens
+    data object Home: Screens("Home")
+
     //Auth Screens & User management module 1
     data object Login : Screens("Login")
     data object SignUp : Screens("Signup")
     data object Personalization: Screens("Personalization")
     data object Onboarding: Screens("Onboarding")
 
-    //Navbar screens
-    data object Home: Screens("Home")
+    //Module 2 - SMART Goals
+    data object SmartGoals: Screens("SmartGoals")
+    data object CreateGoal: Screens("CreateGoal")
+    data object GoalDetails: Screens("goal_details/{goalId}") {
+        fun createRoute(goalId: String) = "goal_details/$goalId"
+    }
+    data object EditGoal: Screens("edit_goal/{goalId}") {
+        fun createRoute(goalId: String) = "edit_goal/$goalId"
+    }
 
     //Streak screens module 3
     data object WorkoutStreakCelebration: Screens("WorkoutStreakCelebration")
 
-    //Workout screens module 7.1
+    //Module 4 - Buddies
+    data object Buddies: Screens("Buddies")
+    data object AddBuddyScreen: Screens("AddBuddyScreen")
+
+    //Logs screens module 6
+    //Analytics Screen
+    data object Progress: Screens("Progress")
+
+    //Workout screens module 7
     //CRUD operations
     data object WorkoutList: Screens("WorkoutList")
     data object CreateWorkout: Screens("CreateWorkout")
@@ -21,7 +40,4 @@ sealed class Screens(val screen: String) {
     data object EditWorkout: Screens("EditWorkout")
     //workout Session Screen
     data object WorkoutSession: Screens("WorkoutSession")
-    //Logs screens module 7.2
-    //Analytics Screen
-    data object Progress: Screens("Progress")
 }

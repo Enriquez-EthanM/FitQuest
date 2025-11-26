@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,11 +28,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
@@ -41,7 +48,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -79,7 +85,10 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.viewmodels.UserViewModel
+import com.example.fitquest.module3.WorkoutStreakManager
 import kotlinx.coroutines.launch
 
 @Composable
@@ -89,55 +98,14 @@ fun Personalization(navController: NavHostController) {
     val context = LocalContext.current
 
     var isEditMode by remember { mutableStateOf(false) }
-    var hasImagePermission by remember { mutableStateOf(false) }
-    var requestPermission by remember { mutableStateOf(false) }
-    var newName by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var newEmail by remember { mutableStateOf("") }
-    var newImage by remember { mutableStateOf("") }
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let { selectedUri ->
-            context.contentResolver.openInputStream(selectedUri)?.use { inputStream ->
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                newImage = ImageUtils.bitmapToBase64(bitmap)
-            }
-        }
-    }
-
-    LaunchedEffect(isEditMode) {
-        if (isEditMode) {
-            requestPermission = true
-            newName = userProfile?.name ?: ""
-            newEmail = userProfile?.email ?: ""
-        }
-    }
-
-    if (requestPermission) {
-        ImagePermissionHandler(
-            onPermissionGranted = {
-                hasImagePermission = true
-                requestPermission = false
-            },
-            onPermissionDenied = {
-                hasImagePermission = false
-                requestPermission = false
-            }
-        )
+    var currentStreak by remember { mutableStateOf(0) }
+    
+    LaunchedEffect(Unit) {
+        currentStreak = WorkoutStreakManager.getCurrentStreak(context)
     }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
-
-    val showLoading = remember { mutableStateOf(true) }
-    if (showLoading.value) {
-        com.example.fitquest.helpers.LoadingScreen(
-            loadingDuration = 4000L,
-            onLoadingComplete = { showLoading.value = false }
-        )
-        return
-    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -155,323 +123,60 @@ fun Personalization(navController: NavHostController) {
                 BottomNavBar(navController = navController)
             }
         ) { innerPadding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(PrimaryColor)
-                    .padding(innerPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                item {
-                    AnimatedVisibility(
-                        visible = isEditMode,
-                        enter = fadeIn(tween(300)) + slideInVertically(
-                            initialOffsetY = { it },
-                            animationSpec = tween(300)
-                        ),
-                        exit = fadeOut(tween(300)) + slideOutVertically(
-                            targetOffsetY = { it },
-                            animationSpec = tween(300)
+            if (isEditMode) {
+                EditProfileScreen(
+                    userProfile = userProfile,
+                    onCancel = { isEditMode = false },
+                    onSave = { updatedUser ->
+                        viewModel.editUserProfile(
+                            database = FirebaseHelper.databaseReference,
+                            user = updatedUser,
+                            context = context,
+                            onEditComplete = { isEditMode = false }
                         )
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(24.dp))
-                                //.background(Color.DarkGray.copy(alpha = 0.1f))
-                                .padding(24.dp)
-                        ) {
-                            // image section
-                            Box(
-                                modifier = Modifier
-                                    .size(140.dp)
-                                    .clip(CircleShape)
-                                    .border(3.dp, PrimaryColor, CircleShape)
-                                    .padding(3.dp)
-                            ) {
-                                Base64Image(
-                                    base64String = userProfile?.profileImageBase64,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(CircleShape)
-                                )
-
-                                if (isEditMode && hasImagePermission) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(Color.Black.copy(alpha = 0.5f))
-                                            .clickable { imagePickerLauncher.launch("image/*") },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = "Change\nPhoto",
-                                            color = Color.White,
-                                            fontSize = 14.sp,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(24.dp))
-
-                            // Form fiedls
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                CustomOutlinedTextField(
-                                    value = newName,
-                                    onValueChange = { newName = it },
-                                    label = "Name",
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Person,
-                                            null,
-                                            tint = PrimaryColor
-                                        )
-                                    },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-
-
-                                CustomOutlinedTextField(
-                                    value = newEmail,
-                                    onValueChange = { newEmail = it },
-                                    label = "Email",
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Email,
-                                            null,
-                                            tint = PrimaryColor
-                                        )
-                                    },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-
-                                CustomOutlinedTextField(
-                                    value = newPassword,
-                                    onValueChange = { newPassword = it },
-                                    label = "New Password",
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Lock,
-                                            null,
-                                            tint = PrimaryColor
-                                        )
-                                    },
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Password,
-                                        imeAction = ImeAction.Done
-                                    ),
-                                    visualTransformation = PasswordVisualTransformation(),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(32.dp))
-
-                            // save and cancel buttons
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        isEditMode = false
-                                        newName = ""
-                                        newEmail = ""
-                                        newPassword = ""
-                                    },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(50.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        contentColor = SecondaryColor,
-                                        containerColor = Color.Transparent,
-                                    ),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(2.dp, SecondaryColor),
-                                ) {
-                                    Text("Cancel", fontSize = 16.sp, color = SecondaryColor)
-                                }
-
-                                Button(
-                                    onClick = {
-                                        val updatedUser = User(
-                                            id = userProfile?.id,
-                                            name = newName.ifBlank {
-                                                userProfile?.name ?: ""
-                                            },
-                                            email = newEmail.ifBlank { userProfile?.email ?: "" },
-                                            password = newPassword.ifBlank { userProfile?.password },
-                                            profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },
-                                            dob = userProfile?.dob,
-                                            gender = userProfile?.gender,
-                                            role = userProfile?.role
-                                        )
-                                        viewModel.editUserProfile(
-                                            database = FirebaseHelper.databaseReference,
-                                            user = updatedUser,
-                                            context = context,
-                                            onEditComplete = { isEditMode = false }
-                                        )
-                                    },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(50.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = SecondaryColor
-                                    ),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text("Save", fontSize = 16.sp, color = PrimaryColor)
-                                }
-                            }
-                        }
+                    },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(PrimaryColor)
+                        .padding(innerPadding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        ProfileHeader(
+                            user = userProfile,
+                            onEditClick = { isEditMode = true }
+                        )
                     }
 
-                    AnimatedVisibility(
-                        visible = !isEditMode,
-                        enter = fadeIn(tween(300)) + slideInVertically(
-                            initialOffsetY = { -it },
-                            animationSpec = tween(300)
-                        ),
-                        exit = fadeOut(tween(300)) + slideOutVertically(
-                            targetOffsetY = { -it },
-                            animationSpec = tween(300)
+                    item {
+                        ProfileStatsCard(
+                            workoutStreak = currentStreak,
+                            user = userProfile
                         )
-                    ) {
-                        // user Details conentn
-                        Column(
-                            modifier = Modifier
-                                .padding(top = 18.dp)
-                                .fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(  // Profile Image
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Base64Image(
-                                    base64String = userProfile?.profileImageBase64,
-                                    modifier = Modifier
-                                        .size(120.dp)
-                                        .clip(CircleShape)
-                                        .border(2.dp, Color.White, CircleShape)
-                                )
-                            }
+                    }
 
-                            Spacer(modifier = Modifier.height(12.dp))
-                            // firstn ame and lastname
-                            Text(
-                                text = "${userProfile?.name}",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TertiaryColor
-                            )
+                    item {
+                        PersonalInfoCard(user = userProfile)
+                    }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                    item {
+                        QuickActionsCard(
+                            navController = navController,
+                            user = userProfile
+                        )
+                    }
 
-                            // edity and logout
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 32.dp)
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        isEditMode = true
-                                    },
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .background(
-                                            Color.DarkGray,
-                                            shape = RoundedCornerShape(16.dp)
-                                        )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = "Edit Profile",
-                                        tint = PrimaryColor,
-                                        modifier = Modifier.size(30.dp)
-                                    )
-                                }
+                    item {
+                        LogoutButton(navController = navController)
+                    }
 
-                                IconButton(
-                                    onClick = {
-                                        FirebaseHelper.auth.signOut()
-                                        navController.navigate(Screens.Login.screen) {
-                                            popUpTo(0) // clear backstack
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .background(
-                                            Color.DarkGray,
-                                            shape = RoundedCornerShape(16.dp)
-                                        )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.PowerSettingsNew,
-                                        contentDescription = "Logout",
-                                        tint = PrimaryColor,
-                                        modifier = Modifier.size(30.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(32.dp))
-
-                            // more details
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 24.dp)
-                            ) {
-                                HorizontalDivider(color = Color.Gray)
-
-                                Text(
-                                    text = "Email",
-                                    fontSize = 14.sp,
-                                    color = TertiaryColor,
-                                    modifier = Modifier.padding(top = 12.dp)
-                                )
-                                Text(
-                                    text = userProfile?.email ?: "N/A",
-                                    fontSize = 16.sp,
-                                    fontStyle = FontStyle.Italic,
-                                    color = TertiaryColor,
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                HorizontalDivider(color = Color.Gray)
-
-                                Text(
-                                    text = "Date of Birth",
-                                    fontSize = 14.sp,
-                                    color = TertiaryColor,
-                                    modifier = Modifier.padding(top = 12.dp)
-                                )
-                                Text(
-                                    text = userProfile?.dob ?: "N/A",
-                                    fontSize = 16.sp,
-                                    fontStyle = FontStyle.Italic,
-                                    color = TertiaryColor,
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                HorizontalDivider(color = Color.Gray)
-                            }
-
-                            Spacer(modifier = Modifier.height(64.dp))
-                        }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
             }

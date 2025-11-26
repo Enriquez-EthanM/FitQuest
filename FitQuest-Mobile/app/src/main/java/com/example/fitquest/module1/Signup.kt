@@ -135,7 +135,7 @@ fun SignupScreen(navController: NavHostController) {
                     onValueChange = {name = it},
                     label = "Name",
 
-                )
+                    )
 
                 SignupOutlinedTextField(
                     value = email,
@@ -175,16 +175,16 @@ fun SignupScreen(navController: NavHostController) {
 
                 // Gender Selection
 
-                    Text(
-                        text = "Gender",
-                        color = SecondaryColor.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                    RadioButtonGenders(
-                        gender = gender,
-                        onGenderSelected = { gender = it }
-                    )
+                Text(
+                    text = "Gender",
+                    color = SecondaryColor.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                RadioButtonGenders(
+                    gender = gender,
+                    onGenderSelected = { gender = it }
+                )
 
             }
 

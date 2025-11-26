@@ -34,7 +34,6 @@ import com.example.fitquest.module6and7.viewmodels.AnalyticsViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
-import com.example.fitquest.ui.theme.BackgroundColor
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
@@ -92,7 +91,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
                     modifier = Modifier
                         .padding(innerPadding)
                         .fillMaxSize()
-                        .background(BackgroundColor)
+                        .background(PrimaryColor)
                 ) {
                     TabRow(
                         selectedTabIndex = selectedTab.value,

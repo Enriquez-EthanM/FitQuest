@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,10 +30,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.fitquest.R
 import com.example.fitquest.Screens
-import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.NavBarColor
+import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.White
-
 
 sealed class NavItem(
     open val destination: String
@@ -47,13 +48,14 @@ fun BottomNavBar(navController: NavController) {
     val navItems = listOf(
         NavItem.VectorIcon(Icons.Filled.Home, Screens.Home.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.sprint_24px), Screens.WorkoutList.screen),
+        NavItem.VectorIcon(Icons.Filled.TrackChanges, Screens.SmartGoals.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.baseline_timer_24), Screens.Progress.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.settings_accessibility_24px), Screens.Personalization.screen)
     )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     BottomAppBar(
-        containerColor = SecondaryColor,
+        containerColor = NavBarColor,
         modifier = Modifier
             .fillMaxWidth()
             .height(100.dp)
@@ -71,14 +73,14 @@ fun BottomNavBar(navController: NavController) {
                     is NavItem.VectorIcon -> Icon(
                         imageVector = item.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(26.dp),
                         tint = if (currentRoute == item.destination) White else Color.DarkGray
                     )
 
                     is NavItem.PainterIcon -> Icon(
                         painter = item.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(26.dp),
                         tint = if (currentRoute == item.destination) White else Color.DarkGray
                     )
                 }
@@ -92,7 +94,8 @@ fun BottomNavBar(navController: NavController) {
 fun CustomTopBar(
     title: String,
     navController: NavHostController,
-    showBackButton: Boolean = true
+    showBackButton: Boolean = true,
+    onMenuClick: (() -> Unit)? = null
 ) {
     TopAppBar(
         title = {
@@ -111,16 +114,30 @@ fun CustomTopBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = PrimaryColor
+                        tint = TertiaryColor
+                    )
+                }
+            }
+        },
+        actions = {
+            if (onMenuClick != null) {
+                IconButton(
+                    onClick = onMenuClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Menu,
+                        contentDescription = "Menu",
+                        tint = White,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = SecondaryColor
+            containerColor = NavBarColor
         ),
         modifier = Modifier
-            .height(76.dp)
+            .height(70.dp)
             .fillMaxWidth(),
     )
 }
