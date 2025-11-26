@@ -2,10 +2,26 @@ package com.example.fitquest.module2
 
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,19 +46,19 @@ fun EditGoal(navController: NavHostController, user: User?) {
     val goalViewModel: GoalViewModel = viewModel()
     val selectedGoal by goalViewModel.selectedGoal.collectAsState()
     val isLoading by goalViewModel.isLoading.collectAsState()
-    
+
     // Get goal ID from navigation
     val navBackStackEntry = navController.currentBackStackEntry
     val goalId = navBackStackEntry?.arguments?.getString("goalId")
-    
+
     Log.d("EditGoal", "Navigation arguments: ${navBackStackEntry?.arguments}")
     Log.d("EditGoal", "Goal ID extracted: $goalId")
-    
+
     // Load the specific goal when goalId changes
     LaunchedEffect(goalId) {
         Log.d("EditGoal", "=== EditGoal Started ===")
         Log.d("EditGoal", "Goal ID from navigation: $goalId")
-        
+
         goalId?.let { id ->
             user?.id?.let { userId ->
                 Log.d("EditGoal", "Loading goal: $id for user: $userId")
@@ -57,7 +73,7 @@ fun EditGoal(navController: NavHostController, user: User?) {
     var goalDescription by remember { mutableStateOf("") }
     var targetValue by remember { mutableStateOf("") }
     var measurementType by remember { mutableStateOf("") }
-    
+
     // Update form fields when selectedGoal changes
     LaunchedEffect(selectedGoal) {
         selectedGoal?.let { goal ->
@@ -96,7 +112,7 @@ fun EditGoal(navController: NavHostController, user: User?) {
                     }
                 }
             }
-            
+
             selectedGoal == null || isLoading -> {
                 Log.d("EditGoal", "Condition: selectedGoal is null or loading")
                 Box(
@@ -110,7 +126,7 @@ fun EditGoal(navController: NavHostController, user: User?) {
                     }
                 }
             }
-            
+
             else -> {
                 Log.d("EditGoal", "Condition: Showing edit form for goal: ${selectedGoal!!.title}")
                 LazyColumn(
@@ -125,10 +141,10 @@ fun EditGoal(navController: NavHostController, user: User?) {
                             selectedType = goalType,
                             onTypeSelected = { goalType = it }
                         )
-                        
+
                         Spacer(modifier = Modifier.height(24.dp))
                     }
-                    
+
                     item {
                         CustomOutlinedTextField(
                             value = goalTitle,
@@ -136,10 +152,10 @@ fun EditGoal(navController: NavHostController, user: User?) {
                             label = "Goal Title",
                             modifier = Modifier.fillMaxWidth()
                         )
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
                     }
-                    
+
                     item {
                         CustomOutlinedTextField(
                             value = goalDescription,
@@ -148,10 +164,10 @@ fun EditGoal(navController: NavHostController, user: User?) {
                             maxLines = 3,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
                     }
-                    
+
                     item {
                         MeasurableGoalSection(
                             targetValue = targetValue,
@@ -160,10 +176,10 @@ fun EditGoal(navController: NavHostController, user: User?) {
                             onMeasurementTypeChange = { measurementType = it },
                             goalType = goalType
                         )
-                        
+
                         Spacer(modifier = Modifier.height(32.dp))
                     }
-                    
+
                     item {
                         Button(
                             onClick = {
@@ -185,8 +201,8 @@ fun EditGoal(navController: NavHostController, user: User?) {
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = SecondaryColor
                             ),
-                            enabled = goalTitle.isNotEmpty() && goalDescription.isNotEmpty() && 
-                                     targetValue.isNotEmpty() && measurementType.isNotEmpty()
+                            enabled = goalTitle.isNotEmpty() && goalDescription.isNotEmpty() &&
+                                    targetValue.isNotEmpty() && measurementType.isNotEmpty()
                         ) {
                             Text("Save Changes")
                         }

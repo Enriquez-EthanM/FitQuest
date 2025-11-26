@@ -1,8 +1,16 @@
 package com.example.fitquest.module2.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.module2.dataclass.GoalProgress
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import androidx.compose.foundation.background
 import kotlin.math.max
 
 @Composable
@@ -55,9 +62,9 @@ fun ProgressChart(
                 canvasHeight = size.height
             )
         }
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         // Legend
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -93,17 +100,17 @@ private fun DrawScope.drawProgressChart(
     canvasHeight: Float
 ) {
     if (progressList.isEmpty()) return
-    
+
     val padding = 40f
     val chartWidth = canvasWidth - (padding * 2)
     val chartHeight = canvasHeight - (padding * 2)
-    
+
     val maxValue = max(targetValue, progressList.maxOf { it.value })
     val minValue = progressList.minOf { it.value }.coerceAtMost(0.0)
     val valueRange = maxValue - minValue
-    
+
     if (valueRange <= 0) return
-    
+
     // Draw target line
     val targetY = padding + chartHeight - (((targetValue - minValue) / valueRange) * chartHeight).toFloat()
     drawLine(
@@ -113,7 +120,7 @@ private fun DrawScope.drawProgressChart(
         strokeWidth = 2.dp.toPx(),
         pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 5f))
     )
-    
+
     // Draw progress line
     if (progressList.size > 1) {
         val path = Path()
@@ -122,18 +129,18 @@ private fun DrawScope.drawProgressChart(
             val y = padding + chartHeight - (((progress.value - minValue) / valueRange) * chartHeight).toFloat()
             Offset(x, y)
         }
-        
+
         path.moveTo(points.first().x, points.first().y)
         for (i in 1 until points.size) {
             path.lineTo(points[i].x, points[i].y)
         }
-        
+
         drawPath(
             path = path,
             color = SecondaryColor,
             style = Stroke(width = 3.dp.toPx())
         )
-        
+
         // Draw progress points
         points.forEach { point ->
             drawCircle(

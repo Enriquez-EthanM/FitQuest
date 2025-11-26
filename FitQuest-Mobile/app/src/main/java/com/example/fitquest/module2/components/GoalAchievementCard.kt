@@ -1,10 +1,20 @@
 package com.example.fitquest.module2.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,8 +25,6 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.module2.dataclass.Goal
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import java.text.SimpleDateFormat
-import java.util.*
 
 @Composable
 fun GoalAchievementCard(
@@ -41,24 +49,24 @@ fun GoalAchievementCard(
                     tint = Color(0xFFFFD700),
                     modifier = Modifier.size(48.dp)
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 Text(
                     text = "🎉 Goal Achieved!",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = TertiaryColor
                 )
-                
+
                 Text(
                     text = "Congratulations! You've reached your target of ${goal.targetValue.toInt()} ${goal.measurementType}",
                     fontSize = 16.sp,
                     color = TertiaryColor.copy(alpha = 0.8f)
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 Button(
                     onClick = onMarkComplete,
                     colors = ButtonDefaults.buttonColors(

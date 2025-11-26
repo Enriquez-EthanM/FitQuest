@@ -20,7 +20,7 @@ data class Goal(
 
 enum class GoalType(val displayName: String) {
     WEIGHT_LOSS("Weight Loss"),
-    MUSCLE_GAIN("Muscle Gain"), 
+    MUSCLE_GAIN("Muscle Gain"),
     ENDURANCE("Endurance"),
     FLEXIBILITY("Flexibility"),
     STRENGTH("Strength"),

@@ -29,7 +29,7 @@ import com.example.fitquest.FirebaseHelper
 @Composable
 fun AddBuddyScreen(
     navController: NavController,
-    currentUser: User,
+    user: User?,
     onAddBuddy: (String) -> Unit,
     onCancelBuddy: (String) -> Unit
 ) {
@@ -41,9 +41,11 @@ fun AddBuddyScreen(
     // Fetch all users and update last active
     LaunchedEffect(Unit, refreshTrigger) {
         // Update current user's last active
-        currentUser.id?.let { userId ->
-            FirebaseHelper.databaseReference.child("users").child(userId)
-                .child("lastActive").setValue(System.currentTimeMillis())
+        if (user != null) {
+            user.id?.let { userId ->
+                FirebaseHelper.databaseReference.child("users").child(userId)
+                    .child("lastActive").setValue(System.currentTimeMillis())
+            }
         }
         
         val usersRef = FirebaseHelper.databaseReference.child("users")
@@ -54,12 +56,13 @@ fun AddBuddyScreen(
 
                 sentBuddyRequests.clear()
 
-                val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUser.id ?: "")
+                val currentUserRef = FirebaseHelper.databaseReference.child("users").child(
+                    user?.id ?: "")
                 currentUserRef.get().addOnSuccessListener { currentSnapshot ->
                     val updatedUser = currentSnapshot.getValue(User::class.java)
                     if (updatedUser != null) {
                         val targetUserIds = users.filter { user ->
-                            user.buddyRequests.contains(currentUser.id)
+                            user.buddyRequests.contains(user.id)
                         }.mapNotNull { it.id }
                         sentBuddyRequests.addAll(targetUserIds)
                         refreshTrigger++
@@ -71,16 +74,15 @@ fun AddBuddyScreen(
             }
     }
 
-    val searchResults = remember(searchQuery, allUsers, currentUser.id) {
+    val searchResults = remember(searchQuery, allUsers, user?.id) {
         allUsers.filter { user ->
             val userId = user.id ?: ""
-            val currentId = currentUser.id ?: ""
+            val currentId = user.id ?: ""
 
             userId.isNotEmpty() &&
                     currentId.isNotEmpty() &&
                     userId != currentId &&
-                    (user.firstname?.contains(searchQuery, ignoreCase = true) == true ||
-                            user.lastname?.contains(searchQuery, ignoreCase = true) == true)
+                    (user.name?.contains(searchQuery, ignoreCase = true) == true )
         }
     }
 
@@ -187,7 +189,7 @@ fun AddBuddyScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(searchResults) { user ->
-                        val isBuddy = currentUser.buddies.contains(user.id)
+                        val isBuddy = user.buddies.contains(user.id)
                         val hasPendingRequest = sentBuddyRequests.contains(user.id)
 
                         UserSearchCard(
@@ -197,11 +199,11 @@ fun AddBuddyScreen(
                             onAction = {
                                 if (isBuddy || hasPendingRequest) {
                                     onCancelBuddy(user.id ?: "")
-                                    removeBuddyRequest(currentUser.id ?: "", user.id ?: "")
+                                    removeBuddyRequest(user.id ?: "", user.id ?: "")
                                     sentBuddyRequests.remove(user.id)
                                 } else {
                                     onAddBuddy(user.id ?: "")
-                                    sendBuddyRequest(currentUser.id ?: "", user.id ?: "")
+                                    sendBuddyRequest(user.id ?: "", user.id ?: "")
                                     sentBuddyRequests.add(user.id ?: "")
                                 }
                                 refreshTrigger++
@@ -325,7 +327,7 @@ fun UserSearchCard(
             // User Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${user.firstname} ${user.lastname}",
+                    text = "${user.name}",
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -413,7 +415,7 @@ fun DefaultAvatarForSearch(user: User) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "${user.firstname?.firstOrNull()?.uppercaseChar() ?: "?"}${user.lastname?.firstOrNull()?.uppercaseChar() ?: ""}",
+            text = "${user.name?.firstOrNull()?.uppercaseChar() ?: "?"}",
             color = Color.White,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold

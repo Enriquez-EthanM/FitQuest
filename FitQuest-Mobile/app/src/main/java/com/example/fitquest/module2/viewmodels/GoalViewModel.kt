@@ -15,18 +15,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class GoalViewModel : ViewModel() {
-    
+
     private val goalManagementService = GoalManagementService()
-    
+
     private val _goals = MutableStateFlow<List<Goal>>(emptyList())
     val goals: StateFlow<List<Goal>> = _goals.asStateFlow()
-    
+
     private val _selectedGoal = MutableStateFlow<Goal?>(null)
     val selectedGoal: StateFlow<Goal?> = _selectedGoal.asStateFlow()
-    
+
     private val _goalProgress = MutableStateFlow<List<GoalProgress>>(emptyList())
     val goalProgress: StateFlow<List<GoalProgress>> = _goalProgress.asStateFlow()
-    
+
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
@@ -123,7 +123,7 @@ class GoalViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             Log.d("GoalViewModel", "Starting to load progress for goal: $goalId")
-            
+
             try {
                 val result = goalManagementService.getGoalProgress(userId, goalId)
                 result.onSuccess { progressList ->
@@ -146,7 +146,7 @@ class GoalViewModel : ViewModel() {
     fun selectGoal(goal: Goal) {
         Log.d("GoalViewModel", "Selecting goal: ${goal.id} - ${goal.title}")
         _selectedGoal.value = goal
-        
+
         // Load progress for this goal
         val currentUser = FirebaseAuth.getInstance().currentUser
         currentUser?.uid?.let { userId ->
@@ -173,7 +173,7 @@ class GoalViewModel : ViewModel() {
     fun loadSpecificGoal(userId: String, goalId: String) {
         Log.d("GoalViewModel", "Loading specific goal: $goalId for user: $userId")
         _isLoading.value = true
-        
+
         viewModelScope.launch {
             try {
                 val goal = goalManagementService.getGoalById(userId, goalId)

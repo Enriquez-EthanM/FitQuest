@@ -27,8 +27,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.module6and7.progressListTabs.LoggedWorkoutHistoryTab
 import com.example.fitquest.module6and7.progressListTabs.WeeklyProgressTab
+import com.example.fitquest.module6and7.viewmodels.AnalyticsViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
@@ -37,7 +39,6 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ProgressList(navController: NavHostController, user: User?) {
@@ -45,21 +46,26 @@ fun ProgressList(navController: NavHostController, user: User?) {
     val workoutLogViewModel: WorkoutLogViewModel = viewModel()
     val userViewModel: UserViewModel = viewModel()
 
+    val analyticsViewModel: AnalyticsViewModel = viewModel(
+        factory = AnalyticsViewModel.AnalyticsViewModelFactory(
+            workoutLogViewModel,
+            userViewModel
+        )
+    )
+
     LaunchedEffect(Unit) {
         workoutViewModel.fetchWorkouts(user?.id ?: return@LaunchedEffect)
         workoutLogViewModel.fetchWorkoutLogs(user.id)
         userViewModel.fetchUserProfile()
     }
 
-    //val workouts = workoutViewModel.workouts
-    //val logs = workoutLogViewModel.logs
     val userProfile = userViewModel.userProfile.value
-
     val selectedTab = remember { mutableStateOf(0) }
-
-
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
+
+    val showLoading = remember { mutableStateOf(true) }
+
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -75,58 +81,71 @@ fun ProgressList(navController: NavHostController, user: User?) {
         Scaffold(
             bottomBar = { BottomNavBar(navController = navController) }
         ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-                    .background(PrimaryColor)
-            ) {
-                TabRow(
-                    selectedTabIndex = selectedTab.value,
-                    containerColor = PrimaryColor,
-                    contentColor = SecondaryColor,
-                    indicator = { tabPositions ->
-                        SecondaryIndicator(
-                            modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab.value]),
-                            height = 2.dp,
-                            color = SecondaryColor
-                        )
-                    }
+            if (showLoading.value) {
+                LoadingScreen(
+                    loadingDuration = 2000L,
+                    onLoadingComplete = { showLoading.value = false }
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .fillMaxSize()
+                        .background(PrimaryColor)
                 ) {
-                    Tab(
-                        selected = selectedTab.value == 0,
-                        onClick = { selectedTab.value = 0 },
-                        selectedContentColor = SecondaryColor,
-                        unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
+                    TabRow(
+                        selectedTabIndex = selectedTab.value,
+                        containerColor = PrimaryColor,
+                        contentColor = SecondaryColor,
+                        indicator = { tabPositions ->
+                            SecondaryIndicator(
+                                modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab.value]),
+                                height = 2.dp,
+                                color = SecondaryColor
+                            )
+                        }
                     ) {
-                        Text(
-                            "Progress",
-                            modifier = Modifier.padding(16.dp),
-                            fontWeight = if (selectedTab.value == 0) FontWeight.Bold else FontWeight.Normal
+                        Tab(
+                            selected = selectedTab.value == 0,
+                            onClick = { selectedTab.value = 0 },
+                            selectedContentColor = SecondaryColor,
+                            unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
+                        ) {
+                            Text(
+                                "Progress",
+                                modifier = Modifier.padding(16.dp),
+                                fontWeight = if (selectedTab.value == 0) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                        Tab(
+                            selected = selectedTab.value == 1,
+                            onClick = { selectedTab.value = 1 },
+                            selectedContentColor = SecondaryColor,
+                            unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
+                        ) {
+                            Text(
+                                "History",
+                                modifier = Modifier.padding(16.dp),
+                                fontWeight = if (selectedTab.value == 1) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+
+                    //Tab functions are found in progressListTabs package
+                    when (selectedTab.value) {
+                        0 -> WeeklyProgressTab( // Pass important view models for liev data to use as stats and progress tracking
+                            user = userProfile,
+                            workoutViewModel = workoutViewModel,
+                            workoutLogViewModel = workoutLogViewModel,
+                            userViewModel = userViewModel,
+                            analyticsViewModel = analyticsViewModel
+                        )
+
+                        1 -> LoggedWorkoutHistoryTab(
+                            user = userProfile,
+                            workoutLogViewModel = workoutLogViewModel
                         )
                     }
-                    Tab(
-                        selected = selectedTab.value == 1,
-                        onClick = { selectedTab.value = 1 },
-                        selectedContentColor = SecondaryColor,
-                        unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
-                    ) {
-                        Text(
-                            "History",
-                            modifier = Modifier.padding(16.dp),
-                            fontWeight = if (selectedTab.value == 1) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                }
-                //Tab functions are found in progressListTabs package
-                when (selectedTab.value) {
-                    0 -> WeeklyProgressTab( // Pass important view models for liev data to use as stats and progress tracking
-                        user = userProfile,
-                        workoutViewModel = workoutViewModel,
-                        workoutLogViewModel = workoutLogViewModel,
-                        userViewModel = userViewModel,
-                    )
-                    1 -> LoggedWorkoutHistoryTab(user = userProfile,workoutLogViewModel = workoutLogViewModel) // p
                 }
             }
         }

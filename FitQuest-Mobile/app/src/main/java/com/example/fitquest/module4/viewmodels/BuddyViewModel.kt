@@ -2,7 +2,7 @@ package com.example.fitquest.module4.viewmodels
 
 import androidx.lifecycle.ViewModel
 
-class UserViewModel : ViewModel() {
+class BuddyViewModel : ViewModel() {
     val buddies = mutableListOf<String>()
     val buddyRequests = mutableListOf<String>()
 

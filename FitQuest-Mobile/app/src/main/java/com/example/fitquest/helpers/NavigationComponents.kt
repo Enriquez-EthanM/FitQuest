@@ -44,6 +44,7 @@ sealed class NavItem(
 
 @Composable
 fun BottomNavBar(navController: NavController) {
+
     val navItems = listOf(
         NavItem.VectorIcon(Icons.Filled.Home, Screens.Home.screen),
         NavItem.PainterIcon(painterResource(id = R.drawable.sprint_24px), Screens.WorkoutList.screen),
@@ -135,6 +136,8 @@ fun CustomTopBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = NavBarColor
         ),
-        modifier = Modifier.height(70.dp),
+        modifier = Modifier
+            .height(70.dp)
+            .fillMaxWidth(),
     )
 }

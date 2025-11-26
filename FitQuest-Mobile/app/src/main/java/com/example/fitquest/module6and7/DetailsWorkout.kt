@@ -1,214 +1,123 @@
 package com.example.fitquest.module6and7
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
-import com.example.fitquest.module6and7.dataclass.Workout
-import com.example.fitquest.module6and7.functions.ExerciseTable
-import com.example.fitquest.ui.theme.NavBarColor
+import com.example.fitquest.module6and7.functions.DeleteConfirmationDialog
+import com.example.fitquest.module6and7.functions.ExerciseListItem
+import com.example.fitquest.module6and7.functions.ExercisesSectionHeader
+import com.example.fitquest.module6and7.functions.WorkoutDescription
+import com.example.fitquest.module6and7.functions.WorkoutHero
+import com.example.fitquest.module6and7.functions.WorkoutNotFound
+import com.example.fitquest.module6and7.functions.WorkoutQuickStats
+import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.ui.theme.CardBackground
-import com.example.fitquest.ui.theme.SecondaryColor
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun DetailWorkout(navController: NavHostController, user: User?) {
-    val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workouts")
+fun DetailWorkout(
+    navController: NavHostController,
+    user: User?,
+    workoutViewModel: WorkoutViewModel = viewModel()
+) {
+    val workout by workoutViewModel.selectedWorkout.collectAsState()
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    //condition for dialogs
+    if (showDeleteDialog) {
+        DeleteConfirmationDialog(
+            workoutName = workout?.name ?: "",
+            onConfirm = {
+                workout?.let {
+                    workoutViewModel.deleteWorkout(
+                        workout = it,
+                        user = user,
+                        onSuccess = { navController.popBackStack() },
+                        onError = { }
+                    )
+                }
+                showDeleteDialog = false
+            },
+            onDismiss = { showDeleteDialog = false }
+        )
+    }
 
     Scaffold(
         topBar = {
-            CustomTopBar(
-                title = "Workout Details",
-                navController = navController
-            )
+            CustomTopBar(title = "", navController = navController)
         },
         bottomBar = {
             BottomNavBar(navController = navController)
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PrimaryColor)
-                .padding(innerPadding)
-                .padding(16.dp)
-        ) {
-            item {
-                workout?.let {
-                    WorkoutHeader(it, navController)
-                    WorkoutDescription(it)
-                    WorkoutExercises(it, navController, user)
-                } ?: Text(
-                    text = "Workout data not found.",
-                    color = Color.Red,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun WorkoutHeader(workout: Workout, navController: NavHostController) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(6.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = workout.name,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TertiaryColor
-                    )
-                    Text(
-                        text = workout.days.joinToString(" · "),
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-                IconButton(
-                    onClick = { startWorkout(workout, navController) },
+        },
+    ) { innerPadding ->//nagka verbose maning loops or gi tapol ko
+        workout?.let { w ->//we getting lazer now its letters instead of complete words na
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
                     modifier = Modifier
-                        .background(SecondaryColor, shape = CircleShape)
-                        .size(56.dp)
+                        .fillMaxSize()
+                        .background(PrimaryColor)
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Start Workout",
-                        tint = Color.White,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun WorkoutDescription(workout: Workout) {
-    if (workout.description.isNotEmpty()) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardBackground),
-            elevation = CardDefaults.cardElevation(4.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Description",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TertiaryColor,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                Text(
-                    text = workout.description,
-                    fontSize = 16.sp,
-                    color = TertiaryColor,
-                    lineHeight = 24.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun WorkoutExercises(workout: Workout, navController: NavHostController, user: User?) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(4.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Exercises",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TertiaryColor
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    IconButton(
-                        onClick = { editWorkout(workout, navController) },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(SecondaryColor, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit",
-                            tint = Color.White
+                    //header
+                    item {
+                        WorkoutHero(
+                            workout = w,
+                            onStartClick = { startWorkout(w, navController) },
+                            onEditClick = { workoutViewModel.selectWorkout(w, navController) },
+                            onDeleteClick = { showDeleteDialog = true }
                         )
                     }
-                    IconButton(
-                        onClick = { deleteWorkout(workout, navController, user) },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(Color(0xFFFF3B30), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete",
-                            tint = Color.White
+
+                    //qucik stats
+                    item {
+                        WorkoutQuickStats(workout = w)
+                    }
+
+                    //descirption
+                    if (w.description.isNotEmpty()) {
+                        item {
+                            WorkoutDescription(workout = w)
+                        }
+                    }
+
+                    //exercises section
+                    item {
+                        ExercisesSectionHeader(exerciseCount = w.exercises.size)
+                    }
+
+                    itemsIndexed(w.exercises) { index, exercise ->
+                        ExerciseListItem(
+                            exercise = exercise,
+                            index = index + 1,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                         )
                     }
                 }
+
             }
-            ExerciseTable(exerciseList = workout.exercises)
-        }
+        } ?: WorkoutNotFound()
     }
 }
+
+
+
 
 

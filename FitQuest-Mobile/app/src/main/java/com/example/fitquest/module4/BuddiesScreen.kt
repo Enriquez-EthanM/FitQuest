@@ -27,9 +27,10 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module4.theme.*
-import com.example.fitquest.module4.viewmodels.UserViewModel
+import com.example.fitquest.module4.viewmodels.BuddyViewModel
+
 @Composable
-fun BuddiesScreen(navController: NavController, viewModel: UserViewModel = viewModel()) {
+fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = viewModel()) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf(
         "Buddies" to Icons.Default.Group,
@@ -226,7 +227,7 @@ fun BuddiesTab(navController: NavController, buddies: List<String>, currentUserI
 }
 
 @Composable
-fun BuddyRequestsTab(buddyRequests: List<String>, viewModel: UserViewModel, currentUserId: String) {
+fun BuddyRequestsTab(buddyRequests: List<String>, viewModel: BuddyViewModel, currentUserId: String) {
     var requestUsers by remember { mutableStateOf(mapOf<String, User>()) }
 
     // Fetch full user data from Firebase for each buddy request ID
@@ -353,7 +354,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
             // User Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${user.firstname} ${user.lastname}",
+                    text = "${user.name}",
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -412,7 +413,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showRemoveDialog = false },
             title = { Text("Remove Buddy?") },
-            text = { Text("Are you sure you want to remove ${user.firstname} from your buddies?") },
+            text = { Text("Are you sure you want to remove ${user.name} from your buddies?") },
             confirmButton = {
                 TextButton(onClick = {
                     onRemove()
@@ -463,7 +464,7 @@ fun BuddyRequestCard(
             // User Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${user.firstname} ${user.lastname}",
+                    text = "${user.name} ",
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -710,7 +711,7 @@ fun DefaultAvatar(user: User, size: androidx.compose.ui.unit.Dp) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "${user.firstname?.firstOrNull()?.uppercaseChar() ?: "?"}${user.lastname?.firstOrNull()?.uppercaseChar() ?: ""}",
+            text = "${user.name?.firstOrNull()?.uppercaseChar() ?: "?"}",
             color = Color.White,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
@@ -763,7 +764,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${user.firstname}'s Profile")
+                Text("${user.name}'s Profile")
                 Spacer(modifier = Modifier.width(8.dp))
                 if (user.isOnline) {
                     Box(
@@ -891,7 +892,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                 // Empty state
                 if (user.workoutTypes.isEmpty() && user.fitnessGoals.isEmpty() && user.preferredWorkoutTimes.isEmpty()) {
                     Text(
-                        "${user.firstname} hasn't set up their workout preferences yet.",
+                        "${user.name} hasn't set up their workout preferences yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.Gray
                     )

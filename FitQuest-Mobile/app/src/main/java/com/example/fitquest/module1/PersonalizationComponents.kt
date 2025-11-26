@@ -7,14 +7,44 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +71,6 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.TertiaryColor
 
 @Composable
 fun ProfileHeader(
@@ -84,7 +113,7 @@ fun ProfileHeader(
 
             // Name
             Text(
-                text = "${user?.firstname ?: ""} ${user?.lastname ?: ""}",
+                text = "${user?.name ?: ""}",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -413,8 +442,7 @@ fun EditProfileScreen(
     val context = LocalContext.current
     var hasImagePermission by remember { mutableStateOf(false) }
     var requestPermission by remember { mutableStateOf(false) }
-    var newFirstname by remember { mutableStateOf(userProfile?.firstname ?: "") }
-    var newLastName by remember { mutableStateOf(userProfile?.lastname ?: "") }
+    var newName by remember { mutableStateOf(userProfile?.name ?: "") }
     var newPassword by remember { mutableStateOf("") }
     var newEmail by remember { mutableStateOf(userProfile?.email ?: "") }
     var newImage by remember { mutableStateOf("") }
@@ -502,20 +530,9 @@ fun EditProfileScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             CustomOutlinedTextField(
-                value = newFirstname,
-                onValueChange = { newFirstname = it },
+                value = newName,
+                onValueChange = { newName = it },
                 label = "First Name",
-                leadingIcon = {
-                    Icon(Icons.Default.Person, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            CustomOutlinedTextField(
-                value = newLastName,
-                onValueChange = { newLastName = it },
-                label = "Last Name",
                 leadingIcon = {
                     Icon(Icons.Default.Person, null, tint = SecondaryColor)
                 },
@@ -572,8 +589,7 @@ fun EditProfileScreen(
                 onClick = {
                     val updatedUser = User(
                         id = userProfile?.id,
-                        firstname = newFirstname.ifBlank { userProfile?.firstname ?: "" },
-                        lastname = newLastName.ifBlank { userProfile?.lastname ?: "" },
+                        name = newName.ifBlank { userProfile?.name ?: "" },
                         email = newEmail.ifBlank { userProfile?.email ?: "" },
                         password = newPassword.ifBlank { userProfile?.password },
                         profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },

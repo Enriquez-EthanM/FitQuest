@@ -16,7 +16,8 @@ data class Workout(
 @Parcelize
 data class Exercise (
     val name: String = "",
+    val muscleGroup: String = "",
     val weight: Int = 0,
     val reps: Int = 0,
-    val sets: Int = 0,
+    val sets: Int = 0
 ): Parcelable

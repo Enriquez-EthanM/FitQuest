@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -31,24 +30,8 @@ import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.functions.ExerciseCard
 import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.CardBackground
-import com.example.fitquest.module3.WorkoutStreakManager
-import com.example.fitquest.module3.StreakData
-import com.example.fitquest.module3.StreakCalendarDay
-import com.example.fitquest.module3.WorkoutStreakCelebrationContent
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.material3.*
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.sp
-
-
+import com.example.fitquest.ui.theme.TertiaryColor
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -56,16 +39,14 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
     val workout = navController.previousBackStackEntry?.savedStateHandle?.get<Workout>("workoutToStart")
     val exercises = workout?.exercises ?: emptyList()
     val repsMap = remember { mutableStateMapOf<String, Int>() }
+    val muscleGroup = remember { mutableStateMapOf<String, String>() }
     val weightMap = remember { mutableStateMapOf<String, Double>() }
     val completedSetsMap = remember { mutableStateMapOf<String, Int>() }
-    var showStreakDialog by rememberSaveable { mutableStateOf(false) }
-    var streakData by remember { mutableStateOf(StreakData()) }
-    var calendarDays by remember { mutableStateOf(listOf<StreakCalendarDay>()) }
-    val context = navController.context
 
     LaunchedEffect(workout) {
         exercises.forEach {
             repsMap[it.name] = it.reps
+            muscleGroup[it.name] = it.muscleGroup
             weightMap[it.name] = it.weight.toDouble()
             completedSetsMap[it.name] = 0
         }
@@ -73,7 +54,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
 
     Scaffold(
         topBar = {
-            CustomTopBar(title = "Workout Session", navController = navController)
+            CustomTopBar(title = "", navController = navController)
         },
         bottomBar = {
             BottomNavBar(navController = navController)
@@ -85,9 +66,8 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(PrimaryColor)
-                .padding(16.dp)
+                .padding(20.dp)
         ) {
-
             if (exercises.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -96,6 +76,7 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                     items(exercises) { exercise ->
                         ExerciseCard(
                             exercise = exercise,
+                            muscleGroup = muscleGroup[exercise.muscleGroup] ?: "",
                             reps = repsMap[exercise.name] ?: 0,
                             weight = weightMap[exercise.name] ?: 0.0,
                             completedSets = completedSetsMap[exercise.name] ?: 0,
@@ -118,24 +99,10 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                 Button(
                     onClick = {
                         if (user != null && workout != null) {
-                            WorkoutStreakManager.updateStreak(context)
-                            streakData = WorkoutStreakManager.getAllStreaks(context)
-                            
-                            user.id?.let { userId ->
-                                WorkoutStreakManager.getCalendarData(context, userId) { days ->
-                                    calendarDays = days
-                                }
-                                WorkoutStreakManager.markCalendarActivity(
-                                    userId = userId,
-                                    hasWorkout = true
-                                )
-                            }
-                            
-                            showStreakDialog = true
-
                             logWorkoutSession(
                                 workout = workout,
                                 completedSetsMap = completedSetsMap,
+                                muscleGroupMap = muscleGroup,
                                 repsMap = repsMap,
                                 weightMap = weightMap,
                                 context = navController.context,
@@ -148,59 +115,15 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                     enabled = allCompleted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SecondaryColor,
-                        disabledContainerColor = CardBackground
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 4.dp,
-                        pressedElevation = 8.dp
-                    )
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
                 ) {
-                    Text(
-                        "Finish Workout",
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 16.sp
-                    )
+                    Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
                 }
             } else {
-                Text("No exercises found", color = TertiaryColor)
+                Text("", color = TertiaryColor)
             }
-            // Optional debug log
-            LaunchedEffect(showStreakDialog) {
-                if (showStreakDialog) {
-                    println("🔥 Dialog is now shown")
-                }
-            }
-
-            if (showStreakDialog) {
-                BackHandler(enabled = true) {
-                    // Optional: prevent hardware back from dismissing it
-                }
-
-                Dialog(onDismissRequest = { }) {
-                    WorkoutStreakCelebrationContent(
-                        streakData = streakData,
-                        calendarDays = calendarDays,
-                        earnedBadges = listOf(), // Replace with real badges if needed
-                        onContinue = {
-                            showStreakDialog = false
-                        },
-                        onViewGoals = {
-                            showStreakDialog = false
-                            navController.navigate(com.example.fitquest.Screens.SmartGoals.screen)
-                        },
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-                            .padding(16.dp)
-                    )
-                }
-            }
-
         }
-
     }
 }

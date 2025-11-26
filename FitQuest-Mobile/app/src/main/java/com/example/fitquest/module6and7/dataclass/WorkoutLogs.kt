@@ -2,6 +2,7 @@ package com.example.fitquest.module6and7.dataclass
 
 import java.util.UUID
 
+
 data class WorkoutLog(
     val id: String = UUID.randomUUID().toString(),
     val uid: String = "",
@@ -14,6 +15,7 @@ data class WorkoutLog(
 
 data class CompletedExercise(
     val name: String = "",
+    val muscleGroup: String = "",
     val setsCompleted: Int = 0,
     val totalSets: Int = 0,
     val reps: Int = 0,
