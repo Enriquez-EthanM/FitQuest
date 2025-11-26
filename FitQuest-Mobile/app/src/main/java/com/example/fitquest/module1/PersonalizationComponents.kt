@@ -113,7 +113,7 @@ fun ProfileHeader(
 
             // Name
             Text(
-                text = "${user?.name ?: ""}",
+                text = user?.name?.takeIf { !it.isNullOrBlank() } ?: "User Name",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -212,23 +212,17 @@ fun StatItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = color,
-            modifier = Modifier.size(32.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = value,
-            fontSize = 20.sp,
+            fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = color
         )
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = 12.sp,
-            color = Color.White.copy(alpha = 0.7f)
+            fontSize = 13.sp,
+            color = Color.White.copy(alpha = 0.6f)
         )
     }
 }

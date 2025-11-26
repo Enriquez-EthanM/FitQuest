@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.module6and7.dataclass.Exercise
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 
@@ -70,7 +71,7 @@ fun ExerciseTable(exerciseList: List<Exercise>) {
             .padding(vertical = 12.dp),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         val nameWeight = 0.50f
         val setsWeight = 0.15f
@@ -207,7 +208,7 @@ private fun EditableExerciseCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column {
@@ -388,7 +389,7 @@ private fun EditableExerciseCard(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             shape = RoundedCornerShape(20.dp),
-            containerColor = Color.White,
+            containerColor = CardBackground,
             title = {
                 Text(
                     text = "Delete Exercise?",
@@ -579,7 +580,7 @@ private fun EditMuscleGroupDialog(
         Card(
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
             elevation = CardDefaults.cardElevation(8.dp)
         ) {
             Column(

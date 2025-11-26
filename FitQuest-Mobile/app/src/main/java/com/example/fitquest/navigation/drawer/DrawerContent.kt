@@ -1,5 +1,6 @@
 package com.example.fitquest.navigation.drawer
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -29,9 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.fitquest.R
 import com.example.fitquest.Screens
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
@@ -47,22 +51,20 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             .background(DarkSurface)
             .padding(vertical = 24.dp)
     ) {
-        // Header
+        // Header with Logo
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "🏋️ FitQuest",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Text(
-                text = "Your Fitness Journey",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f)
+            Image(
+                painter = painterResource(id = R.drawable.fitquest_logo),
+                contentDescription = "FitQuest Logo",
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .height(120.dp),
+                contentScale = ContentScale.Fit
             )
         }
         

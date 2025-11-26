@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fitquest.module6and7.dataclass.CompletedExercise
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import java.text.SimpleDateFormat
@@ -74,7 +75,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
             .padding(vertical = 6.dp),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column {
             //header
@@ -146,7 +147,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFAFAFA))
+                        .background(TertiaryColor.copy(alpha = 0.03f))
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp)
                         .alpha(alphaAnim)
                 ) {
@@ -195,7 +196,7 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(12.dp))
+            .background(CardBackground, RoundedCornerShape(12.dp))
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -55,6 +55,7 @@ import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.DaySelector
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.Exercise
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
@@ -118,7 +119,7 @@ fun ExerciseInputCard(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(2.dp),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // Section header
@@ -344,7 +345,7 @@ fun MuscleGroupDialog(
         Card(
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
             elevation = CardDefaults.cardElevation(8.dp)
         ) {
             Column(

@@ -2,18 +2,29 @@ package com.example.fitquest.module1
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -44,73 +55,128 @@ import com.example.fitquest.ui.theme.CardBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Unit*/) {
+fun LoginScreen(navController: NavHostController) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val context = LocalContext.current
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(PrimaryColor)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-
-        TextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(CardBackground),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = CardBackground,
-                unfocusedContainerColor = CardBackground,
-                focusedIndicatorColor = SecondaryColor,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedLabelColor = SecondaryColor,
-                unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
-                focusedTextColor = TertiaryColor,
-                unfocusedTextColor = TertiaryColor
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(60.dp))
+
+            // Logo/Icon
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
+                    .background(SecondaryColor.copy(alpha = 0.15f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = SecondaryColor,
+                    modifier = Modifier.size(50.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Header
+            Text(
+                text = "Welcome Back",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                color = TertiaryColor
             )
-        )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        TextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(CardBackground),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = CardBackground,
-                unfocusedContainerColor = CardBackground,
-                focusedIndicatorColor = SecondaryColor,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedLabelColor = SecondaryColor,
-                unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
-                focusedTextColor = TertiaryColor,
-                unfocusedTextColor = TertiaryColor
+            Text(
+                text = "Sign in to continue your journey",
+                fontSize = 16.sp,
+                color = TertiaryColor.copy(alpha = 0.7f)
             )
-        )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-        //Login Button
-        Button(
-            onClick = {
+            // Email Field
+            TextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Email") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Email,
+                        contentDescription = "Email",
+                        tint = SecondaryColor.copy(alpha = 0.7f)
+                    )
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
+                    focusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedLabelColor = SecondaryColor,
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
+                )
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Password Field
+            TextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = "Password",
+                        tint = SecondaryColor.copy(alpha = 0.7f)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardBackground),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = CardBackground,
+                    unfocusedContainerColor = CardBackground,
+                    focusedIndicatorColor = SecondaryColor,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedLabelColor = SecondaryColor,
+                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+                    focusedTextColor = TertiaryColor,
+                    unfocusedTextColor = TertiaryColor
+                )
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            // Login Button
+            Button(
+                onClick = {
                     val trimmedEmail = email.trim()
                     val trimmedPassword = password.trim()
 
@@ -127,33 +193,50 @@ fun LoginScreen(navController: NavHostController/*, refreshUserProfile: () -> Un
                         )
                     }
                 },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SecondaryColor,
-                contentColor = Color.White
-            ),
-            modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
-                .fillMaxWidth()
-                .height(56.dp),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 4.dp,
-                pressedElevation = 8.dp
-            )
-        ) {
-            Text(
-                text = "Login",
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SecondaryColor,
+                    contentColor = PrimaryColor
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp,
+                    pressedElevation = 8.dp
+                )
+            ) {
+                Text(
+                    text = "Login",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        TextButton(onClick = { //Signup Link
-            navController.navigate(Screens.SignUp.screen)
-        }) {
-            Text("Don't have an account? Sign up", color = TertiaryColor )
+            // Sign up link
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Don't have an account? ",
+                    color = TertiaryColor.copy(alpha = 0.7f),
+                    fontSize = 15.sp
+                )
+                Text(
+                    text = "Sign up",
+                    color = SecondaryColor,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable {
+                        navController.navigate(Screens.SignUp.screen)
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }

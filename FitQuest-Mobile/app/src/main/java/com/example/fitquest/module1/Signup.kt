@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
@@ -94,57 +95,48 @@ fun SignupScreen(navController: NavHostController) {
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .padding(horizontal = 24.dp, vertical = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header Card
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = PrimaryColor
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                shape = RoundedCornerShape(20.dp)
+            // Header
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 8.dp)
-                ) {
-                    Text(
-                        text = "Create Account",
-                        color = SecondaryColor,
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Signup to get started",
-                        color = SecondaryColor.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
+                Text(
+                    text = "Create Account",
+                    color = TertiaryColor,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Start your fitness journey today",
+                    color = TertiaryColor.copy(alpha = 0.7f),
+                    fontSize = 16.sp
+                )
             }
+            
+            Spacer(modifier = Modifier.height(40.dp))
 
             // Form Fields
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 SignupOutlinedTextField(
                     value = name,
-                    onValueChange = {name = it},
-                    label = "Name",
-
-                    )
+                    onValueChange = { name = it },
+                    label = "Full Name"
+                )
 
                 SignupOutlinedTextField(
                     value = email,
-                    onValueChange = {email = it},
+                    onValueChange = { email = it },
                     label = "Email Address",
                     keyboardType = KeyboardType.Email
                 )
 
-                // Date of Birth
                 SignupDatePickerField(
                     label = "Date of Birth",
                     selectedDate = dob,
@@ -153,42 +145,31 @@ fun SignupScreen(navController: NavHostController) {
                     }
                 )
 
-                OutlinedTextField(
+                SignupOutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = SecondaryColor,
-                        unfocusedBorderColor =  SecondaryColor.copy(alpha = 0.3f),
-                        focusedLabelColor = SecondaryColor,
-                        unfocusedLabelColor = SecondaryColor.copy(alpha = 0.3f),
-                        cursorColor = SecondaryColor,
-                        focusedTextColor = SecondaryColor,
-                        unfocusedTextColor = SecondaryColor.copy(alpha = 0.3f)
-                    )
+                    label = "Password",
+                    keyboardType = KeyboardType.Password,
+                    isPassword = true
                 )
 
                 // Gender Selection
-
-                Text(
-                    text = "Gender",
-                    color = SecondaryColor.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                RadioButtonGenders(
-                    gender = gender,
-                    onGenderSelected = { gender = it }
-                )
-
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Gender",
+                        color = TertiaryColor.copy(alpha = 0.8f),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                    RadioButtonGenders(
+                        gender = gender,
+                        onGenderSelected = { gender = it }
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             // Sign Up Button
             Button(
@@ -205,7 +186,7 @@ fun SignupScreen(navController: NavHostController) {
                             "You must be at least 18 years old to sign up.",
                             Toast.LENGTH_LONG
                         ).show()
-                    }else {
+                    } else {
                         auth.createUserWithEmailAndPassword(email.trim(), password.trim())
                             .addOnCompleteListener { task ->
                                 if (task.isSuccessful) {
@@ -233,8 +214,8 @@ fun SignupScreen(navController: NavHostController) {
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TertiaryColor,
-                    contentColor = Color.White
+                    containerColor = SecondaryColor,
+                    contentColor = PrimaryColor
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -247,9 +228,8 @@ fun SignupScreen(navController: NavHostController) {
             ) {
                 Text(
                     text = "Sign Up",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -263,22 +243,21 @@ fun SignupScreen(navController: NavHostController) {
             ) {
                 Text(
                     text = "Already have an account? ",
-                    color = SecondaryColor.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodyMedium
+                    color = TertiaryColor.copy(alpha = 0.7f),
+                    fontSize = 15.sp
                 )
                 Text(
                     text = "Log in",
                     color = SecondaryColor,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
                         navController.navigate(Screens.Login.screen)
                     }
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }
@@ -292,6 +271,7 @@ fun SignupOutlinedTextField(
     label: String,
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
+    isPassword: Boolean = false,
     shape: Shape = RoundedCornerShape(16.dp),
     focusedColor: Color = SecondaryColor,
     unfocusedColor: Color = SecondaryColor.copy(alpha = 0.3f)
@@ -301,6 +281,7 @@ fun SignupOutlinedTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = singleLine,
+        visualTransformation = if (isPassword) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier,
         shape = shape,
@@ -310,8 +291,8 @@ fun SignupOutlinedTextField(
             focusedLabelColor = focusedColor,
             unfocusedLabelColor = unfocusedColor.copy(alpha = 0.6f),
             cursorColor = focusedColor,
-            focusedTextColor = focusedColor,
-            unfocusedTextColor = unfocusedColor
+            focusedTextColor = TertiaryColor,
+            unfocusedTextColor = TertiaryColor.copy(alpha = 0.8f)
         )
     )
 }

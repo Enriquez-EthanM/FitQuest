@@ -46,9 +46,11 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
     var streakData by remember { mutableStateOf(StreakData()) }
     var calendarDays by remember { mutableStateOf(listOf<StreakCalendarDay>()) }
     var earnedBadges by remember { mutableStateOf(listOf<Int>()) }
+    var isLoading by remember { mutableStateOf(true) }
 
     // Load all streak data
     LaunchedEffect(Unit) {
+        isLoading = true
         streakData = WorkoutStreakManager.getAllStreaks(context)
         
         WorkoutStreakManager.getCalendarData(context, userId) { days ->
@@ -57,16 +59,28 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
 
         WorkoutStreakManager.getEarnedBadgesFromFirebase(userId) { badges ->
             earnedBadges = badges
+            isLoading = false
         }
     }
 
-    WorkoutStreakCelebrationContent(
-        streakData = streakData,
-        calendarDays = calendarDays,
-        earnedBadges = earnedBadges,
-        onContinue = { navController.navigate(Screens.WorkoutList.screen) },
-        onViewGoals = { navController.navigate(Screens.SmartGoals.screen) }
-    )
+    if (isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PrimaryColor),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = SecondaryColor)
+        }
+    } else {
+        WorkoutStreakCelebrationContent(
+            streakData = streakData,
+            calendarDays = calendarDays,
+            earnedBadges = earnedBadges,
+            onContinue = { navController.navigate(Screens.WorkoutList.screen) },
+            onViewGoals = { navController.navigate(Screens.SmartGoals.screen) }
+        )
+    }
 }
 
 @Composable
@@ -89,7 +103,7 @@ fun WorkoutStreakCelebrationContent(
         // Header
         item {
             Text(
-                text = "🎉 You're on Fire! 🎉",
+                text = " Your Streaks! ",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -146,7 +160,7 @@ fun WorkoutStreakCelebrationContent(
         if (earnedBadges.isNotEmpty()) {
             item {
                 Text(
-                    text = "Your Achievements 🏆",
+                    text = "Your Achievements",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -500,14 +514,14 @@ fun getMotivationalMessage(streakData: StreakData): String {
     )
     
     return when {
-        maxStreak >= 365 -> "🎉 One full year of dedication! You're unstoppable! 🎉"
-        maxStreak >= 180 -> "🔥 Half a year strong! You're an inspiration! 🔥"
-        maxStreak >= 90 -> "💪 90 days of consistency! You're crushing it! 💪"
-        maxStreak >= 30 -> "⭐ A full month! You're building a powerful habit! ⭐"
-        maxStreak >= 14 -> "🌟 Two weeks strong! Keep the momentum going! 🌟"
-        maxStreak >= 7 -> "🚀 One week down! You're on fire! 🚀"
-        maxStreak >= 3 -> "💫 Three days! The habit is forming! 💫"
-        else -> "🎯 Great start! Every journey begins with a single step! 🎯"
+        maxStreak >= 365 -> " One full year of dedication! You're unstoppable! 🎉"
+        maxStreak >= 180 -> " Half a year strong! You're an inspiration! 🔥"
+        maxStreak >= 90 -> " 90 days of consistency! You're crushing it! 💪"
+        maxStreak >= 30 -> " A full month! You're building a powerful habit! ⭐"
+        maxStreak >= 14 -> " Two weeks strong! Keep the momentum going! 🌟"
+        maxStreak >= 7 -> " One week down! You're on fire! 🚀"
+        maxStreak >= 3 -> " Three days! The habit is forming! 💫"
+        else -> " Great start! Every journey begins with a single step! 🎯"
     }
 }
 
