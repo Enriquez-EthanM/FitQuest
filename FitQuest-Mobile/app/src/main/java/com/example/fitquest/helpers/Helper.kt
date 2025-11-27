@@ -2,6 +2,8 @@ package com.example.fitquest.helpers
 
 import android.content.Context
 import android.icu.text.SimpleDateFormat
+import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -62,7 +64,9 @@ import java.util.Locale
 
 
 fun showToast(context: Context, message: String) {
-    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, message, Toast.LENGTH_SHORT).apply {
+        view?.findViewById<ImageView>(android.R.id.icon)?.visibility = View.GONE
+    }.show()
 }
 
 @Composable
