@@ -40,4 +40,15 @@ sealed class Screens(val screen: String) {
     data object EditWorkout: Screens("EditWorkout")
     //workout Session Screen
     data object WorkoutSession: Screens("WorkoutSession")
+
+    //Module 8 - Learning Hub
+    data object LearningHubMenu: Screens("LearningHubMenu")
+    //Exercise Guide screens
+    data object ExerciseGuideMenu: Screens("ExerciseGuideMenu")
+    data object ExerciseGuideDetails : Screens("ExerciseGuideDetails/{pageId}") {
+        fun passId(pageId: String) = "ExerciseGuideDetails/$pageId"
+    }
+    //Premade Workout Screens
+    data object PremadeWorkoutsMenu: Screens("PremadeWorkoutsMenu")
+
 }

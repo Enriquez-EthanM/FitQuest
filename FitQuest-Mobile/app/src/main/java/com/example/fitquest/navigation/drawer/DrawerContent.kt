@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +34,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.fitquest.R
 import com.example.fitquest.Screens
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
-import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 
 @Composable
@@ -104,6 +102,12 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             label = "Profile",
             icon = Icons.Filled.Person,
             route = Screens.Personalization.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Learning Hub",
+            icon = Icons.Filled.Book,
+            route = Screens.LearningHubMenu.screen,
             onClick = onDestinationClick
         )
     }

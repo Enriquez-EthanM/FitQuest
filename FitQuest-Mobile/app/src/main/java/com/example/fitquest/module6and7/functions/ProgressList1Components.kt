@@ -467,7 +467,7 @@ fun WeeklyBarChart(
     val maxValue = weeklyData.maxOrNull()?.takeIf { it > 0 } ?: 1f
     val weeklyPercentages = weeklyData.map { (it / maxValue * 100f).coerceAtMost(100f) }
     val barColor = SecondaryColor
-    val weekLabels = weeklyData.indices.map { "Workout ${it + 1}" }
+    val weekLabels = weeklyData.indices.map { "${it + 1}" }
 
     // Animate bar height changes smoothly
     val animatedValues = weeklyPercentages.map { value ->
@@ -595,7 +595,7 @@ fun MuscleSpiderChart(//final version of this function
     modifier: Modifier = Modifier,
     title: String = "Strength Distribution",
     primaryColor: Color = SecondaryColor,
-    backgroundColor: Color = Color.White
+    backgroundColor: Color = CardBackground
 ) {
     val labels = listOf("Back", "Chest", "Arms", "Shoulders", "Legs")
     val orderedValues = labels.map { muscleScores[it] ?: 0f }
@@ -613,7 +613,7 @@ fun MuscleSpiderChart(//final version of this function
 
     val labelPaint = remember {
         android.graphics.Paint().apply {
-            color = Color.Black.toArgb()
+            color = TertiaryColor.toArgb()
             textSize = 28f
             textAlign = android.graphics.Paint.Align.CENTER
             typeface = android.graphics.Typeface.DEFAULT
@@ -622,7 +622,7 @@ fun MuscleSpiderChart(//final version of this function
     }
     val valuePaint = remember {
         android.graphics.Paint().apply {
-            color = Color.Gray.toArgb()
+            color = TertiaryColor.toArgb()
             textSize = 26f
             textAlign = android.graphics.Paint.Align.CENTER
             isAntiAlias = true
@@ -648,7 +648,7 @@ fun MuscleSpiderChart(//final version of this function
                 text = title,
                 fontSize = 20.sp,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.Black.copy(alpha = 0.85f),
+                color = TertiaryColor,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
@@ -683,7 +683,7 @@ fun MuscleSpiderChart(//final version of this function
                     }
                     drawPath(
                         path,
-                        color = Color.Black.copy(alpha = if (level == 100f) 0.15f else 0.06f),
+                        color = TertiaryColor.copy(alpha = if (level == 100f) 0.15f else 0.06f),
                         style = Stroke(if (level == 100f) 2f else 1.2f)
                     )
                 }
@@ -691,7 +691,7 @@ fun MuscleSpiderChart(//final version of this function
                 // Axis lines
                 for (i in labels.indices) {
                     drawLine(
-                        color = Color.Black.copy(alpha = 0.1f),
+                        color = TertiaryColor.copy(alpha = 0.1f),
                         start = center,
                         end = pointAt(i, 100f),
                         strokeWidth = 1f
@@ -719,7 +719,7 @@ fun MuscleSpiderChart(//final version of this function
                 //outlein
                 drawPath(
                     path = dataPath,
-                    color = primaryColor,
+                    color = SecondaryColor,
                     style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 )
 
