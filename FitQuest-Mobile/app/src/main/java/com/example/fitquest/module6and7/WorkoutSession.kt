@@ -3,23 +3,25 @@ package com.example.fitquest.module6and7
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,15 +54,48 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
         }
     }
 
+    // Move allCompleted calculation here so it's accessible to the FAB
+    val allCompleted = exercises.all { (completedSetsMap[it.name] ?: 0) >= it.sets }
+
     Scaffold(
         topBar = {
             CustomTopBar(title = "", navController = navController)
         },
         bottomBar = {
             BottomNavBar(navController = navController)
-        }
+        },
+        floatingActionButton = {
+            if (allCompleted && exercises.isNotEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        if (user != null && workout != null) {
+                            logWorkoutSession(
+                                workout = workout,
+                                completedSetsMap = completedSetsMap,
+                                muscleGroupMap = muscleGroup,
+                                repsMap = repsMap,
+                                weightMap = weightMap,
+                                context = navController.context,
+                                navController = navController,
+                                user = user,
+                                completed = true
+                            )
+                        }
+                    },
+                    containerColor = SecondaryColor,
+                    contentColor = PrimaryColor,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text("Finish Workout", fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        floatingActionButtonPosition = FabPosition.End // Positions FAB above bottom bar
     ) { innerPadding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -70,8 +105,9 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
         ) {
             if (exercises.isNotEmpty()) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
                     items(exercises) { exercise ->
                         ExerciseCard(
@@ -91,38 +127,13 @@ fun WorkoutSession(navController: NavHostController, user: User?) {
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                val allCompleted = exercises.all { (completedSetsMap[it.name] ?: 0) >= it.sets }
-
-                Button(
-                    onClick = {
-                        if (user != null && workout != null) {
-                            logWorkoutSession(
-                                workout = workout,
-                                completedSetsMap = completedSetsMap,
-                                muscleGroupMap = muscleGroup,
-                                repsMap = repsMap,
-                                weightMap = weightMap,
-                                context = navController.context,
-                                navController = navController,
-                                user = user,
-                                completed = true
-                            )
-                        }
-                    },
-                    enabled = allCompleted,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor)
+            } else {//error checking
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Finish Workout", fontWeight = FontWeight.Bold, color = PrimaryColor)
+                    Text("No exercises in this workout", color = TertiaryColor)
                 }
-            } else {
-                Text("", color = TertiaryColor)
             }
         }
     }
