@@ -148,13 +148,13 @@ fun AttendanceScoreCard(score: Float, goal: Int, completedDays: Int) {
 }
 
 @Composable
-fun StrengthScoreCard(score: Float, totalVolume: Int) {
+fun StrengthScoreCard(score: Float, averageVolume: Int) {
     ScoreCard(
         title = "Strength Score",
         score = score,
         icon = Icons.Outlined.FitnessCenter,
         color = Color(0xFFFF9800), // Orange
-        description = "${totalVolume}kg total volume"
+        description = "${averageVolume}kg average volume"
     )
 }
 
@@ -172,10 +172,12 @@ fun ConsistencyScoreCard(score: Float, streakWeeks: Int) {
 @Composable
 fun PlateauScoreCard(score: Float) {
     val (status, statusColor) = when {
-        score >= 75f -> "Great Improvements" to Color(0xFFF44336) // Red
-        score >= 50f -> "Improving" to Color(0xFFFF9800) // Orange
-        score >= 25f -> "Plateauing" to Color(0xFFFFC107) // Amber
-        else -> "Good progress" to Color(0xFF4CAF50) // Green
+        score >= 75f -> "Highyl At Risk" to Color(0xFFF44336) // Red
+        score >= 65f -> "At Risk" to Color(0xB4F1675B) // Red
+        score >= 50f -> "Stable" to Color(0xFFFF9800) // Orange
+        score >= 25f -> "Improvements" to Color(0xFFFFC107) // Amber
+        score == 0f -> "Ready to Begin?" to Color(0xFFFFC107) // Amber
+        else -> "Good Progress" to Color(0xFF4CAF50) // Green
     }
 
     ScoreCard(
@@ -198,88 +200,6 @@ private fun getScoreDescription(score: Int): String {
     }
 }
 
-// Compact grid layout<experimental>
-@Composable
-fun CompactScoreCard(
-    title: String,
-    score: Float,
-    icon: ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    val clamped = score.coerceIn(0f, 100f).toInt()
-    val progress = clamped / 100f
-
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(0.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Icon
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(color.copy(alpha = 0.15f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Progress circle
-            Box(
-                modifier = Modifier.size(56.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    progress = { 1f },
-                    modifier = Modifier.fillMaxSize(),
-                    color = color.copy(alpha = 0.15f),
-                    strokeWidth = 5.dp,
-                    trackColor = Color.Transparent
-                )
-                CircularProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxSize(),
-                    color = color,
-                    strokeWidth = 5.dp,
-                    trackColor = Color.Transparent
-                )
-                Text(
-                    text = "$clamped",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = color
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = title,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = TertiaryColor,
-                textAlign = TextAlign.Center,
-                maxLines = 2
-            )
-        }
-    }
-}
-
 //full width stacked cards
 @Composable
 fun ScoreCardsSection_Stacked(
@@ -289,7 +209,7 @@ fun ScoreCardsSection_Stacked(
     plateauScore: Float,
     attendanceGoal: Int,
     completedDays: Int,
-    totalVolume: Int,
+    averageVolume: Int,
     streakWeeks: Int
 ) {
     Column(
@@ -303,7 +223,7 @@ fun ScoreCardsSection_Stacked(
         )
         StrengthScoreCard(
             score = strengthScore,
-            totalVolume = totalVolume
+            averageVolume = averageVolume
         )
         ConsistencyScoreCard(
             score = consistencyScore,
@@ -361,6 +281,88 @@ fun ScoreCardsSection_Stacked(
 //                icon = Icons.Outlined.ShowChart,
 //                color = Color(0xFFF44336),
 //                modifier = Modifier.weight(1f)
+//            )
+//        }
+//    }
+//}
+
+// Compact grid layout<experimental>
+//@Composable
+//fun CompactScoreCard(
+//    title: String,
+//    score: Float,
+//    icon: ImageVector,
+//    color: Color,
+//    modifier: Modifier = Modifier
+//) {
+//    val clamped = score.coerceIn(0f, 100f).toInt()
+//    val progress = clamped / 100f
+//
+//    Card(
+//        modifier = modifier,
+//        shape = RoundedCornerShape(16.dp),
+//        colors = CardDefaults.cardColors(containerColor = CardBackground),
+//        elevation = CardDefaults.cardElevation(0.dp)
+//    ) {
+//        Column(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(16.dp),
+//            horizontalAlignment = Alignment.CenterHorizontally
+//        ) {
+//            // Icon
+//            Box(
+//                modifier = Modifier
+//                    .size(48.dp)
+//                    .background(color.copy(alpha = 0.15f), CircleShape),
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Icon(
+//                    imageVector = icon,
+//                    contentDescription = null,
+//                    tint = color,
+//                    modifier = Modifier.size(24.dp)
+//                )
+//            }
+//
+//            Spacer(modifier = Modifier.height(12.dp))
+//
+//            // Progress circle
+//            Box(
+//                modifier = Modifier.size(56.dp),
+//                contentAlignment = Alignment.Center
+//            ) {
+//                CircularProgressIndicator(
+//                    progress = { 1f },
+//                    modifier = Modifier.fillMaxSize(),
+//                    color = color.copy(alpha = 0.15f),
+//                    strokeWidth = 5.dp,
+//                    trackColor = Color.Transparent
+//                )
+//                CircularProgressIndicator(
+//                    progress = { progress },
+//                    modifier = Modifier.fillMaxSize(),
+//                    color = color,
+//                    strokeWidth = 5.dp,
+//                    trackColor = Color.Transparent
+//                )
+//                Text(
+//                    text = "$clamped",
+//                    fontSize = 16.sp,
+//                    fontWeight = FontWeight.Bold,
+//                    color = color
+//                )
+//            }
+//
+//            Spacer(modifier = Modifier.height(8.dp))
+//
+//            Text(
+//                text = title,
+//                fontSize = 13.sp,
+//                fontWeight = FontWeight.Medium,
+//                color = TertiaryColor,
+//                textAlign = TextAlign.Center,
+//                maxLines = 2
 //            )
 //        }
 //    }

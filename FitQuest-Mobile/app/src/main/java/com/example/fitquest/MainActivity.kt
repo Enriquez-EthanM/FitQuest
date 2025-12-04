@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.module4.AddBuddyScreen
 import com.example.fitquest.module4.BuddiesScreen
+import com.example.fitquest.module4.viewmodels.BuddyViewModel
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout
 import com.example.fitquest.module6and7.EditWorkout
@@ -44,13 +46,18 @@ import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
+import com.example.fitquest.module5.ExerciseGuideDetails
+import com.example.fitquest.module5.ExerciseGuideMenu
+import com.example.fitquest.module5.repo.ExerciseGuideRepository
+import com.example.fitquest.module5.LearningHubMenu
+import com.example.fitquest.module5.PremadeWorkoutsDetails
+import com.example.fitquest.module5.PremadeWorkoutsMenu
 import com.example.fitquest.navigation.Home
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
-import com.example.fitquest.module4.viewmodels.BuddyViewModel
 
 
 class MainActivity : ComponentActivity() {
@@ -102,7 +109,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         // Module 1
-                        composable(Screens.Personalization.screen) {  Personalization(navController)  }
+                        composable(Screens.Personalization.screen) { Personalization(navController) }
                         // Onboarding
                         composable(Screens.Onboarding.screen) {
                             com.example.fitquest.module1.Onboarding(navController)
@@ -133,7 +140,8 @@ class MainActivity : ComponentActivity() {
 
                         //Module 3
                         composable(Screens.WorkoutStreakCelebration.screen) {
-                            WorkoutStreakCelebration(navController, user = userProfile)}
+                            WorkoutStreakCelebration(navController, user = userProfile)
+                        }
 
                         //Module 4 - Buddies
                         composable(Screens.Buddies.screen) {
@@ -151,9 +159,13 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-
                         //Module 6 - Analytics and progress Tracking
-                        composable(Screens.Progress.screen) { ProgressList(navController, user = userProfile) }
+                        composable(Screens.Progress.screen) {
+                            ProgressList(
+                                navController,
+                                user = userProfile
+                            )
+                        }
 
                         //Module 7
                         composable(Screens.WorkoutList.screen) {
@@ -163,12 +175,13 @@ class MainActivity : ComponentActivity() {
                                 workoutViewModel = workoutViewModel
                             )
                         }
-                        composable(Screens.CreateWorkout.screen){
+                        composable(Screens.CreateWorkout.screen) {
                             CreateWorkout(
                                 navController,
                                 user = userProfile,
                                 workoutViewModel = workoutViewModel
-                            ) }
+                            )
+                        }
                         composable(Screens.DetailWorkout.screen) {
                             DetailWorkout(
                                 navController = navController,
@@ -176,16 +189,60 @@ class MainActivity : ComponentActivity() {
                                 workoutViewModel = workoutViewModel
                             )
                         }
-                        composable(Screens.EditWorkout.screen){
+                        composable(Screens.EditWorkout.screen) {
                             EditWorkout(
                                 navController,
                                 user = userProfile,
                                 workoutViewModel = workoutViewModel
-                            ) }
+                            )
+                        }
                         composable(Screens.WorkoutSession.screen) {
                             WorkoutSession(navController, user = userProfile)
                         }
 
+                        //Module 8
+                        // Learning Hub menu
+                        composable(Screens.LearningHubMenu.screen) {
+                            LearningHubMenu(navController)
+                        }
+
+                        // Exercise Guide menu (dynamic list)
+                        composable(Screens.ExerciseGuideMenu.screen) {
+                            ExerciseGuideMenu(navController)
+                        }
+
+                        // Exercise Guide details
+                        composable(
+                            route = Screens.ExerciseGuideDetails.screen,
+                            arguments = listOf(navArgument("pageId") { type = NavType.StringType })
+                        ) {
+                            val pageId = it.arguments?.getString("pageId") ?: return@composable
+                            val page = ExerciseGuideRepository.getPageById(pageId)
+
+                            if (page != null) {
+                                ExerciseGuideDetails(page = page, navController = navController)
+                            } else {
+                                Text("Page not found.")
+                            }
+                        }
+
+                        //Premade Workouts
+                        composable(Screens.PremadeWorkoutsMenu.screen){
+                            PremadeWorkoutsMenu(navController)
+                        }
+
+                        composable(
+                            route = Screens.PremadeWorkoutsDetails.screen,
+                            arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+
+                            val workoutId = backStackEntry.arguments?.getString("workoutId") ?: ""
+
+                            PremadeWorkoutsDetails(
+                                premadeWorkoutId = workoutId,
+                                navController = navController
+                            )
+                        }
                     }
                 }
             }

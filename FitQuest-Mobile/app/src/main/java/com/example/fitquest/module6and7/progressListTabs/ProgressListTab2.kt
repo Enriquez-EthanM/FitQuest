@@ -75,11 +75,7 @@ fun LoggedWorkoutHistoryTab(
                     )
                 }
                 workoutLogs.isEmpty() -> {
-                    Text(
-                        text = "No workout logs found.",
-                        color = TertiaryColor,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                    Text(text = "")
                 }
                 else -> {
                     LazyColumn(

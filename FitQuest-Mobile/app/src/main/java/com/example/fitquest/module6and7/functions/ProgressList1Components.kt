@@ -65,7 +65,6 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.ui.theme.TextSecondary
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -614,7 +613,7 @@ fun MuscleSpiderChart(//final version of this function
 
     val labelPaint = remember {
         android.graphics.Paint().apply {
-            color = TextSecondary.toArgb()
+            color = TertiaryColor.toArgb()
             textSize = 28f
             textAlign = android.graphics.Paint.Align.CENTER
             typeface = android.graphics.Typeface.DEFAULT
@@ -623,7 +622,7 @@ fun MuscleSpiderChart(//final version of this function
     }
     val valuePaint = remember {
         android.graphics.Paint().apply {
-            color = TextSecondary.toArgb()
+            color = TertiaryColor.toArgb()
             textSize = 26f
             textAlign = android.graphics.Paint.Align.CENTER
             isAntiAlias = true
@@ -684,7 +683,7 @@ fun MuscleSpiderChart(//final version of this function
                     }
                     drawPath(
                         path,
-                        color = TertiaryColor.copy(alpha = if (level == 100f) 0.15f else 0.10f),
+                        color = TertiaryColor.copy(alpha = if (level == 100f) 0.15f else 0.06f),
                         style = Stroke(if (level == 100f) 2f else 1.2f)
                     )
                 }
@@ -720,7 +719,7 @@ fun MuscleSpiderChart(//final version of this function
                 //outlein
                 drawPath(
                     path = dataPath,
-                    color = primaryColor,
+                    color = SecondaryColor,
                     style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 )
 
