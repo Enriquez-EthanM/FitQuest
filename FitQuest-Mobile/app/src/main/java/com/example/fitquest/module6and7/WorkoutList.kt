@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
@@ -91,7 +92,7 @@ fun WorkoutList(
             )
         }
     ) {
-        Scaffold(//boiler playe navigation
+        Scaffold(//boiler plate navigation
             bottomBar = { BottomNavBar(navController = navController) },
             floatingActionButton = {
                 ExtendedFloatingActionButton(
@@ -150,7 +151,7 @@ fun WorkoutList(
                     //states
                     when {
                         isLoading -> item { LoadingState() }
-                        workouts.isEmpty() -> item { EmptyState() }
+                        workouts.isEmpty() -> item { EmptyState(navController) }
                         else -> {
                             item {
                                 Row(
@@ -166,7 +167,7 @@ fun WorkoutList(
                                         fontWeight = FontWeight.SemiBold,
                                         color = TertiaryColor.copy(alpha = 0.6f)
                                     )
-                                    // Optional: Sort/Filter button
+                                    //
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier

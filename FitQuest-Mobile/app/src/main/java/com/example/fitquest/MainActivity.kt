@@ -50,6 +50,8 @@ import com.example.fitquest.module5.ExerciseGuideDetails
 import com.example.fitquest.module5.ExerciseGuideMenu
 import com.example.fitquest.module5.repo.ExerciseGuideRepository
 import com.example.fitquest.module5.LearningHubMenu
+import com.example.fitquest.module5.PremadeWorkoutsDetails
+import com.example.fitquest.module5.PremadeWorkoutsMenu
 import com.example.fitquest.navigation.Home
 import com.example.fitquest.ui.theme.FitQuestTheme
 import com.example.fitquest.ui.theme.PrimaryColor
@@ -224,6 +226,23 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
+                        //Premade Workouts
+                        composable(Screens.PremadeWorkoutsMenu.screen){
+                            PremadeWorkoutsMenu(navController)
+                        }
+
+                        composable(
+                            route = Screens.PremadeWorkoutsDetails.screen,
+                            arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+
+                            val workoutId = backStackEntry.arguments?.getString("workoutId") ?: ""
+
+                            PremadeWorkoutsDetails(
+                                premadeWorkoutId = workoutId,
+                                navController = navController
+                            )
+                        }
                     }
                 }
             }

@@ -1,7 +1,7 @@
 package com.example.fitquest.module5.repo
 
 import com.example.fitquest.module5.dataclass.ExerciseGuidePage
-import com.example.fitquest.module5.dataclass.Pages.BenchPressPage
+import com.example.fitquest.module5.Pages.BenchPressPage
 
 object ExerciseGuideRepository {
 

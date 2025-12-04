@@ -132,7 +132,7 @@ class AnalyticsViewModel(
             _isLoadingAnalytics.value = false
         }
     }
-    /*---------ALL COMPUTATION FUNCTIONS PUT HERE ----------------*/
+    //ALL COMPUTATION FUNCTIONS PUT HERE
     //Attendance Rate calculation function
     fun computeAttendanceRate(workoutLogs: List<WorkoutLog>, attendanceGoal: Int) {
         val (startOfWeek, endOfWeek) = _currentWeekBounds.value
@@ -194,8 +194,7 @@ class AnalyticsViewModel(
             val workout = workouts.find { it.id == log.workoutId } ?: return@forEach
 
             log.completedExercises.forEach { completed ->
-                val exercise =
-                    workout.exercises.find { it.name.equals(completed.name, ignoreCase = true) }
+                val exercise = workout.exercises.find { it.name.equals(completed.name, ignoreCase = true) }
                 if (exercise != null) {
                     val volumeForSet = (completed.weight * completed.reps) * completed.setsCompleted
                     totalWeightLifted += volumeForSet
@@ -220,8 +219,12 @@ class AnalyticsViewModel(
     //plateau score calculation fucntino here
     fun computePlateauScore(strengthScores: Map<String, Int>) {
         val sortedWeeklyScores = strengthScores.toSortedMap().values.toList()
+        if(sortedWeeklyScores .size == 0 ){
+            _plateauScore.value = 0f
+            return
+        }
 
-        val score = if (sortedWeeklyScores.size < 4) 100f
+        val score = if (sortedWeeklyScores.size > 8) 100f
         else {
             val recentChanges = sortedWeeklyScores
                 .takeLast(4)
@@ -298,7 +301,6 @@ class AnalyticsViewModel(
             averageVolume = if (weeklyVolumes.isNotEmpty()) weeklyVolumes.average() else 0.0,
             logsThisWeek = logsThisWeek
         )
-
         // Optional: you can expose just the weeklyVolumes list if WeeklyBarChart needs it
         _weeklyVolume.value = weeklyVolumes
     }

@@ -257,7 +257,9 @@ fun LoadingState() {
 }
 
 @Composable
-fun EmptyState() {
+fun EmptyState(
+    navController: NavHostController
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -316,9 +318,9 @@ fun EmptyState() {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Optional: Direct CTA button in empty state
+
             OutlinedButton(
-                onClick = { /* Navigate to create */ },
+                onClick = { navController.navigate(Screens.CreateWorkout.screen) },
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.5.dp, SecondaryColor),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = SecondaryColor)

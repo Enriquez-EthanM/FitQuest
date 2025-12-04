@@ -50,5 +50,7 @@ sealed class Screens(val screen: String) {
     }
     //Premade Workout Screens
     data object PremadeWorkoutsMenu: Screens("PremadeWorkoutsMenu")
-
+    data object PremadeWorkoutsDetails : Screens("PremadeWorkoutsDetails/{workoutId}") {
+        fun passId(workoutId: String) = "PremadeWorkoutsDetails/$workoutId"
+        }
 }

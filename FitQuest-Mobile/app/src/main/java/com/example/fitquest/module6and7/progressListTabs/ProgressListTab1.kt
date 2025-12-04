@@ -126,7 +126,7 @@ fun WeeklyProgressTab(
                             plateauScore = plateauScore,
                             attendanceGoal = user?.attendanceGoal ?: 3,
                             completedDays = weeklyData.completedCount,
-                            totalVolume = weeklyData.totalVolume.toInt(),
+                            averageVolume = weeklyData.averageVolume.toInt(),
                             streakWeeks = user?.totalWeeksTracked ?: 0
                         )
 

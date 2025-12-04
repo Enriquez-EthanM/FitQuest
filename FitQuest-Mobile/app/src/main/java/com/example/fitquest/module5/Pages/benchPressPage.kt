@@ -1,4 +1,4 @@
-package com.example.fitquest.module5.dataclass.Pages
+package com.example.fitquest.module5.Pages
 
 import com.example.fitquest.module5.dataclass.*
 
