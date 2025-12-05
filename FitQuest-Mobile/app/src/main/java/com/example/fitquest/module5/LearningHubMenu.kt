@@ -28,17 +28,17 @@ fun LearningHubMenu(navController: NavHostController) {
         // Portal buttons to submodules
         PortalMenuItem(
             title = "Exercise Guide",
-            description = "Learn all common gym exercises",
+            description = "Learn common gym exercises",
             onClick = { navController.navigate(Screens.ExerciseGuideMenu.screen) }
         )
 
         Spacer(Modifier.height(12.dp))
 
-//        PortalMenuItem(
-//            title = "Premade Workouts",
-//            description = "Browse ready-to-use workouts",
-//            onClick = { navController.navigate(Screens.PremadeWorkoutsMenu.screen) }
-//        )
+        PortalMenuItem(
+            title = "Premade Workouts",
+            description = "Browse ready-to-use workouts",
+            onClick = { navController.navigate(Screens.PremadeWorkoutsMenu.screen) }
+        )
     }
 }
 

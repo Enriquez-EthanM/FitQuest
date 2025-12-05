@@ -159,6 +159,53 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        //Module 5
+                        // Learning Hub menu
+                        composable(Screens.LearningHubMenu.screen) {
+                            LearningHubMenu(navController)
+                        }
+
+                        // Exercise Guide menu (dynamic list)
+                        composable(Screens.ExerciseGuideMenu.screen) {
+                            ExerciseGuideMenu(navController)
+                        }
+
+                        // Exercise Guide details
+                        composable(
+                            route = Screens.ExerciseGuideDetails.screen,
+                            arguments = listOf(navArgument("pageId") { type = NavType.StringType })
+                        ) {
+                            val pageId = it.arguments?.getString("pageId") ?: return@composable
+                            val page = ExerciseGuideRepository.getPageById(pageId)
+
+                            if (page != null) {
+                                ExerciseGuideDetails(page = page, navController = navController)
+                            } else {
+                                Text("Page not found.")
+                            }
+                        }
+
+                        //Premade Workouts
+                        composable(Screens.PremadeWorkoutsMenu.screen){
+                            PremadeWorkoutsMenu(navController)
+                        }
+
+                        composable(
+                            route = Screens.PremadeWorkoutsDetails.screen,
+                            arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+
+                            val workoutId = backStackEntry.arguments?.getString("workoutId") ?: ""
+
+                            PremadeWorkoutsDetails(
+                                premadeWorkoutId = workoutId,
+                                navController = navController,
+                                user = userProfile,
+                                workoutViewModel = workoutViewModel
+                            )
+                        }
+
+
                         //Module 6 - Analytics and progress Tracking
                         composable(Screens.Progress.screen) {
                             ProgressList(
@@ -200,49 +247,6 @@ class MainActivity : ComponentActivity() {
                             WorkoutSession(navController, user = userProfile)
                         }
 
-                        //Module 8
-                        // Learning Hub menu
-                        composable(Screens.LearningHubMenu.screen) {
-                            LearningHubMenu(navController)
-                        }
-
-                        // Exercise Guide menu (dynamic list)
-                        composable(Screens.ExerciseGuideMenu.screen) {
-                            ExerciseGuideMenu(navController)
-                        }
-
-                        // Exercise Guide details
-                        composable(
-                            route = Screens.ExerciseGuideDetails.screen,
-                            arguments = listOf(navArgument("pageId") { type = NavType.StringType })
-                        ) {
-                            val pageId = it.arguments?.getString("pageId") ?: return@composable
-                            val page = ExerciseGuideRepository.getPageById(pageId)
-
-                            if (page != null) {
-                                ExerciseGuideDetails(page = page, navController = navController)
-                            } else {
-                                Text("Page not found.")
-                            }
-                        }
-
-                        //Premade Workouts
-                        composable(Screens.PremadeWorkoutsMenu.screen){
-                            PremadeWorkoutsMenu(navController)
-                        }
-
-                        composable(
-                            route = Screens.PremadeWorkoutsDetails.screen,
-                            arguments = listOf(navArgument("workoutId") { type = NavType.StringType })
-                        ) { backStackEntry ->
-
-                            val workoutId = backStackEntry.arguments?.getString("workoutId") ?: ""
-
-                            PremadeWorkoutsDetails(
-                                premadeWorkoutId = workoutId,
-                                navController = navController
-                            )
-                        }
                     }
                 }
             }
