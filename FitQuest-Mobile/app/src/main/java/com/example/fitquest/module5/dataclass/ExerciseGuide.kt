@@ -22,7 +22,7 @@ data class ExerciseVariant(
 enum class MuscleGroup {
     CHEST, BACK, SHOULDERS, BICEPS, TRICEPS,
     QUADS, HAMSTRINGS, GLUTES, CALVES,
-    ABS, FOREARMS, FULL_BODY, TRAPS,
+    CORE, FOREARMS, FULL_BODY, TRAPS,
 }
 
 enum class Difficulty {

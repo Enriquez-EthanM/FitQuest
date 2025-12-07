@@ -1,11 +1,11 @@
-package com.example.fitquest.module5.Pages
+package com.example.fitquest.module5.pages
 
 import com.example.fitquest.module5.dataclass.Difficulty
 import com.example.fitquest.module5.dataclass.ExerciseGuidePage
 import com.example.fitquest.module5.dataclass.ExerciseVariant
 import com.example.fitquest.module5.dataclass.MuscleGroup
 
-object BackRowPage{
+object backRowPage{
     val data = ExerciseGuidePage(
         id = "back_row",
         title = "Back Row",

@@ -1,11 +1,11 @@
-package com.example.fitquest.module5.PremadeWorkouts
+package com.example.fitquest.module5.premadeWorkouts
 
 import com.example.fitquest.module5.dataclass.PremadeWorkout
 import com.example.fitquest.module6and7.dataclass.Exercise
 import com.example.fitquest.module6and7.dataclass.Workout
 
-
-object PremadeWorkouts_PPL {
+//Kani pud dot ilisi ni og intermediate na workout e cross ref sa ai og articles naa sa google
+object PremadeWorkoutsIntermediate {
 
     val pushDayBasic = PremadeWorkout(
         Workout(

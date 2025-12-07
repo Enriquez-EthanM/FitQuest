@@ -1,4 +1,4 @@
-package com.example.fitquest.module5.Pages
+package com.example.fitquest.module5.pages
 
 import com.example.fitquest.module5.dataclass.Difficulty
 import com.example.fitquest.module5.dataclass.ExerciseGuidePage
@@ -14,12 +14,12 @@ object chestFlyPage{
                 "pectoralis major muscles by moving the arms horizontally toward the midline of the body. " +
                 "The exercise is typically performed lying on a bench with dumbbells, but can also be done with cables, " +
                 "a pec deck machine, or resistance bands. The movement involves opening the arms wide in an arc and " +
-                "bringing them together above the chest.\n\n" +
+                "bringing them together above the chest. " +
                 "When the shoulders are slightly internally rotated, the anterior deltoid assists in the movement. " +
                 "Keeping the elbows slightly bent prevents joint strain and reduces unwanted biceps activation. " +
                 "Chest flies are excellent for developing chest width, stretch, and muscle definition.",
-        primaryMuscle = MuscleGroup.CHEST,//ilisi ang primary musclegroup sa unsay gi target
-        secondaryMuscles = listOf(MuscleGroup.SHOULDERS),//Ilisi ang secondary musclegroup, if wala gani leave blank lng
+        primaryMuscle = MuscleGroup.CHEST,
+        secondaryMuscles = listOf(MuscleGroup.SHOULDERS),
         difficulty = Difficulty.BASIC,
         variants = listOf(
             ExerciseVariant(
@@ -27,8 +27,8 @@ object chestFlyPage{
                 description = "Performed lying on a flat bench with dumbbells held above the chest. " +
                         "The arms open wide in an arc until parallel to the floor, then return to the starting position. " +
                         "This variation provides a deep stretch and targets the entire pectoralis major.",
-                muscleGroup = MuscleGroup.CHEST.toString(),//e accurater pd
-                difficulty = Difficulty.BASIC//og kani sad
+                muscleGroup = MuscleGroup.CHEST.toString(),
+                difficulty = Difficulty.BASIC
             ),
             ExerciseVariant(
                 variantName  = "Pec Deck Fly",
