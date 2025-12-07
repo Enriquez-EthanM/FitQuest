@@ -6,52 +6,58 @@ import com.example.fitquest.module6and7.dataclass.Workout
 
 //Kani kay twin ni sa Upper premade workouts
 object PremadeWorkoutsLower {
-    val pushDayBasic = PremadeWorkout(
+    val lowerBasic = PremadeWorkout(
         Workout(
-            id = "ppl_pushDay",
+            id = "lower_basic",
             uid = "static",
-            name = "Push Day",
-            description = "Chest, shoulders, and triceps workout focused on pushing movements.",
-            days = listOf("Monday", "Thursday"),
-            exercises = listOf(
-                Exercise("Bench Press", "Chest", weight = 0, reps = 10, sets = 4),
-                Exercise("Overhead Press", "Shoulders", weight = 0, reps = 8, sets = 4),
-                Exercise("Tricep Dips", "Triceps", weight = 0, reps = 12, sets = 3)
-            )
-        ),
-        difficulty = "Beginner"
-    )
-
-    val pullDayBasic = PremadeWorkout(
-        Workout(
-            id = "ppl_pullDay",
-            uid = "static",
-            name = "Pull Day",
-            description = "Back and biceps strength day focusing on pulling movements.",
+            name = "Lower Body Basic",
+            description = "Beginner lower body workout focusing on legs and calves with safe movements.",
             days = listOf("Tuesday", "Friday"),
             exercises = listOf(
-                Exercise("Deadlift", "Back", weight = 0, reps = 5, sets = 5),
-                Exercise("Pull-Ups", "Back", weight = 0, reps = 10, sets = 3),
-                Exercise("Bicep Curls", "Biceps", weight = 0, reps = 12, sets = 3)
+                Exercise("Bodyweight Squats", "Legs", weight = 0, reps = 12, sets = 3),
+                Exercise("Leg Press Machine", "Legs", weight = 0, reps = 12, sets = 3),
+                Exercise("Leg Curl Machine", "Hamstrings", weight = 0, reps = 12, sets = 3),
+                Exercise("Leg Extension Machine", "Quads", weight = 0, reps = 12, sets = 3),
+                Exercise("Calf Raises", "Calves", weight = 0, reps = 15, sets = 3)
             )
         ),
         difficulty = "Beginner"
     )
 
-    val legDayBasic = PremadeWorkout(
+    val lowerIntermediate = PremadeWorkout(
         Workout(
-            id = "ppl_legDay",
+            id = "lower_intermediate",
             uid = "static",
-            name = "Leg Day",
-            description = "Lower-body training to build strength and stability.",
-            days = listOf("Wednesday", "Saturday"),
+            name = "Lower Body Intermediate",
+            description = "Intermediate lower body workout with barbell, dumbbell, and machine exercises.",
+            days = listOf("Tuesday", "Friday"),
             exercises = listOf(
-                Exercise("Squats", "Legs", weight = 0, reps = 8, sets = 4),
-                Exercise("Walking Lunges", "Legs", weight = 0, reps = 12, sets = 3),
-                Exercise("Leg Press", "Legs", weight = 0, reps = 10, sets = 4)
+                Exercise("Barbell Back Squat", "Legs", weight = 50, reps = 8, sets = 4),
+                Exercise("Romanian Deadlift", "Hamstrings", weight = 40, reps = 8, sets = 3),
+                Exercise("Leg Press", "Legs", weight = 80, reps = 10, sets = 4),
+                Exercise("Walking Lunges (Weighted)", "Legs", weight = 20, reps = 12, sets = 3),
+                Exercise("Standing Calf Raises", "Calves", weight = 20, reps = 15, sets = 3)
             )
         ),
-        difficulty = "Beginner"
+        difficulty = "Intermediate"
+    )
+
+    val lowerAdvanced = PremadeWorkout(
+        Workout(
+            id = "lower_advanced",
+            uid = "static",
+            name = "Lower Body Advanced",
+            description = "Advanced lower body workout with heavy compound lifts and isolation for legs and calves.",
+            days = listOf("Tuesday", "Friday"),
+            exercises = listOf(
+                Exercise("Barbell Back Squat", "Legs", weight = 80, reps = 6, sets = 4),
+                Exercise("Romanian Deadlift", "Hamstrings", weight = 60, reps = 8, sets = 3),
+                Exercise("Leg Press", "Legs", weight = 100, reps = 10, sets = 4),
+                Exercise("Walking Lunges (Weighted)", "Legs", weight = 25, reps = 12, sets = 3),
+                Exercise("Standing Calf Raises", "Calves", weight = 40, reps = 15, sets = 3)
+            )
+        ),
+        difficulty = "Advanced"
     )
 
 }

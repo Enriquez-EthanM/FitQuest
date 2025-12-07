@@ -6,51 +6,57 @@ import com.example.fitquest.module6and7.dataclass.Workout
 
 //Kani siya full body workout ni
 object PremadeWorkoutsFullBody {
-    val pushDayBasic = PremadeWorkout(
+    val fullbodyBasic = PremadeWorkout(
         Workout(
             id = "ppl_pushDay",
             uid = "static",
-            name = "Push Day",
-            description = "Chest, shoulders, and triceps workout focused on pushing movements.",
-            days = listOf("Monday", "Thursday"),
+            name = "Full Body Basic",
+            description = "Beginner full-body workout using safe machines and bodyweight movements.",
+            days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
-                Exercise("Bench Press", "Chest", weight = 0, reps = 10, sets = 4),
-                Exercise("Overhead Press", "Shoulders", weight = 0, reps = 8, sets = 4),
-                Exercise("Tricep Dips", "Triceps", weight = 0, reps = 12, sets = 3)
+                Exercise("Bodyweight Squats", "Legs", weight = 0, reps = 12, sets = 3),
+                Exercise("Machine Chest Press", "Chest", weight = 0, reps = 12, sets = 3),
+                Exercise("Seated Row Machine", "Back", weight = 0, reps = 12, sets = 3),
+                Exercise("Seated Shoulder Press Machine", "Shoulders", weight = 0, reps = 10, sets = 3),
+                Exercise("Tricep Rope Pushdown", "Triceps", weight = 0, reps = 12, sets = 3)
             )
         ),
         difficulty = "Beginner"
     )
 
-    val pullDayBasic = PremadeWorkout(
+    val fullbodyIntermediate = PremadeWorkout(
         Workout(
-            id = "ppl_pullDay",
+            id = "fullbody_intermediate",
             uid = "static",
-            name = "Pull Day",
-            description = "Back and biceps strength day focusing on pulling movements.",
-            days = listOf("Tuesday", "Friday"),
+            name = "Full Body Intermediate",
+            description = "Intermediate full-body workout with barbell, dumbbell, and machine exercises.",
+            days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
-                Exercise("Deadlift", "Back", weight = 0, reps = 5, sets = 5),
-                Exercise("Pull-Ups", "Back", weight = 0, reps = 10, sets = 3),
-                Exercise("Bicep Curls", "Biceps", weight = 0, reps = 12, sets = 3)
+                Exercise("Barbell Squat", "Legs", weight = 50, reps = 8, sets = 4),
+                Exercise("Barbell Bench Press", "Chest", weight = 40, reps = 8, sets = 4),
+                Exercise("Bent-Over Dumbbell Row", "Back", weight = 20, reps = 10, sets = 3),
+                Exercise("Standing Overhead Press", "Shoulders", weight = 30, reps = 8, sets = 3),
+                Exercise("Tricep Dips (Weighted Optional)", "Triceps", weight = 0, reps = 10, sets = 3)
             )
         ),
-        difficulty = "Beginner"
+        difficulty = "Intermediate"
     )
 
-    val legDayBasic = PremadeWorkout(
+    val fullbodyAdvanced = PremadeWorkout(
         Workout(
-            id = "ppl_legDay",
+            id = "fullbody_advanced",
             uid = "static",
-            name = "Leg Day",
-            description = "Lower-body training to build strength and stability.",
-            days = listOf("Wednesday", "Saturday"),
+            name = "Fullbody Advanced",
+            description = "Advanced full-body workout combining heavy compound lifts and isolation exercises.",
+            days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
-                Exercise("Squats", "Legs", weight = 0, reps = 8, sets = 4),
-                Exercise("Walking Lunges", "Legs", weight = 0, reps = 12, sets = 3),
-                Exercise("Leg Press", "Legs", weight = 0, reps = 10, sets = 4)
+                Exercise("Barbell Back Squat", "Legs", weight = 80, reps = 6, sets = 4),
+                Exercise("Deadlift", "Back", weight = 100, reps = 5, sets = 4),
+                Exercise("Barbell Bench Press", "Chest", weight = 60, reps = 6, sets = 4),
+                Exercise("Standing Overhead Press", "Shoulders", weight = 40, reps = 6, sets = 4),
+                Exercise("Weighted Tricep Dips", "Triceps", weight = 20, reps = 10, sets = 3)
             )
         ),
-        difficulty = "Beginner"
+        difficulty = "Advanced"
     )
 }
