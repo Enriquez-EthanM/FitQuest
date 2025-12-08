@@ -11,7 +11,7 @@ object PremadeWorkoutsLower {
             id = "lower_basic",
             uid = "static",
             name = "Lower Body Basic",
-            description = "Beginner lower body workout focusing on legs and calves with safe movements.",
+            description = "Beginner workout focused on the lower body, This workout primarily targets the major muscles in the legs, coupled with isolation exercises. The use of machines provides safety and allows beginners to familiarize themselves with the movements most common with leg exercises.",
             days = listOf("Tuesday", "Friday"),
             exercises = listOf(
                 Exercise("Bodyweight Squats", "Legs", weight = 0, reps = 12, sets = 3),
@@ -29,13 +29,13 @@ object PremadeWorkoutsLower {
             id = "lower_intermediate",
             uid = "static",
             name = "Lower Body Intermediate",
-            description = "Intermediate lower body workout with barbell, dumbbell, and machine exercises.",
+            description = "Intermediate lower body workout that utilizes barbell, dumbbell, and machine exercises. The increase in weight allows for a simple linear progression with difficulty.",
             days = listOf("Tuesday", "Friday"),
             exercises = listOf(
-                Exercise("Barbell Back Squat", "Legs", weight = 50, reps = 8, sets = 4),
-                Exercise("Romanian Deadlift", "Hamstrings", weight = 40, reps = 8, sets = 3),
-                Exercise("Leg Press", "Legs", weight = 80, reps = 10, sets = 4),
-                Exercise("Walking Lunges (Weighted)", "Legs", weight = 20, reps = 12, sets = 3),
+                Exercise("Barbell Back Squat", "Legs", weight = 20, reps = 8, sets = 4),
+                Exercise("Romanian Deadlift", "Hamstrings", weight = 20, reps = 8, sets = 3),
+                Exercise("Leg Press", "Legs", weight = 30, reps = 10, sets = 4),
+                Exercise("Walking Lunges (Weighted)", "Legs", weight = 15, reps = 12, sets = 3),
                 Exercise("Standing Calf Raises", "Calves", weight = 20, reps = 15, sets = 3)
             )
         ),
@@ -47,12 +47,12 @@ object PremadeWorkoutsLower {
             id = "lower_advanced",
             uid = "static",
             name = "Lower Body Advanced",
-            description = "Advanced lower body workout with heavy compound lifts and isolation for legs and calves.",
+            description = "Advanced lower body workout with heavy compound lifts and isolation for legs and calves. Heavier weights are used to simulate diffuculty and apply the concept of progressive overload.",
             days = listOf("Tuesday", "Friday"),
             exercises = listOf(
-                Exercise("Barbell Back Squat", "Legs", weight = 80, reps = 6, sets = 4),
-                Exercise("Romanian Deadlift", "Hamstrings", weight = 60, reps = 8, sets = 3),
-                Exercise("Leg Press", "Legs", weight = 100, reps = 10, sets = 4),
+                Exercise("Barbell Back Squat", "Legs", weight = 40, reps = 6, sets = 4),
+                Exercise("Romanian Deadlift", "Hamstrings", weight = 30, reps = 8, sets = 3),
+                Exercise("Leg Press", "Legs", weight = 60, reps = 10, sets = 4),
                 Exercise("Walking Lunges (Weighted)", "Legs", weight = 25, reps = 12, sets = 3),
                 Exercise("Standing Calf Raises", "Calves", weight = 40, reps = 15, sets = 3)
             )

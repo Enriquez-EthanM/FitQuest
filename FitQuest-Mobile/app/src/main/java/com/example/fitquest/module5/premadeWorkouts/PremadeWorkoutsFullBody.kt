@@ -8,10 +8,10 @@ import com.example.fitquest.module6and7.dataclass.Workout
 object PremadeWorkoutsFullBody {
     val fullbodyBasic = PremadeWorkout(
         Workout(
-            id = "ppl_pushDay",
+            id = "fullbody_basic",
             uid = "static",
             name = "Full Body Basic",
-            description = "Beginner full-body workout using safe machines and bodyweight movements.",
+            description = "Beginner full-body workout primarily using machines and bodyweight movements.",
             days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
                 Exercise("Bodyweight Squats", "Legs", weight = 0, reps = 12, sets = 3),
@@ -29,7 +29,7 @@ object PremadeWorkoutsFullBody {
             id = "fullbody_intermediate",
             uid = "static",
             name = "Full Body Intermediate",
-            description = "Intermediate full-body workout with barbell, dumbbell, and machine exercises.",
+            description = "Intermediate full-body workout with barbell, dumbbell, and machine exercises. A step above basic exercises, this utilizes common compound exercises for optimal training of all major muscles",
             days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
                 Exercise("Barbell Squat", "Legs", weight = 50, reps = 8, sets = 4),
@@ -47,7 +47,7 @@ object PremadeWorkoutsFullBody {
             id = "fullbody_advanced",
             uid = "static",
             name = "Fullbody Advanced",
-            description = "Advanced full-body workout combining heavy compound lifts and isolation exercises.",
+            description = "Advanced full-body workout combining heavy compound lifts and isolation exercises. A balanced approach to target all major muscle groups for strength and hypertrophy.",
             days = listOf("Monday", "Wednesday", "Friday"),
             exercises = listOf(
                 Exercise("Barbell Back Squat", "Legs", weight = 80, reps = 6, sets = 4),
