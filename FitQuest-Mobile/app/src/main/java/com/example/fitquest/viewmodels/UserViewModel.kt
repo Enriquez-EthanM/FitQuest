@@ -13,6 +13,7 @@ import java.util.Calendar
 
 class UserViewModel : ViewModel() {
     //Backend file for creating and storing functions that talk ot the database
+    //Fetching live data and asynchronously rendering it in background
     private val _userProfile = mutableStateOf<User?>(null)
     val userProfile: State<User?> get() = _userProfile
 
@@ -21,6 +22,12 @@ class UserViewModel : ViewModel() {
 
     init {
         fetchUserProfile()
+    }
+
+    fun clearUserData() {
+        _userProfile.value = null
+        _isLoading.value = false
+        //try adding workouts and stuff later.
     }
 
     fun fetchUserProfile() {
@@ -45,44 +52,45 @@ class UserViewModel : ViewModel() {
     fun editUserProfile(
         database: DatabaseReference,
         user: User,
+        newPassword: String?,
         context: Context,
         onEditComplete: () -> Unit
     ) {
-        user.id?.let { userId ->
-            // Create a map with non-null values only
-            val updates = mutableMapOf<String, Any>()
+        val currentUser = FirebaseHelper.auth.currentUser
+        val userId = user.id ?: return
 
-            // Add non-null fields to updates map
-            user.name?.let { updates["name"] = it }
-            user.email?.let { updates["email"] = it }
-            updates["profileImageBase64"] = user.profileImageBase64 ?: ""
+        //map non null fields excluding passwords
+        val updates = mutableMapOf<String, Any>()
+        user.name?.let { updates["name"] = it }
+        user.email?.let { updates["email"] = it }
+        updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
-            // Only add password if not null or blank
-            if (!user.password.isNullOrBlank()) {
-                updates["password"] = user.password
-            }
+        // non sensitive fiedls in realtime db
+        database.child("users").child(userId)
+            .updateChildren(updates)
+            .addOnCompleteListener { dbTask ->
+                if (dbTask.isSuccessful) {
 
-            // Update only specific fields
-            database.child("users").child(userId)
-                .updateChildren(updates)
-                .addOnCompleteListener { task ->
-                    if (task.isSuccessful) {
-                        // Update local user state while preserving other fields
-                        _userProfile.value = _userProfile.value?.copy(
-                            name = user.name ?: _userProfile.value?.name ?: "",
-                            email = user.email ?: _userProfile.value?.email ?: "",
-                            password = if (user.password.isNullOrBlank()) _userProfile.value?.password else user.password,
-                            profileImageBase64 = user.profileImageBase64
-                                ?: _userProfile.value?.profileImageBase64
-                        )
+                    // user wants to update their password in personalization screen
+                    if (!newPassword.isNullOrBlank() && currentUser != null) {
+                        currentUser.updatePassword(newPassword)
+                            .addOnCompleteListener { pwTask ->
+                                if (pwTask.isSuccessful) {
+                                    Toast.makeText(context, "Profile & Password Updated", Toast.LENGTH_SHORT).show()
+                                    onEditComplete()
+                                } else {
+                                    Toast.makeText(context, "Profile updated, but failed to update password", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                    } else {
                         Toast.makeText(context, "Profile Updated", Toast.LENGTH_SHORT).show()
                         onEditComplete()
-                    } else {
-                        Toast.makeText(context, "Failed to Update Profile", Toast.LENGTH_SHORT)
-                            .show()
                     }
+
+                } else {
+                    Toast.makeText(context, "Failed to Update Profile", Toast.LENGTH_SHORT).show()
                 }
-        }
+            }
     }
 
     fun updateAttendanceGoal(newGoal: Int, context: Context) {
@@ -151,6 +159,20 @@ class UserViewModel : ViewModel() {
             }
     }
 
+    //Reset Password
+    fun sendPasswordReset(email: String, onResult: (Boolean, String?) -> Unit) {
+        FirebaseHelper.auth
+            .sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                onResult(true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.message)
+            }
+    }
+}
+
+
 //        fun updateWeeklyConsistency(metGoal: Boolean) {
 //        updateWeeklyConsistencyInDb(
 //            metGoal = metGoal,
@@ -175,4 +197,3 @@ class UserViewModel : ViewModel() {
 //                Log.e("UserViewModel", "Failed to update strength scores", e)
 //            }
 //    }
-}
