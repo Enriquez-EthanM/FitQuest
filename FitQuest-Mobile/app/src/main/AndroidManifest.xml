@@ -24,8 +24,10 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
+                <data
+                    android:scheme="yourapp"
+                    android:host="resetPassword" />
             </intent-filter>
         </activity>
     </application>
