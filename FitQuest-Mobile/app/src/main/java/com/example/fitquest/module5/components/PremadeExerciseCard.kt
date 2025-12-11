@@ -32,7 +32,7 @@ fun PremadeExerciseCard(exercise: Exercise) {
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            Text("${exercise.sets} sets × ${exercise.reps} reps")
+            Text("${exercise.weight}kg - ${exercise.sets} sets × ${exercise.reps} reps")
         }
     }
 }
