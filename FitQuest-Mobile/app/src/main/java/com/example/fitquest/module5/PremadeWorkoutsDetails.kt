@@ -69,7 +69,13 @@ fun PremadeWorkoutsDetails(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            DifficultyBadge(workout.difficulty)
+            DifficultyBadge(
+                try {
+                    com.example.fitquest.module5.dataclass.Difficulty.valueOf(workout.difficulty)
+                } catch (e: Exception) {
+                    com.example.fitquest.module5.dataclass.Difficulty.BASIC
+                }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

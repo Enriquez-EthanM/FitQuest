@@ -55,7 +55,7 @@ fun FitQuestTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = typography,
+        typography = FitQuestTypography,
         content = content
     )
 }

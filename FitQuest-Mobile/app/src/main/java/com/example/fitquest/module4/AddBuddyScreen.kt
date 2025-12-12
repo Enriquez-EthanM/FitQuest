@@ -36,18 +36,13 @@ fun AddBuddyScreen(
     var searchQuery by remember { mutableStateOf("") }
     var allUsers by remember { mutableStateOf(listOf<User>()) }
     var sentBuddyRequests by remember { mutableStateOf(mutableListOf<String>()) }
-    var refreshTrigger by remember { mutableStateOf(0) }
+    var currentUserBuddies by remember { mutableStateOf(listOf<String>()) }  // Track current user's buddies from Firebase
+    
+    // Get current user ID from Firebase Auth as the source of truth
+    val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
 
-    // Fetch all users and update last active
-    LaunchedEffect(Unit, refreshTrigger) {
-        // Update current user's last active
-        if (user != null) {
-            user.id?.let { userId ->
-                FirebaseHelper.databaseReference.child("users").child(userId)
-                    .child("lastActive").setValue(System.currentTimeMillis())
-            }
-        }
-        
+    // Function to refresh users list
+    fun refreshUsers() {
         val usersRef = FirebaseHelper.databaseReference.child("users")
         usersRef.get()
             .addOnSuccessListener { snapshot ->
@@ -56,17 +51,12 @@ fun AddBuddyScreen(
 
                 sentBuddyRequests.clear()
 
-                val currentUserRef = FirebaseHelper.databaseReference.child("users").child(
-                    user?.id ?: "")
-                currentUserRef.get().addOnSuccessListener { currentSnapshot ->
-                    val updatedUser = currentSnapshot.getValue(User::class.java)
-                    if (updatedUser != null) {
-                        val targetUserIds = users.filter { user ->
-                            user.buddyRequests.contains(user.id)
-                        }.mapNotNull { it.id }
-                        sentBuddyRequests.addAll(targetUserIds)
-                        refreshTrigger++
-                    }
+                // Load users who have received buddy requests from current user
+                if (user?.id != null) {
+                    val targetUserIds = users.filter { otherUser ->
+                        otherUser.buddyRequests.contains(user.id)
+                    }.mapNotNull { it.id }
+                    sentBuddyRequests.addAll(targetUserIds)
                 }
             }
             .addOnFailureListener {
@@ -74,16 +64,53 @@ fun AddBuddyScreen(
             }
     }
 
-    val searchResults = remember(searchQuery, allUsers, user?.id) {
-        allUsers.filter { user ->
-            val userId = user.id ?: ""
-            val currentId = user.id ?: ""
+    // Fetch all users and update last active
+    LaunchedEffect(currentUserId) {
+        // Clear previous user's data when switching users
+        sentBuddyRequests.clear()
+        allUsers = listOf()
+        searchQuery = ""
+        currentUserBuddies = listOf()
+        
+        // Update current user's last active
+        if (currentUserId.isNotEmpty()) {
+            FirebaseHelper.databaseReference.child("users").child(currentUserId)
+                .child("lastActive").setValue(System.currentTimeMillis())
+            
+            // Set up Firebase listener to refresh when user's data changes (including buddy list)
+            val userRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
+            val listener = userRef.addValueEventListener(object : com.google.firebase.database.ValueEventListener {
+                override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                    val updatedUser = snapshot.getValue(User::class.java)
+                    if (updatedUser != null) {
+                        // Update the current user's buddy list from Firebase
+                        currentUserBuddies = updatedUser.buddies.filter { it.isNotEmpty() }
+                        // Refresh the search results
+                        refreshUsers()
+                    }
+                }
 
-            userId.isNotEmpty() &&
-                    currentId.isNotEmpty() &&
-                    userId != currentId &&
-                    (user.name?.contains(searchQuery, ignoreCase = true) == true )
+                override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                    println("Firebase listener cancelled: ${error.message}")
+                }
+            })
+        } else {
+            refreshUsers()
         }
+    }
+
+    val searchResults = remember(searchQuery, allUsers, currentUserId, currentUserBuddies.size) {
+        val results = allUsers.filter { potentialBuddy ->
+            val buddyId = potentialBuddy.id ?: ""
+            val nameMatches = potentialBuddy.name?.contains(searchQuery, ignoreCase = true) == true
+            val isNotCurrentUser = buddyId != currentUserId
+            val isNotEmpty = buddyId.isNotEmpty() && currentUserId.isNotEmpty()
+            val isNotAlreadyBuddy = !currentUserBuddies.contains(buddyId)  // Use Firebase buddy list instead of user param
+            
+            // Show users that match search, are not current user, and aren't buddies yet
+            isNotEmpty && isNotCurrentUser && nameMatches && isNotAlreadyBuddy
+        }
+        results
     }
 
     Scaffold(
@@ -171,7 +198,7 @@ fun AddBuddyScreen(
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        text = "No Users Found",
+                        text = "No Buddies Found",
                         style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
@@ -188,25 +215,40 @@ fun AddBuddyScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(searchResults) { user ->
-                        val isBuddy = user.buddies.contains(user.id)
-                        val hasPendingRequest = sentBuddyRequests.contains(user.id)
+                    items(searchResults) { searchedUser ->
+                        val searchedUserId = searchedUser.id ?: ""
+                        
+                        if (currentUserId.isEmpty() || searchedUserId.isEmpty()) return@items
+                        
+                        val isBuddy = user?.buddies?.contains(searchedUserId) == true
+                        val hasPendingRequest = sentBuddyRequests.contains(searchedUserId)
 
                         UserSearchCard(
-                            user = user,
+                            user = searchedUser,
                             isBuddy = isBuddy,
                             hasPendingRequest = hasPendingRequest,
                             onAction = {
                                 if (isBuddy || hasPendingRequest) {
-                                    onCancelBuddy(user.id ?: "")
-                                    removeBuddyRequest(user.id ?: "", user.id ?: "")
-                                    sentBuddyRequests.remove(user.id)
+                                    // Update UI immediately
+                                    val newList = sentBuddyRequests.toMutableList()
+                                    newList.remove(searchedUserId)
+                                    sentBuddyRequests = newList
+                                    
+                                    // Then update Firebase
+                                    onCancelBuddy(searchedUserId)
+                                    removeBuddyRequest(currentUserId, searchedUserId)
                                 } else {
-                                    onAddBuddy(user.id ?: "")
-                                    sendBuddyRequest(user.id ?: "", user.id ?: "")
-                                    sentBuddyRequests.add(user.id ?: "")
+                                    // Update UI immediately
+                                    val newList = sentBuddyRequests.toMutableList()
+                                    if (!newList.contains(searchedUserId)) {
+                                        newList.add(searchedUserId)
+                                    }
+                                    sentBuddyRequests = newList
+                                    
+                                    // Then update Firebase
+                                    onAddBuddy(searchedUserId)
+                                    sendBuddyRequest(currentUserId, searchedUserId)
                                 }
-                                refreshTrigger++
                             }
                         )
                     }

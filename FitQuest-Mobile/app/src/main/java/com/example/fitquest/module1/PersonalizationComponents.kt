@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +38,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -269,6 +272,22 @@ fun PersonalInfoCard(user: User?) {
                 label = "Gender",
                 value = user?.gender ?: "Not set"
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            InfoRow(
+                icon = Icons.Filled.FitnessCenter,
+                label = "Weight",
+                value = if (user?.weight != null && user.weight > 0) "${user.weight} kg" else "Not set"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            InfoRow(
+                icon = Icons.Filled.Person,
+                label = "Height",
+                value = if (user?.height != null && user.height > 0) "${user.height} cm" else "Not set"
+            )
         }
     }
 }
@@ -440,6 +459,12 @@ fun EditProfileScreen(
     var newPassword by remember { mutableStateOf("") }
     var newEmail by remember { mutableStateOf(userProfile?.email ?: "") }
     var newImage by remember { mutableStateOf("") }
+    var newDob by remember { mutableStateOf(userProfile?.dob ?: "") }
+    var newGender by remember { mutableStateOf(userProfile?.gender ?: "") }
+    var newWeight by remember { mutableStateOf(userProfile?.weight?.toString() ?: "") }
+    var newHeight by remember { mutableStateOf(userProfile?.height?.toString() ?: "") }
+    var genderDropdownExpanded by remember { mutableStateOf(false) }
+    val genderOptions = listOf("Male", "Female", "Other", "Prefer not to say")
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -469,138 +494,282 @@ fun EditProfileScreen(
         )
     }
 
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(PrimaryColor)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Edit Profile",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-
-        // Profile Image
-        Box(
-            modifier = Modifier
-                .size(120.dp)
-                .clip(CircleShape)
-                .border(3.dp, SecondaryColor, CircleShape)
-                .padding(3.dp)
-        ) {
-            Base64Image(
-                base64String = if (newImage.isNotEmpty()) newImage else userProfile?.profileImageBase64,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape)
+        item {
+            Text(
+                text = "Edit Profile",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier.padding(vertical = 16.dp)
             )
+        }
 
-            if (hasImagePermission) {
-                Box(
+        item {
+            // Profile Image
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .border(3.dp, SecondaryColor, CircleShape)
+                    .padding(3.dp)
+            ) {
+                Base64Image(
+                    base64String = if (newImage.isNotEmpty()) newImage else userProfile?.profileImageBase64,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f))
-                        .clickable { imagePickerLauncher.launch("image/*") },
-                    contentAlignment = Alignment.Center
+                        .clip(CircleShape)
+                )
+
+                if (hasImagePermission) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.5f))
+                            .clickable { imagePickerLauncher.launch("image/*") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Change\nPhoto",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        item {
+            // Account Section
+            Text(
+                text = "Account Information",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SecondaryColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            )
+        }
+
+        item {
+            // Form Fields - Account
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                CustomOutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = "First Name",
+                    leadingIcon = {
+                        Icon(Icons.Default.Person, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                CustomOutlinedTextField(
+                    value = newEmail,
+                    onValueChange = { newEmail = it },
+                    label = "Email",
+                    leadingIcon = {
+                        Icon(Icons.Default.Email, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                CustomOutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = "New Password (optional)",
+                    leadingIcon = {
+                        Icon(Icons.Default.Lock, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(24.dp))
+            // Personal Information Section
+            Text(
+                text = "Personal Information",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SecondaryColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            )
+        }
+
+        item {
+            // Form Fields - Personal
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                CustomOutlinedTextField(
+                    value = newDob,
+                    onValueChange = { newDob = it },
+                    label = "Date of Birth (DD/MM/YYYY)",
+                    leadingIcon = {
+                        Icon(Icons.Default.CalendarToday, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Gender Dropdown
+                Column(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Change\nPhoto",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { genderDropdownExpanded = true }
+                    ) {
+                        CustomOutlinedTextField(
+                            value = newGender,
+                            onValueChange = { },
+                            label = "Gender",
+                            leadingIcon = {
+                                Icon(Icons.Default.Person, null, tint = SecondaryColor)
+                            },
+                            readOnly = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = genderDropdownExpanded,
+                        onDismissRequest = { genderDropdownExpanded = false },
+                        modifier = Modifier.fillMaxWidth(0.9f)
+                    ) {
+                        genderOptions.forEach { gender ->
+                            DropdownMenuItem(
+                                text = { Text(gender, color = Color.White) },
+                                onClick = {
+                                    newGender = gender
+                                    genderDropdownExpanded = false
+                                },
+                                modifier = Modifier.background(DarkSurface)
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
-        // Form Fields
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            CustomOutlinedTextField(
-                value = newName,
-                onValueChange = { newName = it },
-                label = "First Name",
-                leadingIcon = {
-                    Icon(Icons.Default.Person, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            CustomOutlinedTextField(
-                value = newEmail,
-                onValueChange = { newEmail = it },
-                label = "Email",
-                leadingIcon = {
-                    Icon(Icons.Default.Email, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            CustomOutlinedTextField(
-                value = newPassword,
-                onValueChange = { newPassword = it },
-                label = "New Password (optional)",
-                leadingIcon = {
-                    Icon(Icons.Default.Lock, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+        item {
+            // Physical Metrics Section
+            Text(
+                text = "Physical Metrics",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SecondaryColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Buttons
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Button(
-                onClick = onCancel,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CardBackground),
-                shape = RoundedCornerShape(12.dp)
+        item {
+            // Weight and Height
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Cancel", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                CustomOutlinedTextField(
+                    value = newWeight,
+                    onValueChange = { newWeight = it },
+                    label = "Weight (kg)",
+                    leadingIcon = {
+                        Icon(Icons.Default.FitnessCenter, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+
+                CustomOutlinedTextField(
+                    value = newHeight,
+                    onValueChange = { newHeight = it },
+                    label = "Height (cm)",
+                    leadingIcon = {
+                        Icon(Icons.Default.Person, null, tint = SecondaryColor)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Buttons
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Button(
+                    onClick = onCancel,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CardBackground),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Cancel", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Button(
+                    onClick = {
+                        val updatedUser = User(
+                            id = userProfile?.id,
+                            name = newName.ifBlank { userProfile?.name ?: "" },
+                            email = newEmail.ifBlank { userProfile?.email ?: "" },
+                            password = newPassword.ifBlank { userProfile?.password },
+                            profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },
+                            dob = newDob.ifBlank { userProfile?.dob ?: "" },
+                            gender = newGender.ifBlank { userProfile?.gender ?: "" },
+                            weight = newWeight.toIntOrNull() ?: userProfile?.weight ?: 0,
+                            height = newHeight.toIntOrNull() ?: userProfile?.height ?: 0,
+                            role = userProfile?.role
+                        )
+                        onSave(updatedUser)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Save", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
             }
 
-            Button(
-                onClick = {
-                    val updatedUser = User(
-                        id = userProfile?.id,
-                        name = newName.ifBlank { userProfile?.name ?: "" },
-                        email = newEmail.ifBlank { userProfile?.email ?: "" },
-                        password = newPassword.ifBlank { userProfile?.password },
-                        profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },
-                        dob = userProfile?.dob,
-                        gender = userProfile?.gender,
-                        role = userProfile?.role
-                    )
-                    onSave(updatedUser)
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Save", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

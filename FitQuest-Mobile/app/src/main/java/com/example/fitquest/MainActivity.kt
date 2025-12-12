@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +36,8 @@ import com.example.fitquest.module2.GoalDetails
 import com.example.fitquest.module2.SmartGoalSetting
 import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module3.WorkoutStreakManager
+import com.example.fitquest.module3.SquatCounterScreen
+import com.example.fitquest.module3.SquatCalibrationScreen
 import com.example.fitquest.module4.AddBuddyScreen
 import com.example.fitquest.module4.BuddiesScreen
 import com.example.fitquest.module4.viewmodels.BuddyViewModel
@@ -58,9 +61,12 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 
 
 class MainActivity : ComponentActivity() {
+    private lateinit var authStateListener: FirebaseAuth.AuthStateListener
+
     @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("SuspiciousIndentation")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +82,15 @@ class MainActivity : ComponentActivity() {
             val workoutViewModel: WorkoutViewModel = viewModel()
             val workoutLogsViewModel: WorkoutLogViewModel = viewModel()
             val buddy: BuddyViewModel = viewModel()
+
+            // Add Firebase AuthStateListener to refresh user profile when auth state changes
+            LaunchedEffect(Unit) {
+                authStateListener = FirebaseAuth.AuthStateListener { auth ->
+                    // Trigger user profile refresh whenever auth state changes (login/logout)
+                    viewModel.fetchUserProfile()
+                }
+                FirebaseHelper.auth.addAuthStateListener(authStateListener)
+            }
 
             FitQuestTheme {
                 if (isLoading) {
@@ -141,6 +156,43 @@ class MainActivity : ComponentActivity() {
                         //Module 3
                         composable(Screens.WorkoutStreakCelebration.screen) {
                             WorkoutStreakCelebration(navController, user = userProfile)
+                        }
+                        composable(Screens.SquatCounter.screen) {
+                            SquatCalibrationScreen(navController)
+                        }
+                        composable(Screens.SquatCalibration.screen) {
+                            SquatCounterScreen(navController)
+                        }
+                        composable(Screens.Leaderboard.screen) {
+                            com.example.fitquest.module3.LeaderboardScreen(navController)
+                        }
+                        composable(
+                            route = Screens.WeeklyChallengeCompletion.screen,
+                            arguments = listOf(
+                                navArgument("squatCount") { type = NavType.IntType },
+                                navArgument("xpEarned") { type = NavType.IntType },
+                                navArgument("userRank") { type = NavType.IntType },
+                                navArgument("previousLevel") { type = NavType.IntType },
+                                navArgument("currentLevel") { type = NavType.IntType },
+                                navArgument("totalUsers") { type = NavType.IntType }
+                            )
+                        ) { backStackEntry ->
+                            val squatCount = backStackEntry.arguments?.getInt("squatCount") ?: 0
+                            val xpEarned = backStackEntry.arguments?.getInt("xpEarned") ?: 0
+                            val userRank = backStackEntry.arguments?.getInt("userRank") ?: 1
+                            val previousLevel = backStackEntry.arguments?.getInt("previousLevel") ?: 1
+                            val currentLevel = backStackEntry.arguments?.getInt("currentLevel") ?: 1
+                            val totalUsers = backStackEntry.arguments?.getInt("totalUsers") ?: 1
+                            
+                            com.example.fitquest.module3.WeeklyChallengeCompletionScreen(
+                                navController = navController,
+                                squatCount = squatCount,
+                                xpEarned = xpEarned,
+                                userRank = userRank,
+                                previousLevel = previousLevel,
+                                currentLevel = currentLevel,
+                                totalUsersInLeaderboard = totalUsers
+                            )
                         }
 
                         //Module 4 - Buddies

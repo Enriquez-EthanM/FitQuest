@@ -60,18 +60,69 @@ fun WorkoutItem(//
     modifier: Modifier = Modifier,
     workoutViewModel: WorkoutViewModel
 ) {
-    Text(
-        text = workout.name,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        color = TertiaryColor,
-        modifier = Modifier
-            .padding(16.dp)
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(100.dp)
             .clickable {
                 workoutViewModel.selectWorkout(workout)
                 navController.navigate(Screens.DetailWorkout.screen)
+            },
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = PrimaryColor.copy(alpha = 0.6f)),
+        border = BorderStroke(1.dp, SecondaryColor.copy(alpha = 0.3f)),
+        elevation = CardDefaults.cardElevation(4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = workout.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TertiaryColor
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.FitnessCenter,
+                        contentDescription = "Exercises",
+                        tint = SecondaryColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${workout.exercises.size} exercises",
+                        fontSize = 12.sp,
+                        color = TertiaryColor.copy(alpha = 0.7f)
+                    )
+                }
             }
-    )
+            
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(SecondaryColor.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FitnessCenter,
+                    contentDescription = "Workout",
+                    tint = SecondaryColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
 }
 
 @Composable
