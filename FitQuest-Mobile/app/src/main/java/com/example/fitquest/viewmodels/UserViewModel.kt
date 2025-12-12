@@ -63,6 +63,7 @@ class UserViewModel : ViewModel() {
         val updates = mutableMapOf<String, Any>()
         user.name?.let { updates["name"] = it }
         user.email?.let { updates["email"] = it }
+        user.gender?.let { updates["gender"] = it }
         updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
         // non sensitive fiedls in realtime db
@@ -70,7 +71,7 @@ class UserViewModel : ViewModel() {
             .updateChildren(updates)
             .addOnCompleteListener { dbTask ->
                 if (dbTask.isSuccessful) {
-
+                    updateUser(user)
                     // user wants to update their password in personalization screen
                     if (!newPassword.isNullOrBlank() && currentUser != null) {
                         currentUser.updatePassword(newPassword)
