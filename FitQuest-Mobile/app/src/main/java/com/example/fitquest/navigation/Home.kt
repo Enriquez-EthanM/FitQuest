@@ -1,6 +1,5 @@
 package com.example.fitquest.navigation
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
@@ -24,15 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.SecondaryColor
 import kotlinx.coroutines.launch
-
-import com.example.fitquest.dataclass.User
-import com.example.fitquest.module3.WorkoutStreakCelebration
-
 
 
 @Composable
