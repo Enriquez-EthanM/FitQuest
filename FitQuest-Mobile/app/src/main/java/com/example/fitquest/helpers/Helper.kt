@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
@@ -72,7 +73,8 @@ fun showToast(context: Context, message: String) {
 @Composable
 fun DaySelector(
     selectedDays: List<String>,
-    onDaysSelected: (List<String>) -> Unit
+    onDaysSelected: (List<String>) -> Unit,
+    fontsize: TextUnit = 14.sp
 ) {
     val daysOfWeek = listOf(
         "S" to "Sunday",
@@ -189,7 +191,7 @@ private fun DayButton(
 }
 
 //helper for formating days
-private fun formatSelectedDays(days: List<String>): String {
+fun formatSelectedDays(days: List<String>): String {
     val orderedDays = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
     val sorted = days.sortedBy { orderedDays.indexOf(it) }
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DrawerValue
@@ -27,11 +26,11 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -39,21 +38,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.module5.components.ExerciseGuideMenuItem
 import com.example.fitquest.module5.dataclass.MuscleGroup
-import com.example.fitquest.module5.repo.ExerciseGuideRepository
+import com.example.fitquest.module5.viewmodels.ExerciseGuideViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
+import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.DarkSurface
 import kotlinx.coroutines.launch
 
 @Composable
-fun ExerciseGuideMenu(navController: NavHostController) {
-    val pages = remember { ExerciseGuideRepository.getAllPages() }
+fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuideViewModel = viewModel()) {
+    val pages by viewModel.pages
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<MuscleGroup?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)

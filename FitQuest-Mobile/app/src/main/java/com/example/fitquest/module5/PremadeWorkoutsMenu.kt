@@ -26,10 +26,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,24 +38,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.module5.components.PremadeWorkoutMenuItem
-import com.example.fitquest.module5.repo.PremadeWorkoutRepository
+import com.example.fitquest.module5.viewmodels.PremadeWorkoutsViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
+import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.DarkSurface
 import kotlinx.coroutines.launch
-import com.example.fitquest.navigation.drawer.DrawerContent
-import com.example.fitquest.ui.theme.PrimaryColor
-import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.DarkSurface
 
 @Composable
-fun PremadeWorkoutsMenu(navController: NavHostController) {
-    val premadeWorkouts = PremadeWorkoutRepository.getAllPremadeWorkouts()
+fun PremadeWorkoutsMenu(navController: NavHostController, viewModel: PremadeWorkoutsViewModel = viewModel()) {
+    val premadeWorkouts by viewModel.workouts
     var searchQuery by remember { mutableStateOf("") }
     var selectedDifficulty by remember { mutableStateOf<String?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)

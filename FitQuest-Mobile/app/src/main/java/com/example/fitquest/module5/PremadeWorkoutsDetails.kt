@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
-import com.example.fitquest.helpers.DaySelector
+import com.example.fitquest.helpers.DaySelectorMini
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module5.components.DifficultyBadge
 import com.example.fitquest.module5.components.PremadeExerciseCard
@@ -119,7 +119,7 @@ fun PremadeWorkoutsDetails(
                     text = {
                         Column(modifier = Modifier.fillMaxWidth()) {
 
-                            DaySelector(
+                            DaySelectorMini(
                                 selectedDays = selectedDays,
                                 onDaysSelected = { updated ->
                                     selectedDays = updated

@@ -11,7 +11,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -31,8 +30,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CalendarLocale
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +43,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -61,7 +60,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
@@ -70,11 +69,11 @@ import com.example.fitquest.helpers.convertMillisToDate
 import com.example.fitquest.module1.Repository.userRegistration
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
-import com.example.fitquest.ui.theme.SuccessColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import java.time.LocalDate
 import java.time.Period
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -309,7 +308,39 @@ fun SignupDatePickerField(
     unfocusedColor: Color = SecondaryColor.copy(alpha = 0.3f)
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState()
+    val datePickerState = remember {
+        DatePickerState(locale = CalendarLocale(Locale("en", "PH").toString()))
+    }
+
+    // Memoize TextField colors to avoid recalculation on each recomposition
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = focusedColor,
+            unfocusedBorderColor = unfocusedColor,
+            focusedLabelColor = focusedColor,
+            unfocusedLabelColor = unfocusedColor.copy(alpha = 0.6f),
+            cursorColor = focusedColor,
+            focusedTextColor = focusedColor,
+            unfocusedTextColor = unfocusedColor
+        )
+
+
+    // Memoize DatePicker colors
+    val datePickerColors = DatePickerDefaults.colors(
+            titleContentColor = SecondaryColor,
+            headlineContentColor = SecondaryColor,
+            selectedDayContainerColor = SecondaryColor,
+            selectedDayContentColor = TertiaryColor,
+            todayDateBorderColor = SecondaryColor,
+            todayContentColor = SecondaryColor,
+            dayContentColor = SecondaryColor,
+            weekdayContentColor = SecondaryColor.copy(alpha = 0.7f),
+            yearContentColor = SecondaryColor,
+            selectedYearContentColor = Color.White,
+            selectedYearContainerColor = SecondaryColor,
+            navigationContentColor = SecondaryColor,
+            dividerColor = SecondaryColor.copy(alpha = 0.2f)
+        )
+
 
     OutlinedTextField(
         value = selectedDate,
@@ -324,48 +355,23 @@ fun SignupDatePickerField(
         },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = focusedColor,
-            unfocusedBorderColor = unfocusedColor,
-            focusedLabelColor = focusedColor,
-            unfocusedLabelColor = unfocusedColor.copy(alpha = 0.6f),
-            cursorColor = focusedColor,
-            focusedTextColor = focusedColor,
-            unfocusedTextColor = unfocusedColor
-        )
+        colors = textFieldColors
     )
 
     if (showDatePicker) {
-        Popup(
-            alignment = Alignment.Center,
+        Dialog(
             onDismissRequest = { showDatePicker = false }
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .shadow(4.dp, RoundedCornerShape(8.dp))
-                    .background(PrimaryColor)
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = PrimaryColor,
+                shadowElevation = 8.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     DatePicker(
                         state = datePickerState,
                         showModeToggle = false,
-                        colors = DatePickerDefaults.colors(
-                            titleContentColor = SecondaryColor,
-                            headlineContentColor = SecondaryColor,
-                            selectedDayContainerColor = SecondaryColor,
-                            selectedDayContentColor = TertiaryColor,
-                            todayDateBorderColor = SecondaryColor,
-                            todayContentColor = SecondaryColor,
-                            dayContentColor = SecondaryColor,
-                            weekdayContentColor = SecondaryColor.copy(alpha = 0.7f),
-                            yearContentColor = SecondaryColor,
-                            selectedYearContentColor = Color.White,
-                            selectedYearContainerColor = TertiaryColor,
-                            navigationContentColor = SecondaryColor,
-                            dividerColor = SecondaryColor.copy(alpha = 0.2f)
-                        )
+                        colors = datePickerColors
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(

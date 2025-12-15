@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                         // Onboarding
                         composable(Screens.Onboarding.screen) { Onboarding(navController) }
                         // Auth screens
-                        composable(Screens.Login.screen) { LoginScreen(navController) }
+                        composable(Screens.Login.screen) { LoginScreen(navController, viewModel) }
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
 
                         //Module 2 - Goals
