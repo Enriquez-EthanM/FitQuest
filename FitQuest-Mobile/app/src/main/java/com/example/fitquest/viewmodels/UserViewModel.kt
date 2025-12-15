@@ -104,6 +104,9 @@ class UserViewModel : ViewModel() {
         user.name?.let { updates["name"] = it }
         user.email?.let { updates["email"] = it }
         user.gender?.let { updates["gender"] = it }
+        user.dob?.let { updates["dob"] = it }
+        user.height.let{ updates["height"] = it }
+        user.weight.let { updates["weight"] = it }
         updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
         // non sensitive fiedls in realtime db

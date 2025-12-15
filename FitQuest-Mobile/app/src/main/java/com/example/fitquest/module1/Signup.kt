@@ -70,6 +70,7 @@ import com.example.fitquest.helpers.convertMillisToDate
 import com.example.fitquest.module1.Repository.userRegistration
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SuccessColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import java.time.LocalDate
 import java.time.Period
@@ -353,8 +354,8 @@ fun SignupDatePickerField(
                         colors = DatePickerDefaults.colors(
                             titleContentColor = SecondaryColor,
                             headlineContentColor = SecondaryColor,
-                            selectedDayContainerColor = TertiaryColor,
-                            selectedDayContentColor = Color.White,
+                            selectedDayContainerColor = SecondaryColor,
+                            selectedDayContentColor = TertiaryColor,
                             todayDateBorderColor = SecondaryColor,
                             todayContentColor = SecondaryColor,
                             dayContentColor = SecondaryColor,
