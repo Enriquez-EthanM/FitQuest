@@ -63,9 +63,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
     val selectedTab = remember { mutableStateOf(0) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
-
     val showLoading = remember { mutableStateOf(true) }
-
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -83,7 +81,7 @@ fun ProgressList(navController: NavHostController, user: User?) {
         ) { innerPadding ->
             if (showLoading.value) {
                 LoadingScreen(
-                    loadingDuration = 2000L,
+                    loadingDuration = 1000L,
                     onLoadingComplete = { showLoading.value = false }
                 )
             } else {

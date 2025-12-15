@@ -38,7 +38,16 @@ data class User(
     val fitnessGoals: MutableList<String> = mutableListOf(), // e.g., ["Weight Loss", "Muscle Gain"]
     
     // Notification tracking
-    val unreadBuddyRequests: Int = 0 // Count of unread buddy requests
-
-
+    val unreadBuddyRequests: Int = 0, // Count of unread buddy requests
+    
+    // Workout reminder notifications
+    val workoutReminders: MutableList<String> = mutableListOf(), // List of reminder IDs
+    val unreadWorkoutReminders: Int = 0, // Count of unread workout reminders
+    
+    // XP and Level System
+    val userLevel: Int = 1,
+    val userXP: Int = 0,
+    val userTitle: String = "Gym Rookie",
+    val totalXPEarned: Long = 0L,
+    val lastWeeklyChallengeDate: Long = 0L
 )

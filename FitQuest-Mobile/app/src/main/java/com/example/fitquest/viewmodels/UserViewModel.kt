@@ -9,6 +9,9 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module6and7.updateAttendanceGoalInDb
 import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.ValueEventListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import java.util.Calendar
 
 class UserViewModel : ViewModel() {
@@ -19,9 +22,12 @@ class UserViewModel : ViewModel() {
 
     private val _isLoading = mutableStateOf(false)
     val isLoading: State<Boolean> get() = _isLoading
+    
+    private var valueEventListener: ValueEventListener? = null
 
     init {
         fetchUserProfile()
+        setupRealtimeUserListener()
     }
 
     fun clearUserData() {
@@ -38,10 +44,44 @@ class UserViewModel : ViewModel() {
                 .addOnSuccessListener {
                     _userProfile.value = it.getValue(User::class.java)
                     _isLoading.value = false
+                    android.util.Log.d("UserViewModel", "User profile fetched: ${_userProfile.value?.userLevel}, ${_userProfile.value?.userXP}")
                 }
                 .addOnFailureListener {
                     _isLoading.value = false
+                    android.util.Log.e("UserViewModel", "Failed to fetch user profile", it)
                 }
+        }
+    }
+    
+    private fun setupRealtimeUserListener() {
+        val uid = FirebaseHelper.auth.currentUser?.uid
+        if (uid != null) {
+            valueEventListener = object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val user = snapshot.getValue(User::class.java)
+                    if (user != null) {
+                        _userProfile.value = user
+                        android.util.Log.d("UserViewModel", "Real-time update: Level=${user.userLevel}, XP=${user.userXP}, Title=${user.userTitle}")
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    android.util.Log.e("UserViewModel", "Real-time listener cancelled", error.toException())
+                }
+            }
+            // Set up the listener
+            FirebaseHelper.databaseReference.child("users").child(uid)
+                .addValueEventListener(valueEventListener!!)
+        }
+    }
+    
+    override fun onCleared() {
+        super.onCleared()
+        // Remove the listener when ViewModel is destroyed
+        val uid = FirebaseHelper.auth.currentUser?.uid
+        if (uid != null && valueEventListener != null) {
+            FirebaseHelper.databaseReference.child("users").child(uid)
+                .removeEventListener(valueEventListener!!)
         }
     }
 
@@ -64,6 +104,9 @@ class UserViewModel : ViewModel() {
         user.name?.let { updates["name"] = it }
         user.email?.let { updates["email"] = it }
         user.gender?.let { updates["gender"] = it }
+        user.dob?.let { updates["dob"] = it }
+        user.height.let{ updates["height"] = it }
+        user.weight.let { updates["weight"] = it }
         updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
         // non sensitive fiedls in realtime db

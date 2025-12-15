@@ -3,6 +3,7 @@ package com.example.fitquest.module3
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -35,6 +36,8 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.DarkSurface
+import com.example.fitquest.ui.theme.superPixelFont
+import com.example.fitquest.ui.theme.jetbrainsMonoFont
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -47,6 +50,8 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
     var calendarDays by remember { mutableStateOf(listOf<StreakCalendarDay>()) }
     var earnedBadges by remember { mutableStateOf(listOf<Int>()) }
     var isLoading by remember { mutableStateOf(true) }
+    var showWeeklyChallenge by remember { mutableStateOf(false) }
+    var showWeeklyChallengeButton by remember { mutableStateOf(true) }
 
     // Load all streak data
     LaunchedEffect(Unit) {
@@ -61,6 +66,11 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
             earnedBadges = badges
             isLoading = false
         }
+
+        // Check if user should see weekly challenge
+        XPManager.hasCompletedWeeklyChallengeThisWeek(userId) { completed ->
+            showWeeklyChallenge = !completed
+        }
     }
 
     if (isLoading) {
@@ -73,13 +83,43 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
             CircularProgressIndicator(color = SecondaryColor)
         }
     } else {
-        WorkoutStreakCelebrationContent(
-            streakData = streakData,
-            calendarDays = calendarDays,
-            earnedBadges = earnedBadges,
-            onContinue = { navController.navigate(Screens.WorkoutList.screen) },
-            onViewGoals = { navController.navigate(Screens.SmartGoals.screen) }
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            WorkoutStreakCelebrationContent(
+                streakData = streakData,
+                calendarDays = calendarDays,
+                earnedBadges = earnedBadges,
+                onContinue = { navController.navigate(Screens.WorkoutList.screen) },
+                onViewGoals = { navController.navigate(Screens.SmartGoals.screen) },
+                user = user,
+                navController = navController
+            )
+
+            // Floating button for weekly challenge (always accessible)
+            FloatingActionButton(
+                onClick = { showWeeklyChallenge = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(24.dp),
+                containerColor = Color(0xFFFF6B6B),
+                contentColor = Color.White
+            ) {
+                Text("🏆", fontSize = 24.sp)
+            }
+        }
+
+        // Show Weekly Challenge Overlay
+        if (showWeeklyChallenge) {
+            WeeklyChallengeOverlay(
+                onDismiss = { showWeeklyChallenge = false },
+                onStartChallenge = {
+                    showWeeklyChallenge = false
+                    // For testing: skip squat detection and go directly to completion screen with 50 XP
+                    navController.navigate("WeeklyChallengeCompletion/15/50/3/1/1/50") {
+                        popUpTo(Screens.WorkoutStreakCelebration.screen) { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -90,16 +130,23 @@ fun WorkoutStreakCelebrationContent(
     earnedBadges: List<Int>,
     onContinue: () -> Unit,
     onViewGoals: () -> Unit,
+    user: User? = null,
+    navController: NavHostController? = null,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(PrimaryColor)
-            .padding(20.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Profile Card (NEW)
+        item {
+            UserProfileCard(user = user, navController = navController)
+        }
+
         // Header
         item {
             Text(
@@ -107,7 +154,8 @@ fun WorkoutStreakCelebrationContent(
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = 16.dp),
+                        fontFamily = superPixelFont
             )
         }
 
@@ -164,7 +212,8 @@ fun WorkoutStreakCelebrationContent(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp),
+                    fontFamily = superPixelFont
                 )
             }
             
@@ -261,7 +310,8 @@ fun StreakCard(
                 text = "$count",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = Color.White,
+                fontFamily = jetbrainsMonoFont
             )
             Text(
                 text = title,
@@ -287,7 +337,8 @@ fun CalendarView(calendarDays: List<StreakCalendarDay>) {
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 12.dp),
+                fontFamily = superPixelFont
             )
             
             // Day labels
@@ -419,13 +470,15 @@ fun NextMilestoneCard(currentStreak: Int) {
                     Text(
                         text = "Next Milestone",
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontFamily = superPixelFont
                     )
                     Text(
                         text = "$nextMilestone Days",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = Color.White,
+                        fontFamily = jetbrainsMonoFont
                     )
                 }
                 Text(
@@ -543,3 +596,129 @@ fun BadgeBox(day: Int) {
         )
     }
 }
+
+@Composable
+fun UserProfileCard(user: User?, navController: NavHostController?) {
+    if (user == null) return
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = CardBackground,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        // Top row: Profile picture and name + level
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Profile picture + name
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+            ) {
+                // Profile Picture Circle - CLICKABLE
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .background(
+                            color = SecondaryColor,
+                            shape = CircleShape
+                        )
+                        .border(
+                            width = 2.dp,
+                            color = SecondaryColor,
+                            shape = CircleShape
+                        )
+                        .clip(CircleShape)
+                        .clickable { navController?.navigate(Screens.Personalization.screen) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Placeholder for profile picture
+                    if (user.profileImageBase64.isNullOrEmpty()) {
+                        Text(
+                            text = (user.name?.firstOrNull() ?: "U").toString().uppercase(),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Name and Title
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = user.name ?: "User",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = user.userTitle,
+                        fontSize = 12.sp,
+                        color = SecondaryColor,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        // Level and XP
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Level ${user.userLevel}",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Text(
+                text = "${user.userXP}/100 XP",
+                fontSize = 12.sp,
+                color = Color.White.copy(alpha = 0.7f),
+                fontFamily = jetbrainsMonoFont
+            )
+        }
+
+        // XP Progress Bar
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .background(
+                    color = Color.White.copy(alpha = 0.2f),
+                    shape = RoundedCornerShape(4.dp)
+                ),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction = (user.userXP / 100f).coerceIn(0f, 1f))
+                    .background(
+                        color = SecondaryColor,
+                        shape = RoundedCornerShape(4.dp)
+                    )
+            )
+        }
+    }
+}
+

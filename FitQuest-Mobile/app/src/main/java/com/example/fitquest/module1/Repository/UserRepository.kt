@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 
@@ -36,7 +37,8 @@ fun userLogin(
     email: String,
     password: String,
     context: Context,
-    navController: NavHostController
+    navController: NavHostController,
+    userViewModel: UserViewModel
 ){
     auth.signInWithEmailAndPassword(email.trim(), password.trim())
         .addOnCompleteListener { task ->
@@ -47,6 +49,7 @@ fun userLogin(
                         .addOnSuccessListener { snapshot ->
                             val user = snapshot.getValue(User::class.java)
                             if (user != null) {
+                                userViewModel.updateUser(user)
                                 navController.navigate(Screens.Home.screen) {
                                     popUpTo(0)
                                 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Person
@@ -108,6 +109,18 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             label = "Learning Hub",
             icon = Icons.Filled.Book,
             route = Screens.LearningHubMenu.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Challenges",
+            icon = Icons.Filled.EmojiEvents,
+            route = Screens.WorkoutStreakCelebration.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
+            label = "Leaderboard",
+            icon = Icons.Filled.TrendingUp,
+            route = Screens.Leaderboard.screen,
             onClick = onDestinationClick
         )
     }

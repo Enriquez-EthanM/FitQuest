@@ -9,6 +9,8 @@ import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.CompletedExercise
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
+import com.example.fitquest.module3.XPManager
+import com.example.fitquest.module3.WorkoutStreakManager
 
 fun startWorkout(workout: Workout, navController: NavHostController) {
     navController.currentBackStackEntry?.savedStateHandle?.set("workoutToStart", workout)
@@ -54,6 +56,26 @@ fun logWorkoutSession(
         logRef.setValue(workoutLog)
             .addOnSuccessListener {
                 showToast(context, "Congratulations on completing your workout!")
+                
+                // Award XP for the completed workout
+                if (completed) {
+                    android.util.Log.d("WorkoutRepository", "Logging workout for user: ${user.id}")
+                    val currentStreak = WorkoutStreakManager.getCurrentStreak(context)
+                    
+                    XPManager.awardXPForSquatWorkout(
+                        userId = user.id,
+                        userStreak = currentStreak,
+                        currentLevel = user.userLevel,
+                        currentXP = user.userXP,
+                        lastWeeklyChallengeDate = user.lastWeeklyChallengeDate
+                    ) { xpGained, weeklyBonusAwarded ->
+                        android.util.Log.d("WorkoutRepository", "XP Awarded: $xpGained (Weekly: $weeklyBonusAwarded)")
+                        if (weeklyBonusAwarded) {
+                            showToast(context, "Weekly Challenge Complete! +$xpGained XP")
+                        }
+                    }
+                }
+                
                 navController.navigate(Screens.WorkoutList.screen)
             }
             .addOnFailureListener {

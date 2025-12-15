@@ -99,6 +99,16 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
 
+    //ML Kit Pose Detection (more stable than MediaPipe)
+    implementation("com.google.mlkit:pose-detection:18.0.0-beta3")
+
+    //CameraX for camera functionality
+    implementation("androidx.camera:camera-core:1.2.0")
+    implementation("androidx.camera:camera-camera2:1.2.0")
+    implementation("androidx.camera:camera-lifecycle:1.2.0")
+    implementation("androidx.camera:camera-view:1.2.0")
+
+
     implementation (libs.accompanist.permissions)
     implementation(libs.vico.core)
     implementation(libs.vico.compose)
