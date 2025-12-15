@@ -49,7 +49,7 @@ fun LoggedWorkoutHistoryTab(
     val showLoading = remember { mutableStateOf(true) }
     if (showLoading.value) {
         LoadingScreen(
-            loadingDuration = 2000L,
+            loadingDuration = 1000L,
             onLoadingComplete = { showLoading.value = false }
         )
         return

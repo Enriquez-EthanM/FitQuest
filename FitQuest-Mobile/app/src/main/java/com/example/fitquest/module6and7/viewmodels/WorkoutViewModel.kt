@@ -13,11 +13,13 @@ import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.showToast
 import com.example.fitquest.module6and7.dataclass.Workout
+import com.example.fitquest.module6and7.dataclass.WorkoutLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 class WorkoutViewModel : ViewModel() {
@@ -68,27 +70,29 @@ class WorkoutViewModel : ViewModel() {
         isLoading.value = true
         errorMessage.value = null
 
-        FirebaseHelper.databaseReference
-            .child("users")
-            .child(userId)
-            .child("workouts")
-            .get()
-            .addOnSuccessListener { snapshot ->
-                viewModelScope.launch(Dispatchers.Default) {
-                    val workoutsList = snapshot.children.mapNotNull {
-                        it.getValue(Workout::class.java)
-                    }
-                    withContext(Dispatchers.Main) {
-                        _workouts.clear()
-                        _workouts.addAll(workoutsList)
-                        isLoading.value = false
-                    }
+        viewModelScope.launch{
+            try {
+                val snapshot = withContext(Dispatchers.IO) {
+                    FirebaseHelper.databaseReference
+                        .child("users")
+                        .child(userId)
+                        .child("workouts")
+                        .get()
+                        .await()
+
                 }
-            }
-            .addOnFailureListener {
+
+                val workoutsList = snapshot.children.mapNotNull { it.getValue(Workout::class.java) }
+                _workouts.clear()
+                _workouts.addAll(workoutsList)
                 isLoading.value = false
-                errorMessage.value = "Failed to load workouts"
             }
+            catch(e: Exception){
+                isLoading.value = false
+                errorMessage.value = "Failed to load workout logs: ${e.message}"
+            }
+        }
+
     }
 
     private val _selectedWorkout = MutableStateFlow<Workout?>(null)
@@ -159,7 +163,6 @@ class WorkoutViewModel : ViewModel() {
             .child(workoutId)
             .removeValue()
             .addOnSuccessListener {
-                // optional if want, remove from local list if you keep one
                 _workouts.remove(workout)
                 onSuccess()
             }

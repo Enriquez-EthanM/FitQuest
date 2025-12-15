@@ -63,6 +63,7 @@ import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.ImagePermissionHandler
 import com.example.fitquest.helpers.ImageUtils
+import com.example.fitquest.helpers.LoadingScreen
 import com.example.fitquest.helpers.convertMillisToDate
 import com.example.fitquest.module1.Components.LogoutButton
 import com.example.fitquest.module1.Components.PersonalInfoCard
@@ -83,16 +84,16 @@ fun Personalization(navController: NavHostController) {
     val viewModel: UserViewModel = viewModel()
     val userProfile by viewModel.userProfile
     val context = LocalContext.current
-
     var isEditMode by remember { mutableStateOf(false) }
     var currentStreak by remember { mutableStateOf(0) }
-    
+
     LaunchedEffect(Unit) {
         currentStreak = WorkoutStreakManager.getCurrentStreak(context)
     }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
+    val showLoading = remember { mutableStateOf(true) }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -110,7 +111,13 @@ fun Personalization(navController: NavHostController) {
                 BottomNavBar(navController = navController)
             }
         ) { innerPadding ->
-            if (isEditMode) {
+            if (showLoading.value) {
+                LoadingScreen(
+                    loadingDuration = 1000L,
+                    onLoadingComplete = { showLoading.value = false }
+                )
+            }
+            else if (isEditMode) {
                 EditProfileScreen(
                     userProfile = userProfile,
                     onCancel = { isEditMode = false },

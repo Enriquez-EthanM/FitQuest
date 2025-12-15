@@ -3,8 +3,13 @@ package com.example.fitquest.module6and7.viewmodels
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.module6and7.dataclass.WorkoutLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 class WorkoutLogViewModel : ViewModel() {
     //Backend file for creating and storing functions that talk ot the database
@@ -23,21 +28,29 @@ class WorkoutLogViewModel : ViewModel() {
         isLoading.value = true
         errorMessage.value = null
 
-        FirebaseHelper.databaseReference.child("users").child(userId)
-            .child("workoutLogs").get()
-            .addOnSuccessListener { snapshot ->
-                _workoutLogs.clear()
-                for (logSnapshot in snapshot.children) {
-                    val logEntry = logSnapshot.getValue(WorkoutLog::class.java)
-                    if (logEntry != null) {
-                        _workoutLogs.add(logEntry)
-                    }
+        viewModelScope.launch {
+            try {
+                // moving fetches to background threads
+                val snapshot = withContext(Dispatchers.IO) {
+                    FirebaseHelper.databaseReference
+                        .child("users")
+                        .child(userId)
+                        .child("workoutLogs")
+                        .get()
+                        .await()
                 }
+
+                val logsList = snapshot.children.mapNotNull { it.getValue(WorkoutLog::class.java) }
+
+                _workoutLogs.clear()
+                _workoutLogs.addAll(logsList)
                 isLoading.value = false
-            }
-            .addOnFailureListener {
+
+            } catch (e: Exception) {
                 isLoading.value = false
-                errorMessage.value = "Failed to load workout logs"
+                errorMessage.value = "Failed to load workout logs: ${e.message}"
             }
+        }
     }
+
 }
