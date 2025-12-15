@@ -1,6 +1,5 @@
 package com.example.fitquest.navigation
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,12 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
@@ -31,21 +28,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.fitquest.Screens
+import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.superPixelFont
-import com.example.fitquest.Screens
 import kotlinx.coroutines.launch
-
-import com.example.fitquest.dataclass.User
-import com.example.fitquest.module3.WorkoutStreakCelebration
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import com.example.fitquest.R
-import androidx.compose.ui.layout.ContentScale
-
 
 
 @Composable

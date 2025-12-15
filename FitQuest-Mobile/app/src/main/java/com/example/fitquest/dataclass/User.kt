@@ -4,7 +4,6 @@ data class User(
     val id: String? = "",
     val profileImageBase64: String? = "",
     val name: String? = "",
-    val password: String? = "",
     val dob: String? = "",
     val email: String? = "",
     val gender: String? = "",

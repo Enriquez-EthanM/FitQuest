@@ -10,6 +10,7 @@ sealed class Screens(val screen: String) {
     data object SignUp : Screens("Signup")
     data object Personalization: Screens("Personalization")
     data object Onboarding: Screens("Onboarding")
+    data object ForgotPassword: Screens("ForgotPassword")
 
     //Module 2 - SMART Goals
     data object SmartGoals: Screens("SmartGoals")
@@ -26,7 +27,7 @@ sealed class Screens(val screen: String) {
     data object SquatCalibration: Screens("SquatCalibration")
     data object SquatCounter: Screens("SquatCounter")
     data object WeeklyChallengeCompletion: Screens("WeeklyChallengeCompletion/{squatCount}/{xpEarned}/{userRank}/{previousLevel}/{currentLevel}/{totalUsers}") {
-        fun createRoute(squatCount: Int, xpEarned: Int, userRank: Int, previousLevel: Int, currentLevel: Int, totalUsers: Int) = 
+        fun createRoute(squatCount: Int, xpEarned: Int, userRank: Int, previousLevel: Int, currentLevel: Int, totalUsers: Int) =
             "WeeklyChallengeCompletion/$squatCount/$xpEarned/$userRank/$previousLevel/$currentLevel/$totalUsers"
     }
     data object Leaderboard: Screens("Leaderboard")
@@ -36,14 +37,16 @@ sealed class Screens(val screen: String) {
     data object AddBuddyScreen: Screens("AddBuddyScreen")
     data object WorkoutReminders: Screens("WorkoutReminders")
 
-    //Module 5 - Exercise Guide & Learning Hub
+    //Module 5 - Learning Hub
     data object LearningHubMenu: Screens("LearningHubMenu")
+    //Exercise Guide screens
     data object ExerciseGuideMenu: Screens("ExerciseGuideMenu")
-    data object ExerciseGuideDetails: Screens("ExerciseGuideDetails/{pageId}") {
+    data object ExerciseGuideDetails : Screens("ExerciseGuideDetails/{pageId}") {
         fun passId(pageId: String) = "ExerciseGuideDetails/$pageId"
     }
+    //Premade Workout Screens
     data object PremadeWorkoutsMenu: Screens("PremadeWorkoutsMenu")
-    data object PremadeWorkoutsDetails: Screens("PremadeWorkoutsDetails/{workoutId}") {
+    data object PremadeWorkoutsDetails : Screens("PremadeWorkoutsDetails/{workoutId}") {
         fun passId(workoutId: String) = "PremadeWorkoutsDetails/$workoutId"
     }
 

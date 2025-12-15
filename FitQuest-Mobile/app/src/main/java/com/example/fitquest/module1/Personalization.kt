@@ -4,12 +4,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,25 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -63,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -74,21 +55,24 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
-import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.Base64Image
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomOutlinedTextField
 import com.example.fitquest.helpers.ImagePermissionHandler
 import com.example.fitquest.helpers.ImageUtils
+import com.example.fitquest.module1.Components.LogoutButton
+import com.example.fitquest.module1.Components.PersonalInfoCard
+import com.example.fitquest.module1.Components.ProfileHeader
+import com.example.fitquest.module1.Components.ProfileStatsCard
+import com.example.fitquest.module1.Components.QuickActionsCard
+import com.example.fitquest.module3.WorkoutStreakManager
 import com.example.fitquest.navigation.drawer.DrawerContent
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.ui.theme.CardBackground
-import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.viewmodels.UserViewModel
-import com.example.fitquest.module3.WorkoutStreakManager
 import kotlinx.coroutines.launch
 
 @Composable
@@ -127,10 +111,11 @@ fun Personalization(navController: NavHostController) {
                 EditProfileScreen(
                     userProfile = userProfile,
                     onCancel = { isEditMode = false },
-                    onSave = { updatedUser ->
+                    onSave = { updatedUser, newPasswordValue ->
                         viewModel.editUserProfile(
                             database = FirebaseHelper.databaseReference,
                             user = updatedUser,
+                            newPassword = newPasswordValue, // pass separately
                             context = context,
                             onEditComplete = { isEditMode = false }
                         )
@@ -172,7 +157,7 @@ fun Personalization(navController: NavHostController) {
                     }
 
                     item {
-                        LogoutButton(navController = navController)
+                        LogoutButton(navController = navController,viewModel)
                     }
 
                     item {
@@ -183,3 +168,200 @@ fun Personalization(navController: NavHostController) {
         }
     }
 }
+
+@Composable
+fun EditProfileScreen(
+    userProfile: User?,
+    onCancel: () -> Unit,
+    onSave: (User, String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var hasImagePermission by remember { mutableStateOf(false) }
+    var requestPermission by remember { mutableStateOf(false) }
+    var newName by remember { mutableStateOf(userProfile?.name ?: "") }
+    var newPassword by remember { mutableStateOf("") }
+    var newEmail by remember { mutableStateOf(userProfile?.email ?: "") }
+    var newImage by remember { mutableStateOf("") }
+    var newGender by remember { mutableStateOf(userProfile?.gender)}
+
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let { selectedUri ->
+            context.contentResolver.openInputStream(selectedUri)?.use { inputStream ->
+                val bitmap = BitmapFactory.decodeStream(inputStream)
+                newImage = ImageUtils.bitmapToBase64(bitmap)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        requestPermission = true
+    }
+
+    if (requestPermission) {
+        ImagePermissionHandler(
+            onPermissionGranted = {
+                hasImagePermission = true
+                requestPermission = false
+            },
+            onPermissionDenied = {
+                hasImagePermission = false
+                requestPermission = false
+            }
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(PrimaryColor)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Edit Profile",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
+
+        // Profile Image
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .clip(CircleShape)
+                .border(3.dp, SecondaryColor, CircleShape)
+                .padding(3.dp)
+        ) {
+            Base64Image(
+                base64String = if (newImage.isNotEmpty()) newImage else userProfile?.profileImageBase64,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+            )
+
+            if (hasImagePermission) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                        .clickable { imagePickerLauncher.launch("image/*") },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Change\nPhoto",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Form Fields
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            CustomOutlinedTextField(
+                value = newName,
+                onValueChange = { newName = it },
+                label = "First Name",
+                leadingIcon = {
+                    Icon(Icons.Default.Person, null, tint = SecondaryColor)
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            CustomOutlinedTextField(
+                value = newEmail,
+                onValueChange = { newEmail = it },
+                label = "Email",
+                leadingIcon = {
+                    Icon(Icons.Default.Email, null, tint = SecondaryColor)
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            CustomOutlinedTextField(
+                value = newPassword,
+                onValueChange = { newPassword = it },
+                label = "New Password (optional)",
+                leadingIcon = {
+                    Icon(Icons.Default.Lock, null, tint = SecondaryColor)
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Gender",
+                color = TertiaryColor.copy(alpha = 0.8f),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+            RadioButtonGenders(
+                gender = newGender ?: "",
+                onGenderSelected = { newGender = it }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Buttons
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Button(
+                onClick = onCancel,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Cancel", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = {
+                    val updatedUser = User(
+                        id = userProfile?.id,
+                        name = newName.ifBlank { userProfile?.name ?: "" },
+                        email = newEmail.ifBlank { userProfile?.email ?: "" },
+                        profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },
+                        dob = userProfile?.dob,
+                        gender = newGender ?: userProfile?.gender       ,
+                        role = userProfile?.role
+                    )
+                    onSave(updatedUser, newPassword)
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Save", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+

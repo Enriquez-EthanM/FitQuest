@@ -27,7 +27,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fitquest.module1.ForgotPassword
 import com.example.fitquest.module1.LoginScreen
+import com.example.fitquest.module1.Onboarding
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
 import com.example.fitquest.module2.CreateGoal
@@ -125,12 +127,15 @@ class MainActivity : ComponentActivity() {
 
                         // Module 1
                         composable(Screens.Personalization.screen) { Personalization(navController) }
+                        composable(Screens.ForgotPassword.screen){ ForgotPassword(
+                            navController = navController,
+                            onBack = { navController.popBackStack() },
+                            viewModel = viewModel
+                        ) }
                         // Onboarding
-                        composable(Screens.Onboarding.screen) {
-                            com.example.fitquest.module1.Onboarding(navController)
-                        }
+                        composable(Screens.Onboarding.screen) { Onboarding(navController) }
                         // Auth screens
-                        composable(Screens.Login.screen) { LoginScreen(navController/*, ::refreshUserProfile*/) }
+                        composable(Screens.Login.screen) { LoginScreen(navController) }
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
 
                         //Module 2 - Goals

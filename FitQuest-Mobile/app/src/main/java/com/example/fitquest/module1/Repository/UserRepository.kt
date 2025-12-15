@@ -1,4 +1,4 @@
-package com.example.fitquest.module1
+package com.example.fitquest.module1.Repository
 
 import android.content.Context
 import android.widget.Toast
@@ -66,5 +66,4 @@ fun userLogin(
         }
 }
 
-//TODO create function for editing user profile
 

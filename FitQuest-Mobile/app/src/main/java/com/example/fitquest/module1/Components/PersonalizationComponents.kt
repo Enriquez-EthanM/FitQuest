@@ -1,4 +1,4 @@
-package com.example.fitquest.module1
+package com.example.fitquest.module1.Components
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -74,6 +74,7 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.viewmodels.UserViewModel
 
 @Composable
 fun ProfileHeader(
@@ -421,10 +422,11 @@ fun ActionButton(
 }
 
 @Composable
-fun LogoutButton(navController: NavHostController) {
+fun LogoutButton(navController: NavHostController, viewModel: UserViewModel) {
     Button(
         onClick = {
             FirebaseHelper.auth.signOut()
+            viewModel.clearUserData()
             navController.navigate(Screens.Login.screen) {
                 popUpTo(0)
             }
