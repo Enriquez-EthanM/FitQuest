@@ -62,4 +62,8 @@ sealed class Screens(val screen: String) {
     data object EditWorkout: Screens("EditWorkout")
     //workout Session Screen
     data object WorkoutSession: Screens("WorkoutSession")
+    //Quiz Challenge Screen
+    data object WorkoutQuizChallenge: Screens("WorkoutQuizChallenge/{workoutName}") {
+        fun createRoute(workoutName: String) = "WorkoutQuizChallenge/${workoutName.replace(" ", "_")}"
+    }
 }

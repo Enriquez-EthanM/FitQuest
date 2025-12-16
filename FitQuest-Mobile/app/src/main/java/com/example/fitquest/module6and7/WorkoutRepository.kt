@@ -76,7 +76,10 @@ fun logWorkoutSession(
                     }
                 }
                 
-                navController.navigate(Screens.WorkoutList.screen)
+                // Navigate to quiz challenge
+                navController.navigate(Screens.WorkoutQuizChallenge.createRoute(workout.name)) {
+                    popUpTo(Screens.WorkoutSession.screen) { inclusive = true }
+                }
             }
             .addOnFailureListener {
                 showToast(context, "Failed to log workout")

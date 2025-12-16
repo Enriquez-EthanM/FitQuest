@@ -243,11 +243,20 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
     var weeklyLeaderboard by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
+    // Static weekly leaderboard data (default placeholder users with squat counts)
+    val staticWeeklyData = listOf(
+        Triple("Alex Champion", "💪", 287),
+        Triple("Jordan Elite", "🔥", 265),
+        Triple("Michael Brown", "⚡", 243),
+        Triple("Sarah Johnson", "🦾", 218)
+    )
+
     LaunchedEffect(Unit) {
         try {
             val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
             val weeklyUsers = mutableListOf<Pair<User, Int>>()
             val currentWeekStart = getWeekStart()
+            var hasRealData = false
 
             snapshot.children.forEach { userSnap ->
                 val user = userSnap.getValue(User::class.java)
@@ -260,15 +269,44 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
                         if (challengeWeekStart == currentWeekStart) {
                             val squatCount = userSnap.child("lastWeeklyChallengeSquats").value as? Long ?: 0L
                             weeklyUsers.add(Pair(user, squatCount.toInt()))
+                            hasRealData = true
                         }
                     }
                 }
             }
 
-            weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
+            // If we have real data, use it; otherwise use static data
+            if (hasRealData) {
+                weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
+            } else {
+                // Create mock users from static data for demonstration
+                val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                    val mockUser = User(
+                        id = "static_user_$index",
+                        name = playerName,
+                        email = "user$index@fitquest.com",
+                        userLevel = (1..10).random(),
+                        userXP = (100..5000).random()
+                    )
+                    Pair(mockUser, squats)
+                }
+                weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+            }
             isLoading = false
         } catch (e: Exception) {
             android.util.Log.e("WeeklyLeaderboard", "Error fetching weekly leaderboard", e)
+            // Fallback to static data on error
+            val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                val mockUser = User(
+                    id = "static_user_$index",
+                    name = playerName,
+                    email = "user$index@fitquest.com",
+                    userLevel = (1..10).random(),
+                    userXP = (100..5000).random()
+                )
+                Pair(mockUser, squats)
+            }
+            weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
             isLoading = false
         }
     }

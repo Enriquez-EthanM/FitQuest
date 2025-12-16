@@ -113,9 +113,8 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
                 onDismiss = { showWeeklyChallenge = false },
                 onStartChallenge = {
                     showWeeklyChallenge = false
-                    // For testing: skip squat detection and go directly to completion screen with 50 XP
-                    navController.navigate("WeeklyChallengeCompletion/15/50/3/1/1/50") {
-                        popUpTo(Screens.WorkoutStreakCelebration.screen) { inclusive = true }
+                    navController.navigate(Screens.SquatCounter.screen) {
+                        popUpTo(Screens.WorkoutStreakCelebration.screen) { inclusive = false }
                     }
                 }
             )

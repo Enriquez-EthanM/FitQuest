@@ -49,6 +49,7 @@ import com.example.fitquest.module6and7.EditWorkout
 import com.example.fitquest.module6and7.ProgressList
 import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
+import com.example.fitquest.module6and7.WorkoutQuizChallenge
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.module5.ExerciseGuideDetails
@@ -302,6 +303,20 @@ class MainActivity : ComponentActivity() {
                         }
                         composable(Screens.WorkoutSession.screen) {
                             WorkoutSession(navController, user = userProfile)
+                        }
+                        
+                        composable(
+                            route = Screens.WorkoutQuizChallenge.screen,
+                            arguments = listOf(
+                                navArgument("workoutName") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val workoutName = backStackEntry.arguments?.getString("workoutName")
+                            WorkoutQuizChallenge(
+                                navController = navController,
+                                workoutName = workoutName,
+                                user = userProfile
+                            )
                         }
 
                     }

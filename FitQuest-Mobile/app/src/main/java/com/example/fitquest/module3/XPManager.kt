@@ -223,5 +223,55 @@ class XPManager {
                 android.util.Log.e("XPManager", "Exception in awardXPForWeeklyChallenge: ${e.message}", e)
             }
         }
+
+        fun awardQuizXP(
+            userId: String,
+            xpAmount: Int,
+            currentLevel: Int,
+            currentXP: Int
+        ) {
+            try {
+                android.util.Log.d("XPManager", "=== Starting Quiz XP Award ===")
+                android.util.Log.d("XPManager", "User: $userId, XP Amount: $xpAmount")
+
+                val userRef = FirebaseHelper.databaseReference.child("users").child(userId)
+                var newXP = currentXP + xpAmount
+                var newLevel = currentLevel
+                var newTitle = getTitleByLevel(currentLevel)
+
+                // Handle level up
+                while (newXP >= MAX_XP_PER_LEVEL && newLevel < MAX_LEVEL) {
+                    newXP -= MAX_XP_PER_LEVEL
+                    newLevel++
+                    newTitle = getTitleByLevel(newLevel)
+                }
+
+                // Cap at max level
+                if (newLevel > MAX_LEVEL) {
+                    newLevel = MAX_LEVEL
+                    newXP = 0
+                }
+
+                val updates = mutableMapOf<String, Any>(
+                    "userXP" to newXP,
+                    "userLevel" to newLevel,
+                    "userTitle" to newTitle,
+                    "totalXPEarned" to ((currentXP + xpAmount).toLong())
+                )
+
+                userRef.updateChildren(updates)
+                    .addOnSuccessListener {
+                        android.util.Log.d("XPManager", "=== Quiz XP Award SUCCESS ===")
+                        android.util.Log.d("XPManager", "Firebase Updated: userXP=$newXP, userLevel=$newLevel")
+                        android.util.Log.d("XPManager", "XP Awarded: $xpAmount")
+                    }
+                    .addOnFailureListener { e ->
+                        android.util.Log.e("XPManager", "=== Quiz XP Award FAILED ===")
+                        android.util.Log.e("XPManager", "Error awarding quiz XP: ${e.message}", e)
+                    }
+            } catch (e: Exception) {
+                android.util.Log.e("XPManager", "Exception in awardQuizXP: ${e.message}", e)
+            }
+        }
     }
 }
