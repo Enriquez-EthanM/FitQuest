@@ -440,7 +440,7 @@ private fun QuizResultsScreen(
                     onClick = onContinue,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
+                        .height(100.dp)
                         .padding(top = 24.dp, bottom = 16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
                     shape = RoundedCornerShape(12.dp)

@@ -196,7 +196,7 @@ fun WorkoutList(
                                     workout = workout,
                                     navController = navController,
                                     modifier = Modifier
-                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                        .padding(horizontal = 16.dp, vertical = 4.dp)
                                         .animateItem(fadeInSpec = null, fadeOutSpec = null),
                                     workoutViewModel = workoutViewModel
                                 )

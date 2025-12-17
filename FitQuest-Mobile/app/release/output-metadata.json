@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.example.fitquest",
+  "applicationId": "ph.fqteam.fitquest",
   "variantName": "release",
   "elements": [
     {
