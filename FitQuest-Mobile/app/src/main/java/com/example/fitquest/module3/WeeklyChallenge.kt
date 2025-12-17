@@ -206,7 +206,7 @@ fun WeeklyChallengeOverlay(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "Start Challenge",
+                            text = "Start",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White

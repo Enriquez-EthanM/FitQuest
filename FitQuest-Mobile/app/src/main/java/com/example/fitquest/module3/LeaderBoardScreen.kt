@@ -1,5 +1,6 @@
 package com.example.fitquest.module3
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -22,447 +23,503 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.BottomNavBar
+import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.*
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun LeaderboardScreen(navController: NavHostController) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Levels", "Groups", "Weekly")
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PrimaryColor)
-            .padding(top = 16.dp)
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            DrawerContent(
+                onDestinationClick = { route ->
+                    coroutineScope.launch { drawerState.close() }
+                    navController.navigate(route)
+                }
+            )
+        },
+        scrimColor = Color.Black.copy(alpha = 0.32f)
     ) {
-        // Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(PrimaryColor)
-                .padding(16.dp),
-                
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            IconButton(
-                onClick = { navController.popBackStack() },
-                modifier = Modifier.size(48.dp)
+        Scaffold(
+            bottomBar = {
+                BottomNavBar(navController = navController)
+            }
+        ) {  innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(PrimaryColor)
+                    .padding(top = 16.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                // Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PrimaryColor)
+                        .padding(16.dp),
 
-            Text(
-                text = "🏆 Leaderboard",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center
-            )
-
-            Box(modifier = Modifier.size(48.dp))
-        }
-
-        // Tabs
-        TabRow(
-            selectedTabIndex = selectedTab,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(PrimaryColor),
-            containerColor = PrimaryColor,
-            contentColor = SecondaryColor,
-            divider = {
-                HorizontalDivider(
-                    modifier = Modifier.background(SecondaryColor.copy(alpha = 0.3f)),
-                    thickness = 1.dp,
-                    color = SecondaryColor.copy(alpha = 0.3f)
-                )
-            }
-        ) {
-            tabs.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    modifier = Modifier.background(PrimaryColor),
-                    text = {
-                        Text(
-                            text = title,
-                            fontSize = 14.sp,
-                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selectedTab == index) SecondaryColor else Color.White.copy(alpha = 0.6f)
-                        )
-                    }
-                )
-            }
-        }
-
-        // Content based on selected tab
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 16.dp)
-        ) {
-            when (selectedTab) {
-                0 -> LevelLeaderboardContent(navController)
-                1 -> GroupLeaderboardContent(navController)
-                2 -> WeeklyLeaderboardContent(navController)
-            }
-        }
-    }
-}
-
-@Composable
-fun LevelLeaderboardContent(navController: NavHostController) {
-    var leaderboardUsers by remember { mutableStateOf<List<User>>(emptyList()) }
-    var currentUserRank by remember { mutableStateOf(0) }
-    var isLoading by remember { mutableStateOf(true) }
-    val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
-
-    LaunchedEffect(Unit) {
-        try {
-            // Fetch all users
-            val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
-            val users = mutableListOf<User>()
-            var rank = 0
-
-            snapshot.children.sortedByDescending { userSnap ->
-                val user = userSnap.getValue(User::class.java)
-                "${user?.userLevel ?: 1}".toIntOrNull() ?: 1
-            }.forEach { userSnap ->
-                val user = userSnap.getValue(User::class.java)
-                if (user != null) {
-                    users.add(user)
-                    rank++
-                    if (user.id == currentUserId) {
-                        currentUserRank = rank
-                    }
-                }
-            }
-
-            leaderboardUsers = users.sortedWith(
-                compareBy<User> { -(it.userLevel) }
-                    .thenBy { -(it.userXP) }
-            )
-            isLoading = false
-        } catch (e: Exception) {
-            android.util.Log.e("LevelLeaderboard", "Error fetching leaderboard", e)
-            isLoading = false
-        }
-    }
-
-    if (isLoading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = SecondaryColor)
-        }
-    } else {
-        LeaderboardContent(
-            users = leaderboardUsers,
-            currentUserRank = currentUserRank,
-            scoreType = "XP",
-            getScore = { it.userXP }
-        )
-    }
-}
-
-@Composable
-fun GroupLeaderboardContent(navController: NavHostController) {
-    var groupMembers by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) } // <User, pushupCount>
-    var isLoading by remember { mutableStateOf(true) }
-    var groupName by remember { mutableStateOf("") }
-    val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
-
-    LaunchedEffect(Unit) {
-        try {
-            // Fetch current user's single group
-            val currentUserSnap = FirebaseHelper.databaseReference.child("users").child(currentUserId).get().await()
-            val currentUser = currentUserSnap.getValue(User::class.java)
-            val groupId = currentUser?.userGroup
-
-            if (groupId.isNullOrEmpty()) {
-                isLoading = false
-                return@LaunchedEffect
-            }
-
-            // Fetch group details and members
-            val groupSnap = FirebaseHelper.databaseReference.child("groups").child(groupId).get().await()
-            val groupData = groupSnap.value as? Map<*, *>
-            groupName = (groupData?.get("name") as? String) ?: "Group Challenge"
-            
-            val members = (groupData?.get("members") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
-
-            // Fetch active challenge ID from group
-            val activeChallengeId = (groupData?.get("activeChallengeId") as? String) ?: ""
-            
-            // Get participants map from the active challenge
-            var participantsMap = mapOf<String, Any>()
-            if (activeChallengeId.isNotEmpty()) {
-                val challengeSnap = FirebaseHelper.databaseReference.child("groupChallenges").child(activeChallengeId).get().await()
-                participantsMap = (challengeSnap.child("participants").value as? Map<String, Any>) ?: emptyMap()
-            }
-            
-            // Fetch full user data for each member
-            val memberDataList = mutableListOf<Pair<User, Int>>()
-            members.forEach { memberId ->
-                val userSnap = FirebaseHelper.databaseReference.child("users").child(memberId).get().await()
-                val user = userSnap.getValue(User::class.java)
-                if (user != null) {
-                    val pushupCount = when (val count = participantsMap[memberId]) {
-                        is Long -> count.toInt()
-                        is Double -> count.toInt()
-                        is Int -> count
-                        else -> 0
-                    }
-                    memberDataList.add(Pair(user, pushupCount))
-                }
-            }
-
-            // Sort by push-up count descending
-            groupMembers = memberDataList.sortedByDescending { it.second }
-            isLoading = false
-        } catch (e: Exception) {
-            android.util.Log.e("GroupLeaderboard", "Error fetching group leaderboard: ${e.message}", e)
-            isLoading = false
-        }
-    }
-
-    if (isLoading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = SecondaryColor)
-        }
-    } else if (groupMembers.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "No group data yet",
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Join a group and complete the push-up challenge!",
-                    color = Color.White.copy(alpha = 0.5f),
-                    fontSize = 12.sp
-                )
-            }
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PrimaryColor)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Group name header
-            Text(
-                text = groupName,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor
-            )
-
-            // Podium Section (if at least 3 members)
-            if (groupMembers.size >= 3) {
-                PodiumSectionGroup(
-                    first = groupMembers[0],
-                    second = groupMembers[1],
-                    third = groupMembers[2]
-                )
-            } else if (groupMembers.size == 2) {
-                PodiumSectionGroup(
-                    first = groupMembers[0],
-                    second = groupMembers[1],
-                    third = null
-                )
-            } else if (groupMembers.size == 1) {
-                PodiumSectionGroup(
-                    first = groupMembers[0],
-                    second = null,
-                    third = null
-                )
-            }
-
-            // Ranked List (4+)
-            if (groupMembers.size > 3) {
-                Text(
-                    text = "All Rankings",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SecondaryColor,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    itemsIndexed(groupMembers.drop(3)) { index, (user, pushupCount) ->
-                        GroupLeaderboardEntryCard(
-                            rank = index + 4,
-                            user = user,
-                            pushupCount = pushupCount,
-                            isCurrent = user.id == currentUserId
+                    IconButton(
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    Text(
+                        text = "🏆 Leaderboard",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SecondaryColor,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Box(modifier = Modifier.size(48.dp))
+                }
+
+                // Tabs
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PrimaryColor),
+                    containerColor = PrimaryColor,
+                    contentColor = SecondaryColor,
+                    divider = {
+                        HorizontalDivider(
+                            modifier = Modifier.background(SecondaryColor.copy(alpha = 0.3f)),
+                            thickness = 1.dp,
+                            color = SecondaryColor.copy(alpha = 0.3f)
+                        )
+                    }
+                ) {
+                    tabs.forEachIndexed { index, title ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            modifier = Modifier.background(PrimaryColor),
+                            text = {
+                                Text(
+                                    text = title,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (selectedTab == index) SecondaryColor else Color.White.copy(
+                                        alpha = 0.6f
+                                    )
+                                )
+                            }
                         )
                     }
                 }
+
+                // Content based on selected tab
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 16.dp)
+                ) {
+                    when (selectedTab) {
+                        0 -> LevelLeaderboardContent(navController)
+                        1 -> GroupLeaderboardContent(navController)
+                        2 -> WeeklyLeaderboardContent(navController)
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-fun WeeklyLeaderboardContent(navController: NavHostController) {
-    var weeklyLeaderboard by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
+        @Composable
+        fun LevelLeaderboardContent(navController: NavHostController) {
+            var leaderboardUsers by remember { mutableStateOf<List<User>>(emptyList()) }
+            var currentUserRank by remember { mutableStateOf(0) }
+            var isLoading by remember { mutableStateOf(true) }
+            val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
 
-    // Static weekly leaderboard data (default placeholder users with squat counts)
-    val staticWeeklyData = listOf(
-        Triple("Alex Champion", "💪", 287),
-        Triple("Jordan Elite", "🔥", 265),
-        Triple("Michael Brown", "⚡", 243),
-        Triple("Sarah Johnson", "🦾", 218)
-    )
+            LaunchedEffect(Unit) {
+                try {
+                    // Fetch all users
+                    val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
+                    val users = mutableListOf<User>()
+                    var rank = 0
 
-    LaunchedEffect(Unit) {
-        isLoading = true
-        try {
-            val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
-            val weeklyUsers = mutableListOf<Pair<User, Int>>()
-            val currentWeekStart = getWeekStart()
-            var hasRealData = false
-
-            snapshot.children.forEach { userSnap ->
-                val user = userSnap.getValue(User::class.java)
-                if (user != null) {
-                    val lastChallengeDate = user.lastWeeklyChallengeDate
-                    if (lastChallengeDate > 0) {
-                        val challengeCalendar = Calendar.getInstance().apply { timeInMillis = lastChallengeDate }
-                        val challengeWeekStart = getWeekStart(challengeCalendar.timeInMillis)
-                        
-                        if (challengeWeekStart == currentWeekStart) {
-                            val squatCount = userSnap.child("lastWeeklyChallengeSquats").value as? Long ?: 0L
-                            weeklyUsers.add(Pair(user, squatCount.toInt()))
-                            hasRealData = true
+                    snapshot.children.sortedByDescending { userSnap ->
+                        val user = userSnap.getValue(User::class.java)
+                        "${user?.userLevel ?: 1}".toIntOrNull() ?: 1
+                    }.forEach { userSnap ->
+                        val user = userSnap.getValue(User::class.java)
+                        if (user != null) {
+                            users.add(user)
+                            rank++
+                            if (user.id == currentUserId) {
+                                currentUserRank = rank
+                            }
                         }
                     }
+
+                    leaderboardUsers = users.sortedWith(
+                        compareBy<User> { -(it.userLevel) }
+                            .thenBy { -(it.userXP) }
+                    )
+                    isLoading = false
+                } catch (e: Exception) {
+                    android.util.Log.e("LevelLeaderboard", "Error fetching leaderboard", e)
+                    isLoading = false
                 }
             }
 
-            // If we have real data, use it; otherwise use static data
-            if (hasRealData) {
-                weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
-            } else {
-                // Create mock users from static data for demonstration
-                val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
-                    val mockUser = User(
-                        id = "static_user_$index",
-                        name = playerName,
-                        email = "user$index@fitquest.com",
-                        userLevel = (1..10).random(),
-                        userXP = (100..5000).random()
-                    )
-                    Pair(mockUser, squats)
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = SecondaryColor)
                 }
-                weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
-            }
-            isLoading = false
-        } catch (e: Exception) {
-            android.util.Log.e("WeeklyLeaderboard", "Error fetching weekly leaderboard", e)
-            // Fallback to static data on error
-            val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
-                val mockUser = User(
-                    id = "static_user_$index",
-                    name = playerName,
-                    email = "user$index@fitquest.com",
-                    userLevel = (1..10).random(),
-                    userXP = (100..5000).random()
+            } else {
+                LeaderboardContent(
+                    users = leaderboardUsers,
+                    currentUserRank = currentUserRank,
+                    scoreType = "XP",
+                    getScore = { it.userXP }
                 )
-                Pair(mockUser, squats)
             }
-            weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
-            isLoading = false
         }
-    }
 
-    // Refresh when screen comes back into focus
-    LaunchedEffect(navController.currentBackStackEntry) {
-        isLoading = true
-        try {
-            val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
-            val weeklyUsers = mutableListOf<Pair<User, Int>>()
-            val currentWeekStart = getWeekStart()
-            var hasRealData = false
+        @Composable
+        fun GroupLeaderboardContent(navController: NavHostController) {
+            var groupMembers by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) } // <User, pushupCount>
+            var isLoading by remember { mutableStateOf(true) }
+            var groupName by remember { mutableStateOf("") }
+            val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
 
-            snapshot.children.forEach { userSnap ->
-                val user = userSnap.getValue(User::class.java)
-                if (user != null) {
-                    val lastChallengeDate = user.lastWeeklyChallengeDate
-                    if (lastChallengeDate > 0) {
-                        val challengeCalendar = Calendar.getInstance().apply { timeInMillis = lastChallengeDate }
-                        val challengeWeekStart = getWeekStart(challengeCalendar.timeInMillis)
-                        
-                        if (challengeWeekStart == currentWeekStart) {
-                            val squatCount = userSnap.child("lastWeeklyChallengeSquats").value as? Long ?: 0L
-                            weeklyUsers.add(Pair(user, squatCount.toInt()))
-                            hasRealData = true
+            LaunchedEffect(Unit) {
+                try {
+                    // Fetch current user's single group
+                    val currentUserSnap =
+                        FirebaseHelper.databaseReference.child("users").child(currentUserId).get()
+                            .await()
+                    val currentUser = currentUserSnap.getValue(User::class.java)
+                    val groupId = currentUser?.userGroup
+
+                    if (groupId.isNullOrEmpty()) {
+                        isLoading = false
+                        return@LaunchedEffect
+                    }
+
+                    // Fetch group details and members
+                    val groupSnap =
+                        FirebaseHelper.databaseReference.child("groups").child(groupId).get()
+                            .await()
+                    val groupData = groupSnap.value as? Map<*, *>
+                    groupName = (groupData?.get("name") as? String) ?: "Group Challenge"
+
+                    val members =
+                        (groupData?.get("members") as? List<*>)?.mapNotNull { it as? String }
+                            ?: emptyList()
+
+                    // Fetch active challenge ID from group
+                    val activeChallengeId = (groupData?.get("activeChallengeId") as? String) ?: ""
+
+                    // Get participants map from the active challenge
+                    var participantsMap = mapOf<String, Any>()
+                    if (activeChallengeId.isNotEmpty()) {
+                        val challengeSnap =
+                            FirebaseHelper.databaseReference.child("groupChallenges")
+                                .child(activeChallengeId).get().await()
+                        participantsMap =
+                            (challengeSnap.child("participants").value as? Map<String, Any>)
+                                ?: emptyMap()
+                    }
+
+                    // Fetch full user data for each member
+                    val memberDataList = mutableListOf<Pair<User, Int>>()
+                    members.forEach { memberId ->
+                        val userSnap =
+                            FirebaseHelper.databaseReference.child("users").child(memberId).get()
+                                .await()
+                        val user = userSnap.getValue(User::class.java)
+                        if (user != null) {
+                            val pushupCount = when (val count = participantsMap[memberId]) {
+                                is Long -> count.toInt()
+                                is Double -> count.toInt()
+                                is Int -> count
+                                else -> 0
+                            }
+                            memberDataList.add(Pair(user, pushupCount))
+                        }
+                    }
+
+                    // Sort by push-up count descending
+                    groupMembers = memberDataList.sortedByDescending { it.second }
+                    isLoading = false
+                } catch (e: Exception) {
+                    android.util.Log.e(
+                        "GroupLeaderboard",
+                        "Error fetching group leaderboard: ${e.message}",
+                        e
+                    )
+                    isLoading = false
+                }
+            }
+
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = SecondaryColor)
+                }
+            } else if (groupMembers.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "No group data yet",
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Join a group and complete the push-up challenge!",
+                            color = Color.White.copy(alpha = 0.5f),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(PrimaryColor)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Group name header
+                    Text(
+                        text = groupName,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SecondaryColor
+                    )
+
+                    // Podium Section (if at least 3 members)
+                    if (groupMembers.size >= 3) {
+                        PodiumSectionGroup(
+                            first = groupMembers[0],
+                            second = groupMembers[1],
+                            third = groupMembers[2]
+                        )
+                    } else if (groupMembers.size == 2) {
+                        PodiumSectionGroup(
+                            first = groupMembers[0],
+                            second = groupMembers[1],
+                            third = null
+                        )
+                    } else if (groupMembers.size == 1) {
+                        PodiumSectionGroup(
+                            first = groupMembers[0],
+                            second = null,
+                            third = null
+                        )
+                    }
+
+                    // Ranked List (4+)
+                    if (groupMembers.size > 3) {
+                        Text(
+                            text = "All Rankings",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SecondaryColor,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            itemsIndexed(groupMembers.drop(3)) { index, (user, pushupCount) ->
+                                GroupLeaderboardEntryCard(
+                                    rank = index + 4,
+                                    user = user,
+                                    pushupCount = pushupCount,
+                                    isCurrent = user.id == currentUserId
+                                )
+                            }
                         }
                     }
                 }
             }
-
-            if (hasRealData) {
-                weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
-            } else {
-                val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
-                    val mockUser = User(
-                        id = "static_user_$index",
-                        name = playerName,
-                        email = "user$index@fitquest.com",
-                        userLevel = (1..10).random(),
-                        userXP = (100..5000).random()
-                    )
-                    Pair(mockUser, squats)
-                }
-                weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
-            }
-            isLoading = false
-        } catch (e: Exception) {
-            android.util.Log.e("WeeklyLeaderboard", "Error refreshing leaderboard", e)
-            isLoading = false
         }
-    }
 
-    if (isLoading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = SecondaryColor)
-        }
-    } else if (weeklyLeaderboard.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = "No weekly challenges completed this week yet!",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 14.sp
+        @Composable
+        fun WeeklyLeaderboardContent(navController: NavHostController) {
+            var weeklyLeaderboard by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) }
+            var isLoading by remember { mutableStateOf(true) }
+
+            // Static weekly leaderboard data (default placeholder users with squat counts)
+            val staticWeeklyData = listOf(
+                Triple("Alex Champion", "💪", 287),
+                Triple("Jordan Elite", "🔥", 265),
+                Triple("Michael Brown", "⚡", 243),
+                Triple("Sarah Johnson", "🦾", 218)
             )
+
+            LaunchedEffect(Unit) {
+                isLoading = true
+                try {
+                    val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
+                    val weeklyUsers = mutableListOf<Pair<User, Int>>()
+                    val currentWeekStart = getWeekStart()
+                    var hasRealData = false
+
+                    snapshot.children.forEach { userSnap ->
+                        val user = userSnap.getValue(User::class.java)
+                        if (user != null) {
+                            val lastChallengeDate = user.lastWeeklyChallengeDate
+                            if (lastChallengeDate > 0) {
+                                val challengeCalendar = Calendar.getInstance()
+                                    .apply { timeInMillis = lastChallengeDate }
+                                val challengeWeekStart =
+                                    getWeekStart(challengeCalendar.timeInMillis)
+
+                                if (challengeWeekStart == currentWeekStart) {
+                                    val squatCount =
+                                        userSnap.child("lastWeeklyChallengeSquats").value as? Long
+                                            ?: 0L
+                                    weeklyUsers.add(Pair(user, squatCount.toInt()))
+                                    hasRealData = true
+                                }
+                            }
+                        }
+                    }
+
+                    // If we have real data, use it; otherwise use static data
+                    if (hasRealData) {
+                        weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
+                    } else {
+                        // Create mock users from static data for demonstration
+                        val mockUsers =
+                            staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                                val mockUser = User(
+                                    id = "static_user_$index",
+                                    name = playerName,
+                                    email = "user$index@fitquest.com",
+                                    userLevel = (1..10).random(),
+                                    userXP = (100..5000).random()
+                                )
+                                Pair(mockUser, squats)
+                            }
+                        weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+                    }
+                    isLoading = false
+                } catch (e: Exception) {
+                    android.util.Log.e("WeeklyLeaderboard", "Error fetching weekly leaderboard", e)
+                    // Fallback to static data on error
+                    val mockUsers =
+                        staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                            val mockUser = User(
+                                id = "static_user_$index",
+                                name = playerName,
+                                email = "user$index@fitquest.com",
+                                userLevel = (1..10).random(),
+                                userXP = (100..5000).random()
+                            )
+                            Pair(mockUser, squats)
+                        }
+                    weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+                    isLoading = false
+                }
+            }
+
+            // Refresh when screen comes back into focus
+            LaunchedEffect(navController.currentBackStackEntry) {
+                isLoading = true
+                try {
+                    val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
+                    val weeklyUsers = mutableListOf<Pair<User, Int>>()
+                    val currentWeekStart = getWeekStart()
+                    var hasRealData = false
+
+                    snapshot.children.forEach { userSnap ->
+                        val user = userSnap.getValue(User::class.java)
+                        if (user != null) {
+                            val lastChallengeDate = user.lastWeeklyChallengeDate
+                            if (lastChallengeDate > 0) {
+                                val challengeCalendar = Calendar.getInstance()
+                                    .apply { timeInMillis = lastChallengeDate }
+                                val challengeWeekStart =
+                                    getWeekStart(challengeCalendar.timeInMillis)
+
+                                if (challengeWeekStart == currentWeekStart) {
+                                    val squatCount =
+                                        userSnap.child("lastWeeklyChallengeSquats").value as? Long
+                                            ?: 0L
+                                    weeklyUsers.add(Pair(user, squatCount.toInt()))
+                                    hasRealData = true
+                                }
+                            }
+                        }
+                    }
+
+                    if (hasRealData) {
+                        weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
+                    } else {
+                        val mockUsers =
+                            staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                                val mockUser = User(
+                                    id = "static_user_$index",
+                                    name = playerName,
+                                    email = "user$index@fitquest.com",
+                                    userLevel = (1..10).random(),
+                                    userXP = (100..5000).random()
+                                )
+                                Pair(mockUser, squats)
+                            }
+                        weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+                    }
+                    isLoading = false
+                } catch (e: Exception) {
+                    android.util.Log.e("WeeklyLeaderboard", "Error refreshing leaderboard", e)
+                    isLoading = false
+                }
+            }
+
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = SecondaryColor)
+                }
+            } else if (weeklyLeaderboard.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "No weekly challenges completed this week yet!",
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 14.sp
+                    )
+                }
+            } else {
+                val weeklyScoreMap = weeklyLeaderboard.associate { it.first.id to it.second }
+                LeaderboardContent(
+                    users = weeklyLeaderboard.map { it.first },
+                    currentUserRank = weeklyLeaderboard.indexOfFirst { it.first.id == FirebaseHelper.auth.currentUser?.uid } + 1,
+                    scoreType = "Squats",
+                    getScore = { user -> weeklyScoreMap[user.id] ?: 0 }
+                )
+            }
         }
-    } else {
-        val weeklyScoreMap = weeklyLeaderboard.associate { it.first.id to it.second }
-        LeaderboardContent(
-            users = weeklyLeaderboard.map { it.first },
-            currentUserRank = weeklyLeaderboard.indexOfFirst { it.first.id == FirebaseHelper.auth.currentUser?.uid } + 1,
-            scoreType = "Squats",
-            getScore = { user -> weeklyScoreMap[user.id] ?: 0 }
-        )
-    }
-}
+
 
 @Composable
 fun LeaderboardContent(

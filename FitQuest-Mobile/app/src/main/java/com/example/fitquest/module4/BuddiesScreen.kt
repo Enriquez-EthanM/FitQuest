@@ -26,8 +26,11 @@ import androidx.navigation.NavController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.module4.theme.*
 import com.example.fitquest.module4.viewmodels.BuddyViewModel
+import com.example.fitquest.navigation.drawer.DrawerContent
+import kotlinx.coroutines.launch
 
 @Composable
 fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = viewModel()) {
@@ -51,7 +54,7 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
         if (currentUserId.isNotEmpty()) {
             // Setup online presence tracking
             PresenceManager.setupPresence(currentUserId)
-            
+
             // Update last active timestamp
             FirebaseHelper.databaseReference.child("users").child(currentUserId)
                 .child("lastActive").setValue(System.currentTimeMillis())
@@ -66,7 +69,7 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
 
                         val newRequests = user.buddyRequests.filter { it.isNotEmpty() }
                         buddyRequests = newRequests
-                        
+
                         unreadRequestsCount = user.unreadBuddyRequests
                     }
                 }
@@ -91,7 +94,7 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
                     if (buddyRequests != newRequests) {
                         buddyRequests = newRequests
                     }
-                    
+
                     // Update unread count
                     unreadRequestsCount = user.unreadBuddyRequests
                 }
@@ -101,159 +104,179 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
                 println("Firebase listener cancelled: ${error.message}")
             }
         }
-        
+
         if (currentUserId.isNotEmpty()) {
             userRef.addValueEventListener(listener)
         }
-        
+
         // Clean up listener when composable is disposed
         onDispose {
             userRef.removeEventListener(listener)
         }
     }
 
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
 
-    Scaffold(
-        containerColor = PrimaryColor
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White
-                    )
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            DrawerContent(
+                onDestinationClick = { route ->
+                    coroutineScope.launch { drawerState.close() }
+                    navController.navigate(route)
                 }
-                Text(
-                    "Buddies",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-                Row {
-                    // Workout Reminders button with badge
-                    var unreadRemindersCount by remember { mutableStateOf(0) }
-                    
-                    LaunchedEffect(currentUserId) {
-                        if (currentUserId.isNotEmpty()) {
-                            FirebaseHelper.databaseReference.child("users").child(currentUserId)
-                                .child("unreadWorkoutReminders").get()
-                                .addOnSuccessListener { snapshot ->
-                                    unreadRemindersCount = snapshot.getValue(Int::class.java) ?: 0
-                                }
-                        }
+            )
+        },
+        scrimColor = Color.Black.copy(alpha = 0.32f)
+    ) {
+        Scaffold(
+            bottomBar = {
+                BottomNavBar(navController = navController)
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp)
+            ) {
+                // Header
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
                     }
-                    
-                    BadgedBox(
-                        badge = {
-                            if (unreadRemindersCount > 0) {
-                                Badge { Text("$unreadRemindersCount") }
+                    Text(
+                        "Buddies",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row {
+                        // Workout Reminders button with badge
+                        var unreadRemindersCount by remember { mutableStateOf(0) }
+
+                        LaunchedEffect(currentUserId) {
+                            if (currentUserId.isNotEmpty()) {
+                                FirebaseHelper.databaseReference.child("users").child(currentUserId)
+                                    .child("unreadWorkoutReminders").get()
+                                    .addOnSuccessListener { snapshot ->
+                                        unreadRemindersCount =
+                                            snapshot.getValue(Int::class.java) ?: 0
+                                    }
                             }
                         }
-                    ) {
-                        IconButton(onClick = { 
-                            // TODO: Add WorkoutReminders screen to navigation graph
-                            // navController.navigate(Screens.WorkoutReminders.screen)
-                        }) {
+
+                        BadgedBox(
+                            badge = {
+                                if (unreadRemindersCount > 0) {
+                                    Badge { Text("$unreadRemindersCount") }
+                                }
+                            }
+                        ) {
+                            IconButton(onClick = {
+                                // TODO: Add WorkoutReminders screen to navigation graph
+                                // navController.navigate(Screens.WorkoutReminders.screen)
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Notifications,
+                                    contentDescription = "Workout Reminders",
+                                    tint = SecondaryColor
+                                )
+                            }
+                        }
+
+                        IconButton(onClick = { navController.navigate(Screens.AddBuddyScreen.screen) }) {
                             Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Workout Reminders",
+                                imageVector = Icons.Default.PersonAdd,
+                                contentDescription = "Add Buddy",
                                 tint = SecondaryColor
                             )
                         }
                     }
-                    
-                    IconButton(onClick = { navController.navigate(Screens.AddBuddyScreen.screen) }) {
-                        Icon(
-                            imageVector = Icons.Default.PersonAdd,
-                            contentDescription = "Add Buddy",
-                            tint = SecondaryColor
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Modern Tab Row
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = CardBackground,
+                    contentColor = SecondaryColor
+                ) {
+                    tabs.forEachIndexed { index, (title, icon) ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = {
+                                selectedTab = index
+                                // Mark requests as read when opening Requests tab
+                                if (index == 1 && currentUserId.isNotEmpty()) {
+                                    PresenceManager.markRequestsAsRead(currentUserId)
+                                    unreadRequestsCount = 0
+                                }
+                            },
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (index == 1 && unreadRequestsCount > 0) {
+                                            Badge {
+                                                Text("$unreadRequestsCount")
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = title,
+                                        tint = if (selectedTab == index) SecondaryColor else Color.Gray
+                                    )
+                                }
+                            },
+                            text = {
+                                Text(
+                                    title,
+                                    color = if (selectedTab == index) Color.White else Color.Gray,
+                                    fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                                )
+                            }
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Modern Tab Row
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = CardBackground,
-                contentColor = SecondaryColor
-            ) {
-                tabs.forEachIndexed { index, (title, icon) ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { 
-                            selectedTab = index
-                            // Mark requests as read when opening Requests tab
-                            if (index == 1 && currentUserId.isNotEmpty()) {
-                                PresenceManager.markRequestsAsRead(currentUserId)
-                                unreadRequestsCount = 0
-                            }
-                        },
-                        icon = {
-                            BadgedBox(
-                                badge = {
-                                    if (index == 1 && unreadRequestsCount > 0) {
-                                        Badge {
-                                            Text("$unreadRequestsCount")
-                                        }
-                                    }
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = title,
-                                    tint = if (selectedTab == index) SecondaryColor else Color.Gray
-                                )
-                            }
-                        },
-                        text = {
-                            Text(
-                                title,
-                                color = if (selectedTab == index) Color.White else Color.Gray,
-                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
-                            )
+                when (selectedTab) {
+                    0 -> BuddiesTab(
+                        navController,
+                        buddies,
+                        currentUserId,
+                        onBuddyRemoved = { removedId ->
+                            buddies = buddies.filter { it != removedId }
                         }
                     )
+
+                    1 -> BuddyRequestsTab(
+                        buddyRequests,
+                        currentUserId,
+                        onRequestAccepted = { userId ->
+                            buddyRequests = buddyRequests.filter { it != userId }
+                            buddies = buddies + userId
+                        },
+                        onRequestDeclined = { userId ->
+                            buddyRequests = buddyRequests.filter { it != userId }
+                        }
+                    )
+
+                    2 -> GroupsTab(navController)
                 }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            when (selectedTab) {
-                0 -> BuddiesTab(
-                    navController, 
-                    buddies, 
-                    currentUserId, 
-                    onBuddyRemoved = { removedId ->
-                        buddies = buddies.filter { it != removedId }
-                    }
-                )
-                1 -> BuddyRequestsTab(
-                    buddyRequests, 
-                    currentUserId,
-                    onRequestAccepted = { userId ->
-                        buddyRequests = buddyRequests.filter { it != userId }
-                        buddies = buddies + userId
-                    },
-                    onRequestDeclined = { userId ->
-                        buddyRequests = buddyRequests.filter { it != userId }
-                    }
-                )
-                2 -> GroupsTab(navController)
             }
         }
     }
@@ -261,8 +284,8 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
 
 @Composable
 fun BuddiesTab(
-    navController: NavController, 
-    buddies: List<String>, 
+    navController: NavController,
+    buddies: List<String>,
     currentUserId: String,
     onBuddyRemoved: (String) -> Unit
 ) {
@@ -278,7 +301,7 @@ fun BuddiesTab(
             isLoadingUsers = true
             val userMap = mutableMapOf<String, User>()
             var completedCount = 0
-            
+
             buddies.forEach { userId ->
                 if (userId.isNotEmpty()) {
                     FirebaseHelper.databaseReference.child("users").child(userId).get()
@@ -332,7 +355,7 @@ fun BuddiesTab(
         val buddiesList = remember(buddies.size) {
             buddies.toList()
         }
-        
+
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -349,7 +372,7 @@ fun BuddiesTab(
                         onRemove = {
                             // Update UI immediately
                             onBuddyRemoved(buddyId)
-                            
+
                             // Then sync to Firebase
                             removeBuddy(currentUserId, buddyId)
                         }
@@ -362,7 +385,7 @@ fun BuddiesTab(
 
 @Composable
 fun BuddyRequestsTab(
-    buddyRequests: List<String>, 
+    buddyRequests: List<String>,
     currentUserId: String,
     onRequestAccepted: (String) -> Unit,
     onRequestDeclined: (String) -> Unit
@@ -376,7 +399,7 @@ fun BuddyRequestsTab(
         } else {
             val userMap = mutableMapOf<String, User>()
             var completedCount = 0
-            
+
             buddyRequests.forEach { userId ->
                 if (userId.isNotEmpty()) {
                     FirebaseHelper.databaseReference.child("users").child(userId).get()
@@ -415,7 +438,7 @@ fun BuddyRequestsTab(
         val requestsList = remember(buddyRequests.size) {
             buddyRequests.toList()
         }
-        
+
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -432,7 +455,7 @@ fun BuddyRequestsTab(
                         onAccept = {
                             // Update UI immediately
                             onRequestAccepted(userId)
-                            
+
                             // Then sync to Firebase
                             acceptBuddyRequest(
                                 userId,
@@ -445,7 +468,7 @@ fun BuddyRequestsTab(
                         onDecline = {
                             // Update UI immediately
                             onRequestDeclined(userId)
-                            
+
                             // Then sync to Firebase
                             declineBuddyRequest(
                                 userId,
@@ -493,7 +516,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
     var workoutStreak by remember { mutableStateOf(0) }
     var showReminderSent by remember { mutableStateOf(false) }
     val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
-    
+
     // Load buddy's workout streak from Firebase
     LaunchedEffect(user.id) {
         user.id?.let { userId ->
@@ -504,7 +527,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                 }
         }
     }
-    
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -519,7 +542,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
             // Profile Avatar with online indicator
             Box {
                 ProfileAvatar(user = user, size = 56.dp)
-                
+
                 // Online status indicator (green dot)
                 if (user.isOnline) {
                     Box(
@@ -532,9 +555,9 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     )
                 }
             }
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             // User Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -544,14 +567,14 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                
+
                 // Status text
                 Text(
                     text = if (user.isOnline) "Online" else getRelativeTime(user.lastActive),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (user.isOnline) Color.Green else Color.Gray
                 )
-                
+
                 // Workout Streak Display
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -570,7 +593,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     )
                 }
             }
-            
+
             // Remind to Workout button
             IconButton(
                 onClick = {
@@ -586,7 +609,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     tint = if (showReminderSent) Color.Green else SecondaryColor
                 )
             }
-            
+
             // Info button
             IconButton(onClick = { showDetailsDialog = true }) {
                 Icon(
@@ -595,7 +618,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     tint = SecondaryColor
                 )
             }
-            
+
             // Remove button
             IconButton(onClick = { showRemoveDialog = true }) {
                 Icon(
@@ -606,7 +629,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
             }
         }
     }
-    
+
     // Remove confirmation dialog
     if (showRemoveDialog) {
         AlertDialog(
@@ -628,7 +651,7 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
             }
         )
     }
-    
+
     // Details dialog with shared activities
     if (showDetailsDialog) {
         BuddyDetailsDialog(
@@ -657,9 +680,9 @@ fun BuddyRequestCard(
         ) {
             // Profile Avatar
             ProfileAvatar(user = user, size = 56.dp)
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             // User Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -676,7 +699,7 @@ fun BuddyRequestCard(
                 )
             }
         }
-        
+
         // Action buttons
         Row(
             modifier = Modifier
@@ -701,7 +724,7 @@ fun BuddyRequestCard(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text("Decline")
             }
-            
+
             Button(
                 onClick = onAccept,
                 modifier = Modifier.weight(1f),
@@ -749,9 +772,9 @@ fun GroupItem(name: String) {
                     modifier = Modifier.size(32.dp)
                 )
             }
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleMedium,
@@ -759,7 +782,7 @@ fun GroupItem(name: String) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            
+
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = null,
@@ -788,9 +811,9 @@ fun LoadingBuddyCard() {
                     .clip(CircleShape)
                     .background(Color.Gray.copy(alpha = 0.3f))
             )
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             Column {
                 Box(
                     modifier = Modifier
@@ -831,28 +854,28 @@ fun EmptyState(
             modifier = Modifier.size(120.dp),
             tint = Color.Gray.copy(alpha = 0.3f)
         )
-        
+
         Spacer(modifier = Modifier.height(24.dp))
-        
+
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             color = Color.White,
             fontWeight = FontWeight.Bold
         )
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        
+
         if (actionText != null && onAction != null) {
             Spacer(modifier = Modifier.height(24.dp))
-            
+
             Button(
                 onClick = onAction,
                 colors = ButtonDefaults.buttonColors(
@@ -883,7 +906,7 @@ fun ProfileAvatar(user: User, size: androidx.compose.ui.unit.Dp) {
             null
         }
     }
-    
+
     if (bitmap != null) {
         Image(
             bitmap = bitmap.asImageBitmap(),
@@ -920,10 +943,10 @@ fun DefaultAvatar(user: User, size: androidx.compose.ui.unit.Dp) {
 
 fun getRelativeTime(timestamp: Long): String {
     if (timestamp == 0L) return "Never active"
-    
+
     val now = System.currentTimeMillis()
     val diff = now - timestamp
-    
+
     return when {
         diff < 60_000 -> "Active now"
         diff < 3600_000 -> "${diff / 60_000}m ago"
@@ -938,7 +961,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
     // Get current user for compatibility calculation
     var currentUser by remember { mutableStateOf<User?>(null) }
     var compatibilityScore by remember { mutableStateOf(0) }
-    
+
     LaunchedEffect(Unit) {
         val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
         if (currentUserId.isNotEmpty()) {
@@ -958,7 +981,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                 }
         }
     }
-    
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -1006,10 +1029,10 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                             )
                         }
                     }
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
                 }
-                
+
                 // Workout Types
                 if (user.workoutTypes.isNotEmpty()) {
                     Text(
@@ -1038,7 +1061,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                 }
-                
+
                 // Fitness Goals
                 if (user.fitnessGoals.isNotEmpty()) {
                     Text(
@@ -1066,7 +1089,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                 }
-                
+
                 // Preferred Workout Times
                 if (user.preferredWorkoutTimes.isNotEmpty()) {
                     Text(
@@ -1087,7 +1110,7 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
                         color = Color.Gray
                     )
                 }
-                
+
                 // Empty state
                 if (user.workoutTypes.isEmpty() && user.fitnessGoals.isEmpty() && user.preferredWorkoutTimes.isEmpty()) {
                     Text(
@@ -1111,7 +1134,7 @@ fun acceptBuddyRequest(requesterId: String, currentUserId: String, onSuccess: ()
         println("Invalid IDs: requesterId=$requesterId, currentUserId=$currentUserId")
         return
     }
-    
+
     // 1. Add the requester to current user's buddies
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
 
@@ -1127,7 +1150,7 @@ fun acceptBuddyRequest(requesterId: String, currentUserId: String, onSuccess: ()
         currentUserRef.child("buddyRequests").get().addOnSuccessListener { reqSnapshot ->
             val requests = reqSnapshot.children.mapNotNull { it.getValue(String::class.java) }.toMutableList()
             requests.remove(requesterId)
-            
+
             // Update both fields together
             currentUserRef.updateChildren(mapOf(
                 "buddies" to buddies,
@@ -1156,7 +1179,7 @@ fun declineBuddyRequest(requesterId: String, currentUserId: String, onSuccess: (
         println("Invalid IDs: requesterId=$requesterId, currentUserId=$currentUserId")
         return
     }
-    
+
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
 
     currentUserRef.child("buddyRequests").get().addOnSuccessListener { snapshot ->
@@ -1174,7 +1197,7 @@ fun removeBuddy(currentUserId: String, buddyId: String) {
         println("Invalid IDs: currentUserId=$currentUserId, buddyId=$buddyId")
         return
     }
-    
+
     // Remove buddy from current user's list
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
     currentUserRef.child("buddies").get().addOnSuccessListener { snapshot ->
@@ -1182,7 +1205,7 @@ fun removeBuddy(currentUserId: String, buddyId: String) {
         buddies.remove(buddyId)
         currentUserRef.child("buddies").setValue(buddies)
     }
-    
+
     // Remove current user from buddy's list
     val buddyRef = FirebaseHelper.databaseReference.child("users").child(buddyId)
     buddyRef.child("buddies").get().addOnSuccessListener { snapshot ->
@@ -1198,10 +1221,10 @@ fun sendWorkoutReminder(fromUserId: String, toUserId: String) {
         .addOnSuccessListener { snapshot ->
             val fromUser = snapshot.getValue(User::class.java)
             val fromName = fromUser?.name ?: "Your buddy"
-            
+
             // Create reminder ID
             val reminderId = FirebaseHelper.databaseReference.push().key ?: return@addOnSuccessListener
-            
+
             // Create reminder data
             val reminder = mapOf(
                 "id" to reminderId,
@@ -1213,24 +1236,24 @@ fun sendWorkoutReminder(fromUserId: String, toUserId: String) {
                 "isRead" to false,
                 "type" to "workout_reminder"
             )
-            
+
             // Save reminder to Firebase
             FirebaseHelper.databaseReference.child("workoutReminders").child(reminderId)
                 .setValue(reminder)
-            
+
             // Add to user's reminder list
             val userRef = FirebaseHelper.databaseReference.child("users").child(toUserId)
             userRef.child("workoutReminders").get().addOnSuccessListener { reminderSnapshot ->
-                val reminders = reminderSnapshot.children.mapNotNull { 
-                    it.getValue(String::class.java) 
+                val reminders = reminderSnapshot.children.mapNotNull {
+                    it.getValue(String::class.java)
                 }.toMutableList()
-                
+
                 reminders.add(reminderId)
-                
+
                 // Get current unread count for the receiver
                 userRef.child("unreadWorkoutReminders").get().addOnSuccessListener { unreadSnapshot ->
                     val currentUnread = unreadSnapshot.getValue(Int::class.java) ?: 0
-                    
+
                     userRef.updateChildren(mapOf(
                         "workoutReminders" to reminders,
                         "unreadWorkoutReminders" to currentUnread + 1
@@ -1238,4 +1261,4 @@ fun sendWorkoutReminder(fromUserId: String, toUserId: String) {
                 }
             }
         }
-}
+    }
