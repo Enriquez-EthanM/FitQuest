@@ -8,8 +8,8 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="ph.fqteam.fitquest" />
-                  <option name="mobileSdkAppId" value="1:962855229994:android:4accbd088e1f1286efc153" />
+                  <option name="appId" value="com.example.fitquest" />
+                  <option name="mobileSdkAppId" value="1:962855229994:android:fed3dc2dac8cd829efc153" />
                   <option name="projectId" value="fitquest-395e7" />
                   <option name="projectNumber" value="962855229994" />
                 </ConnectionSetting>

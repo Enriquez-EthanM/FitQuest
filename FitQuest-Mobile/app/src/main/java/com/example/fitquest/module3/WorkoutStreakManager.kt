@@ -112,15 +112,17 @@ object WorkoutStreakManager {
 
         db.child("users").child(userId).child("streakData").get()
             .addOnSuccessListener { snapshot ->
-                val streak = snapshot.child("streakCount").getValue(Int::class.java) ?: 0
+                val workoutStreak = snapshot.child("workoutStreak").getValue(Int::class.java) ?: 0
+                val goalProgressStreak = snapshot.child("goalProgressStreak").getValue(Int::class.java) ?: 0
+                val achievementStreak = snapshot.child("achievementStreak").getValue(Int::class.java) ?: 0
                 val lastDate = snapshot.child("lastCompletedDate").getValue(String::class.java)
 
-                if (lastDate != null) {
-                    prefs.edit()
-                        .putInt(STREAK_COUNT_KEY, streak)
-                        .putString(LAST_WORKOUT_DATE_KEY, lastDate)
-                        .apply()
-                }
+                prefs.edit()
+                    .putInt(STREAK_COUNT_KEY, workoutStreak)
+                    .putInt(GOAL_PROGRESS_STREAK_KEY, goalProgressStreak)
+                    .putInt(ACHIEVEMENT_STREAK_KEY, achievementStreak)
+                    .putString(LAST_WORKOUT_DATE_KEY, lastDate ?: "")
+                    .apply()
 
                 onComplete?.invoke()
             }
