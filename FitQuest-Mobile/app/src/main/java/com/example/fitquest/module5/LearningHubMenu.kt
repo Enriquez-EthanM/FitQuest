@@ -63,7 +63,8 @@ fun LearningHubMenu(navController: NavHostController) {
                     .padding(top = 16.dp)
                     .padding(innerPadding)
             ) {
-                item {
+
+                item{
                     // Header with gradient background
                     Column(
                         modifier = Modifier
@@ -75,19 +76,6 @@ fun LearningHubMenu(navController: NavHostController) {
                             )
                             .padding(vertical = 20.dp, horizontal = 16.dp)
                     ) {
-                        // Hamburger menu button at top
-                        IconButton(
-                            onClick = { coroutineScope.launch { drawerState.open() } },
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu",
-                                tint = Color.White,
-                                modifier = Modifier.height(28.dp)
-                            )
-                        }
-                        
                         // Content centered
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -127,7 +115,7 @@ fun LearningHubMenu(navController: NavHostController) {
                             description = "Learn proper form and technique for 12+ exercises",
                             icon = Icons.Default.FitnessCenter,
                             onClick = { navController.navigate(Screens.ExerciseGuideMenu.screen) },
-                            height = 160.dp
+                            height = 120.dp
                         )
                     }
                 }
@@ -140,7 +128,7 @@ fun LearningHubMenu(navController: NavHostController) {
                             description = "Choose from curated workout plans",
                             icon = Icons.Default.MenuBook,
                             onClick = { navController.navigate(Screens.PremadeWorkoutsMenu.screen) },
-                            height = 160.dp
+                            height = 120.dp
                         )
                     }
                 }
