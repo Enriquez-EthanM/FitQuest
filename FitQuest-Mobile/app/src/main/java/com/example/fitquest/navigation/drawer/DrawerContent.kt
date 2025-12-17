@@ -100,6 +100,12 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             onClick = onDestinationClick
         )
         DrawerItem(
+            label = "Groups",
+            icon = Icons.Filled.Group,
+            route = Screens.Groups.screen,
+            onClick = onDestinationClick
+        )
+        DrawerItem(
             label = "Profile",
             icon = Icons.Filled.Person,
             route = Screens.Personalization.screen,
@@ -109,12 +115,6 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             label = "Learning Hub",
             icon = Icons.Filled.Book,
             route = Screens.LearningHubMenu.screen,
-            onClick = onDestinationClick
-        )
-        DrawerItem(
-            label = "Challenges",
-            icon = Icons.Filled.EmojiEvents,
-            route = Screens.WorkoutStreakCelebration.screen,
             onClick = onDestinationClick
         )
         DrawerItem(

@@ -34,6 +34,7 @@ sealed class Screens(val screen: String) {
 
     //Module 4 - Buddies
     data object Buddies: Screens("Buddies")
+    data object Groups: Screens("Groups")
     data object AddBuddyScreen: Screens("AddBuddyScreen")
     data object WorkoutReminders: Screens("WorkoutReminders")
     data object GroupDetails: Screens("GroupDetails/{groupId}") {

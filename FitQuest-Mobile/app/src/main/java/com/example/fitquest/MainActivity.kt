@@ -42,6 +42,7 @@ import com.example.fitquest.module3.SquatCounterScreen
 import com.example.fitquest.module3.SquatCalibrationScreen
 import com.example.fitquest.module4.AddBuddyScreen
 import com.example.fitquest.module4.BuddiesScreen
+import com.example.fitquest.module4.GroupsTab
 import com.example.fitquest.module4.viewmodels.BuddyViewModel
 import com.example.fitquest.module6and7.CreateWorkout
 import com.example.fitquest.module6and7.DetailWorkout
@@ -207,6 +208,9 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                                 viewModel = buddy  // Use the Module4UserViewModel instance
                             )
+                        }
+                        composable(Screens.Groups.screen) {
+                            GroupsTab(navController = navController)
                         }
                         composable(Screens.AddBuddyScreen.screen) {
                             AddBuddyScreen(

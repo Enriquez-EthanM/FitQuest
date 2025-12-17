@@ -199,6 +199,7 @@ fun SquatCounterScreen(navController: NavController) {
             SquatDetectionCamera(
                 onSquatDetected = { squatCount++ },
                 onDetectorCreated = { detector -> squatDetector = detector },
+                exerciseType = "squats",
                 modifier = Modifier.fillMaxSize()
             )
         } else {
@@ -314,6 +315,7 @@ fun SquatCounterScreen(navController: NavController) {
 fun SquatDetectionCamera(
     onSquatDetected: () -> Unit,
     onDetectorCreated: (SquatDetector) -> Unit = {},
+    exerciseType: String = "squats",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -346,7 +348,8 @@ fun SquatDetectionCamera(
                                             // Set camera frame size - matching our target resolution
                                             poseOverlayView?.setCameraFrameSize(1080, 1920)
                                             poseOverlayView?.updatePose(pose)
-                                        }
+                                        },
+                                        exerciseType = exerciseType
                                     )
                                     onDetectorCreated(detector)
                                     it.setAnalyzer(

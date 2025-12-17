@@ -38,7 +38,9 @@ import android.util.Log
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
 import com.example.fitquest.module3.SquatDetector
+import com.example.fitquest.module3.PoseOverlayView
 import com.example.fitquest.module4.dataclass.GroupChallenge
+import com.example.fitquest.module4.dataclass.MemberChallengeStats
 import com.example.fitquest.module4.GroupRepository
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
@@ -55,6 +57,7 @@ fun GroupChallengeScreen(navController: NavController, challengeId: String) {
     var isLoading by remember { mutableStateOf(true) }
     val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
     var isDetecting by remember { mutableStateOf(false) }
+    var isShowingCompletion by remember { mutableStateOf(false) }  // NEW: Show completion screen
     var squatCount by remember { mutableStateOf(0) }
     var currentUserStats by remember { mutableStateOf<MemberChallengeStats?>(null) }
     var selectedExercise by remember { mutableStateOf("squats") }
@@ -76,77 +79,165 @@ fun GroupChallengeScreen(navController: NavController, challengeId: String) {
             .addOnSuccessListener { snapshot ->
                 challenge = snapshot.getValue(GroupChallenge::class.java)
                 
-                val stats = mutableMapOf<String, MemberChallengeStats>()
-                challenge?.participants?.forEach { (userId, count) ->
-                    stats[userId] = MemberChallengeStats(
-                        userId = userId,
-                        squats = count,
-                        pushups = 0,
-                        totalCount = count
-                    )
+                if (challenge != null) {
+                    // Load group members to build leaderboard dynamically
+                    FirebaseHelper.databaseReference.child("groups").child(challenge!!.groupId).get()
+                        .addOnSuccessListener { groupSnapshot ->
+                            val groupMembers = mutableListOf<String>()
+                            groupSnapshot.child("members").children.forEach { child ->
+                                val memberId = child.value as? String
+                                if (memberId != null) {
+                                    groupMembers.add(memberId)
+                                }
+                            }
+                            
+                            // Fetch each member's personal stats for this challenge
+                            val stats = mutableMapOf<String, MemberChallengeStats>()
+                            var completedCount = 0
+                            
+                            groupMembers.forEach { userId ->
+                                FirebaseHelper.databaseReference
+                                    .child("users").child(userId)
+                                    .child("memberStats").child(challengeId).get()
+                                    .addOnSuccessListener { userSnapshot ->
+                                        val userMemberStats = userSnapshot.getValue(MemberChallengeStats::class.java)
+                                        
+                                        // If memberStats doesn't exist, try to load from challenge participants (historical data)
+                                        val finalStats = if (userMemberStats != null) {
+                                            userMemberStats
+                                        } else {
+                                            val participantCount = challenge!!.participants[userId] ?: 0
+                                            MemberChallengeStats(
+                                                userId = userId,
+                                                squats = 0,
+                                                pushups = participantCount,
+                                                totalCount = participantCount
+                                            )
+                                        }
+                                        stats[userId] = finalStats
+                                        completedCount++
+                                        
+                                        // Once all members loaded, update UI
+                                        if (completedCount == groupMembers.size) {
+                                            memberStats = stats.toMap()
+                                            currentUserStats = stats[currentUserId]
+                                            isLoading = false
+                                        }
+                                    }
+                            }
+                            
+                            // Handle case where group has no members
+                            if (groupMembers.isEmpty()) {
+                                memberStats = emptyMap()
+                                isLoading = false
+                            }
+                        }
                 }
-                memberStats = stats
-                currentUserStats = stats[currentUserId]
-                isLoading = false
             }
     }
 
-    // Inactivity timer for ending detection
-    LaunchedEffect(isDetecting, squatCount) {
-        if (isDetecting) {
-            while (isDetecting) {
-                delay(500)
-                val timeSinceLastSquat = System.currentTimeMillis() - lastSquatTime
-                if (timeSinceLastSquat > 5000) { // 5 second inactivity
-                    // Auto-log and end detection
-                    if (squatCount > 0) {
-                        val currentStats = currentUserStats?.copy() ?: MemberChallengeStats(
-                            userId = currentUserId,
-                            squats = 0,
-                            pushups = 0,
-                            totalCount = 0
-                        )
-                        
-                        if (selectedExercise == "squats") {
-                            currentStats.squats += squatCount
-                        } else {
-                            currentStats.pushups += squatCount
-                        }
-                        currentStats.totalCount = currentStats.squats + currentStats.pushups
-                        
-                        GroupRepository.logSquatsToChallenge(
-                            challengeId = challengeId,
-                            userId = currentUserId,
-                            squatCount = squatCount,
-                            onSuccess = {
-                                currentUserStats = currentStats
-                                isDetecting = false
-                                squatCount = 0
-                                squatDetector?.close()
-                                
-                                FirebaseHelper.databaseReference.child("groupChallenges").child(challengeId).get()
-                                    .addOnSuccessListener { snapshot ->
-                                        challenge = snapshot.getValue(GroupChallenge::class.java)
-                                        val updatedStats = mutableMapOf<String, MemberChallengeStats>()
-                                        challenge?.participants?.forEach { (userId, count) ->
-                                            updatedStats[userId] = MemberChallengeStats(
-                                                userId = userId,
-                                                squats = count,
-                                                pushups = 0,
-                                                totalCount = count
-                                            )
+    // Inactivity timer for ending detection - monitors detector's isInactive() state
+    LaunchedEffect(squatDetector, isDetecting) {
+        while (isDetecting && squatDetector != null) {
+            delay(500)
+            // ONLY trigger auto-stop if user has completed at least 1 rep AND gone idle
+            if (squatCount > 0 && squatDetector?.isInactive() == true) {
+                android.util.Log.d("GroupChallenge", "User inactive for 5+ seconds, auto-saving $squatCount reps")
+                
+                // Auto-log and end detection
+                val baseStats = currentUserStats ?: MemberChallengeStats(
+                    userId = currentUserId,
+                    squats = 0,
+                    pushups = 0,
+                    totalCount = 0
+                )
+                
+                val updatedSquats = if (selectedExercise == "squats") baseStats.squats + squatCount else baseStats.squats
+                val updatedPushups = if (selectedExercise == "pushups") baseStats.pushups + squatCount else baseStats.pushups
+                val currentStats = MemberChallengeStats(
+                    userId = baseStats.userId,
+                    squats = updatedSquats,
+                    pushups = updatedPushups,
+                    totalCount = updatedSquats + updatedPushups
+                )
+                
+                android.util.Log.d("GroupChallenge", "Saving to Firebase: ${selectedExercise} count = $squatCount")
+                
+                // Only add to group progress if it's push-ups
+                if (selectedExercise == "pushups") {
+                    GroupRepository.logSquatsToChallenge(
+                        challengeId = challengeId,
+                        userId = currentUserId,
+                        squatCount = squatCount,
+                        onSuccess = {
+                            android.util.Log.d("GroupChallenge", "Successfully saved $squatCount to Firebase")
+                            
+                            // Save to user's personal challenge stats
+                            FirebaseHelper.databaseReference
+                                .child("users").child(currentUserId)
+                                .child("memberStats").child(challengeId)
+                                .setValue(currentStats)
+                                .addOnSuccessListener {
+                                    currentUserStats = currentStats
+                                    squatDetector?.close()
+                                    isShowingCompletion = true
+                                    
+                                    // Refresh leaderboard by reloading all members' stats
+                                    FirebaseHelper.databaseReference.child("groups").child(challenge!!.groupId).get()
+                                        .addOnSuccessListener { groupSnapshot ->
+                                            val groupMembers = mutableListOf<String>()
+                                            groupSnapshot.child("members").children.forEach { child ->
+                                                val memberId = child.value as? String
+                                                if (memberId != null) {
+                                                    groupMembers.add(memberId)
+                                                }
+                                            }
+                                            
+                                            val updatedStats = mutableMapOf<String, MemberChallengeStats>()
+                                            var loadedCount = 0
+                                            
+                                            groupMembers.forEach { userId ->
+                                                FirebaseHelper.databaseReference
+                                                    .child("users").child(userId)
+                                                    .child("memberStats").child(challengeId).get()
+                                                    .addOnSuccessListener { userSnapshot ->
+                                                        val userMemberStats = userSnapshot.getValue(MemberChallengeStats::class.java)
+                                                            ?: MemberChallengeStats(
+                                                                userId = userId,
+                                                                squats = 0,
+                                                                pushups = 0,
+                                                                totalCount = 0
+                                                            )
+                                                        updatedStats[userId] = userMemberStats
+                                                        loadedCount++
+                                                        
+                                                        if (loadedCount == groupMembers.size) {
+                                                            memberStats = updatedStats.toMap()
+                                                        }
+                                                    }
+                                            }
                                         }
-                                        memberStats = updatedStats
-                                    }
-                            },
-                            onFailure = { error ->
-                                Log.e("GroupChallenge", "Failed: $error")
-                                isDetecting = false
-                                squatDetector?.close()
-                            }
-                        )
-                    }
+                                }
+                        },
+                        onFailure = { error ->
+                            android.util.Log.e("GroupChallenge", "Failed to save: $error")
+                            squatDetector?.close()
+                            isShowingCompletion = true
+                        }
+                    )
+                } else {
+                    // Squats only update user personal stats, not group progress
+                    FirebaseHelper.databaseReference
+                        .child("users").child(currentUserId)
+                        .child("memberStats").child(challengeId)
+                        .setValue(currentStats)
+                        .addOnSuccessListener {
+                            currentUserStats = currentStats
+                            squatDetector?.close()
+                            isShowingCompletion = true
+                        }
                 }
+                isDetecting = false  // Stop detection loop
             }
         }
     }
@@ -156,7 +247,45 @@ fun GroupChallengeScreen(navController: NavController, challengeId: String) {
             CircularProgressIndicator(color = SecondaryColor)
         }
     } else if (challenge != null) {
-        if (isDetecting) {
+        if (isShowingCompletion) {
+            // Completion screen - show result briefly before returning
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(PrimaryColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(24.dp)
+                ) {
+                    Text(
+                        "✅ SAVED!",
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SecondaryColor
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text(
+                        "You completed $squatCount ${if (selectedExercise == "squats") "squats" else "push-ups"}",
+                        fontSize = 20.sp,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(40.dp))
+                    Button(
+                        onClick = {
+                            isShowingCompletion = false
+                            squatCount = 0
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Back to Challenge", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        } else if (isDetecting) {
             // Squat Detection Screen
             SquatDetectionScreen(
                 onSquatDetected = {
@@ -235,10 +364,6 @@ fun GroupChallengeScreen(navController: NavController, challengeId: String) {
                                 Text("YOUR STATS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f))
                                 Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("🦵 Squats", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
-                                        Text("${currentUserStats!!.squats}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = SecondaryColor)
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
                                         Text("💪 Push-ups", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
                                         Text("${currentUserStats!!.pushups}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = SecondaryColor)
                                     }
@@ -247,72 +372,20 @@ fun GroupChallengeScreen(navController: NavController, challengeId: String) {
                         }
                     }
 
-                    if (challenge!!.exerciseType == "pushups") {
-                        Button(
-                            onClick = {
-                                selectedExercise = "pushups"
-                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                    isDetecting = true
-                                } else {
-                                    permissionLauncher.launch(Manifest.permission.CAMERA)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("💪 START PUSH-UPS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-                    } else if (challenge!!.exerciseType == "squats") {
-                        Button(
-                            onClick = {
-                                selectedExercise = "squats"
-                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                    isDetecting = true
-                                } else {
-                                    permissionLauncher.launch(Manifest.permission.CAMERA)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("🦵 START SQUATS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-                    } else {
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = {
-                                    selectedExercise = "squats"
-                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                        isDetecting = true
-                                    } else {
-                                        permissionLauncher.launch(Manifest.permission.CAMERA)
-                                    }
-                                },
-                                modifier = Modifier.weight(1f).height(56.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("🦵 SQUATS", color = Color.White, fontWeight = FontWeight.Bold)
+                    Button(
+                        onClick = {
+                            selectedExercise = "pushups"
+                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                isDetecting = true
+                            } else {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
                             }
-                            
-                            Button(
-                                onClick = {
-                                    selectedExercise = "pushups"
-                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                        isDetecting = true
-                                    } else {
-                                        permissionLauncher.launch(Manifest.permission.CAMERA)
-                                    }
-                                },
-                                modifier = Modifier.weight(1f).height(56.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("💪 PUSH-UPS", color = Color.White, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("💪 START PUSH-UPS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
 
                     Text("🏅 GROUP LEADERBOARD", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 8.dp))
@@ -396,7 +469,7 @@ fun GroupLeaderboardCard(
                         color = Color.White
                     )
                     Text(
-                        text = "🦵 ${memberStat.squats}  💪 ${memberStat.pushups}",
+                        text = "💪 ${memberStat.pushups}",
                         fontSize = 11.sp,
                         color = Color.White.copy(alpha = 0.6f)
                     )
@@ -484,6 +557,7 @@ fun SquatDetectionScreen(
                     currentPose = pose
                     bodyDetected = pose != null
                 },
+                exerciseType = exerciseType,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -604,10 +678,12 @@ fun SquatDetectionCamera(
     onSquatDetected: () -> Unit,
     onDetectorCreated: (SquatDetector) -> Unit,
     onPoseDetected: (Pose?) -> Unit = {},
+    exerciseType: String = "squats",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var currentPose by remember { mutableStateOf<Pose?>(null) }
+    var poseOverlayView by remember { mutableStateOf<PoseOverlayView?>(null) }
 
     Box(modifier = modifier) {
         AndroidView(
@@ -626,7 +702,11 @@ fun SquatDetectionCamera(
                                 onPoseDetected = { pose ->
                                     currentPose = pose
                                     onPoseDetected(pose)
-                                }
+                                    // Update skeleton overlay
+                                    poseOverlayView?.setCameraFrameSize(1080, 1920)
+                                    poseOverlayView?.updatePose(pose)
+                                },
+                                exerciseType = exerciseType
                             )
                             onDetectorCreated(detector)
 
@@ -653,6 +733,18 @@ fun SquatDetectionCamera(
                             Log.e("SquatDetection", "Camera binding failed", exc)
                         }
                     }, ContextCompat.getMainExecutor(ctx))
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Add pose skeleton overlay on top of camera
+        AndroidView(
+            factory = { ctx ->
+                PoseOverlayView(ctx).apply {
+                    poseOverlayView = this
+                    setCameraFrameSize(1080, 1920)
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 }
             },
             modifier = Modifier.fillMaxSize()

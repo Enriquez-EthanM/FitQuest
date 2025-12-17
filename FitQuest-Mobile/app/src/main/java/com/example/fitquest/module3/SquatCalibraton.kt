@@ -393,7 +393,8 @@ fun CalibrationCamera(
                                             }
                                             poseOverlayView?.setCameraFrameSize(1080, 1920)
                                             poseOverlayView?.updatePose(pose)
-                                        }
+                                        },
+                                        exerciseType = "squats"
                                     )
                                     onDetectorCreated(detector)
                                     it.setAnalyzer(
