@@ -28,10 +28,12 @@ import com.example.fitquest.module2.components.UserGreetingHeader
 import com.example.fitquest.module2.components.GoalFilterChips
 import com.example.fitquest.module2.dataclass.GoalType
 import com.example.fitquest.module2.viewmodels.GoalViewModel
+import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import kotlinx.coroutines.launch
 
 @Composable
 fun SmartGoalSetting(navController: NavHostController, user: User?) {
@@ -63,127 +65,143 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            CustomTopBar(
-                title = "Goals Dashboard",
-                navController = navController,
-                showBackButton = false
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
+
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            DrawerContent(
+                onDestinationClick = { route ->
+                    coroutineScope.launch { drawerState.close() }
+                    navController.navigate(route)
+                }
             )
-        },
-        bottomBar = {
-            BottomNavBar(navController = navController)
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate(Screens.CreateGoal.screen) },
-                containerColor = SecondaryColor,
-                contentColor = PrimaryColor
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Goal")
-            }
         }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PrimaryColor)
-                .padding(innerPadding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                UserGreetingHeader(user = user)
-            }
-            
-            item {
-                GoalFilterChips(
-                    selectedFilter = selectedFilter,
-                    onFilterSelected = { selectedFilter = it }
+    ) {
+        Scaffold(
+            topBar = {
+                CustomTopBar(
+                    title = "Goals Dashboard",
+                    navController = navController,
+                    showBackButton = false
                 )
-            }
-            
-            item {
-                AddGoalCard(
-                    onAddGoalClick = { navController.navigate(Screens.CreateGoal.screen) }
-                )
-            }
-            
-            if (isLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = SecondaryColor)
-                    }
+            },
+            bottomBar = {
+                BottomNavBar(navController = navController)
+            },
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = { navController.navigate(Screens.CreateGoal.screen) },
+                    containerColor = SecondaryColor,
+                    contentColor = PrimaryColor
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Goal")
                 }
-            } else if (filteredGoals.isNotEmpty()) {
+            }
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(PrimaryColor)
+                    .padding(innerPadding)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Your Goals",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TertiaryColor
-                        )
-                        
-                        Text(
-                            text = "${goals.count { it.isCompleted }}/${goals.size} completed",
-                            fontSize = 14.sp,
-                            color = TertiaryColor.copy(alpha = 0.7f)
-                        )
-                    }
+                    UserGreetingHeader(user = user)
                 }
-                
-                items(filteredGoals) { goal ->
-                    GoalItem(
-                        goal = goal,
-                        onGoalClick = { 
-                            goalViewModel.selectGoal(goal)
-                            navController.navigate(Screens.GoalDetails.createRoute(goal.id))
-                        }
+
+                item {
+                    GoalFilterChips(
+                        selectedFilter = selectedFilter,
+                        onFilterSelected = { selectedFilter = it }
                     )
                 }
-            } else {
+
                 item {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = CardBackground)
-                    ) {
-                        Column(
+                    AddGoalCard(
+                        onAddGoalClick = { navController.navigate(Screens.CreateGoal.screen) }
+                    )
+                }
+
+                if (isLoading) {
+                    item {
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = SecondaryColor)
+                        }
+                    }
+                } else if (filteredGoals.isNotEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "🎯",
-                                fontSize = 48.sp
+                                text = "Your Goals",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TertiaryColor
                             )
-                            Spacer(modifier = Modifier.height(16.dp))
+
                             Text(
-                                text = "No goals yet",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Create your first goal to get started on your fitness journey!",
+                                text = "${goals.count { it.isCompleted }}/${goals.size} completed",
                                 fontSize = 14.sp,
-                                color = Color.White.copy(alpha = 0.8f),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                color = TertiaryColor.copy(alpha = 0.7f)
                             )
+                        }
+                    }
+
+                    items(filteredGoals) { goal ->
+                        GoalItem(
+                            goal = goal,
+                            onGoalClick = {
+                                goalViewModel.selectGoal(goal)
+                                navController.navigate(Screens.GoalDetails.createRoute(goal.id))
+                            }
+                        )
+                    }
+                } else {
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = CardBackground)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "🎯",
+                                    fontSize = 48.sp
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = "No goals yet",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Create your first goal to get started on your fitness journey!",
+                                    fontSize = 14.sp,
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }

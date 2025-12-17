@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,7 +27,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fitquest.module1.ForgotPassword
 import com.example.fitquest.module1.LoginScreen
+import com.example.fitquest.module1.Onboarding
 import com.example.fitquest.module1.Personalization
 import com.example.fitquest.module1.SignupScreen
 import com.example.fitquest.module2.CreateGoal
@@ -35,6 +38,8 @@ import com.example.fitquest.module2.GoalDetails
 import com.example.fitquest.module2.SmartGoalSetting
 import com.example.fitquest.module3.WorkoutStreakCelebration
 import com.example.fitquest.module3.WorkoutStreakManager
+import com.example.fitquest.module3.SquatCounterScreen
+import com.example.fitquest.module3.SquatCalibrationScreen
 import com.example.fitquest.module4.AddBuddyScreen
 import com.example.fitquest.module4.BuddiesScreen
 import com.example.fitquest.module4.viewmodels.BuddyViewModel
@@ -44,6 +49,7 @@ import com.example.fitquest.module6and7.EditWorkout
 import com.example.fitquest.module6and7.ProgressList
 import com.example.fitquest.module6and7.WorkoutList
 import com.example.fitquest.module6and7.WorkoutSession
+import com.example.fitquest.module6and7.WorkoutQuizChallenge
 import com.example.fitquest.module6and7.viewmodels.WorkoutLogViewModel
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.module5.ExerciseGuideDetails
@@ -58,9 +64,12 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.viewmodels.UserViewModel
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 
 
 class MainActivity : ComponentActivity() {
+    private lateinit var authStateListener: FirebaseAuth.AuthStateListener
+
     @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("SuspiciousIndentation")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +85,15 @@ class MainActivity : ComponentActivity() {
             val workoutViewModel: WorkoutViewModel = viewModel()
             val workoutLogsViewModel: WorkoutLogViewModel = viewModel()
             val buddy: BuddyViewModel = viewModel()
+
+            // Add Firebase AuthStateListener to refresh user profile when auth state changes
+            LaunchedEffect(Unit) {
+                authStateListener = FirebaseAuth.AuthStateListener { auth ->
+                    // Trigger user profile refresh whenever auth state changes (login/logout)
+                    viewModel.fetchUserProfile()
+                }
+                FirebaseHelper.auth.addAuthStateListener(authStateListener)
+            }
 
             FitQuestTheme {
                 if (isLoading) {
@@ -110,12 +128,15 @@ class MainActivity : ComponentActivity() {
 
                         // Module 1
                         composable(Screens.Personalization.screen) { Personalization(navController) }
+                        composable(Screens.ForgotPassword.screen){ ForgotPassword(
+                            navController = navController,
+                            onBack = { navController.popBackStack() },
+                            viewModel = viewModel
+                        ) }
                         // Onboarding
-                        composable(Screens.Onboarding.screen) {
-                            com.example.fitquest.module1.Onboarding(navController)
-                        }
+                        composable(Screens.Onboarding.screen) { Onboarding(navController) }
                         // Auth screens
-                        composable(Screens.Login.screen) { LoginScreen(navController/*, ::refreshUserProfile*/) }
+                        composable(Screens.Login.screen) { LoginScreen(navController, viewModel) }
                         composable(Screens.SignUp.screen) { SignupScreen(navController) }
 
                         //Module 2 - Goals
@@ -142,6 +163,43 @@ class MainActivity : ComponentActivity() {
                         composable(Screens.WorkoutStreakCelebration.screen) {
                             WorkoutStreakCelebration(navController, user = userProfile)
                         }
+                        composable(Screens.SquatCounter.screen) {
+                            SquatCalibrationScreen(navController)
+                        }
+                        composable(Screens.SquatCalibration.screen) {
+                            SquatCounterScreen(navController)
+                        }
+                        composable(Screens.Leaderboard.screen) {
+                            com.example.fitquest.module3.LeaderboardScreen(navController)
+                        }
+                        composable(
+                            route = Screens.WeeklyChallengeCompletion.screen,
+                            arguments = listOf(
+                                navArgument("squatCount") { type = NavType.IntType },
+                                navArgument("xpEarned") { type = NavType.IntType },
+                                navArgument("userRank") { type = NavType.IntType },
+                                navArgument("previousLevel") { type = NavType.IntType },
+                                navArgument("currentLevel") { type = NavType.IntType },
+                                navArgument("totalUsers") { type = NavType.IntType }
+                            )
+                        ) { backStackEntry ->
+                            val squatCount = backStackEntry.arguments?.getInt("squatCount") ?: 0
+                            val xpEarned = backStackEntry.arguments?.getInt("xpEarned") ?: 0
+                            val userRank = backStackEntry.arguments?.getInt("userRank") ?: 1
+                            val previousLevel = backStackEntry.arguments?.getInt("previousLevel") ?: 1
+                            val currentLevel = backStackEntry.arguments?.getInt("currentLevel") ?: 1
+                            val totalUsers = backStackEntry.arguments?.getInt("totalUsers") ?: 1
+                            
+                            com.example.fitquest.module3.WeeklyChallengeCompletionScreen(
+                                navController = navController,
+                                squatCount = squatCount,
+                                xpEarned = xpEarned,
+                                userRank = userRank,
+                                previousLevel = previousLevel,
+                                currentLevel = currentLevel,
+                                totalUsersInLeaderboard = totalUsers
+                            )
+                        }
 
                         //Module 4 - Buddies
                         composable(Screens.Buddies.screen) {
@@ -157,6 +215,20 @@ class MainActivity : ComponentActivity() {
                                 onAddBuddy = { buddy.addBuddy(it) }, // Use ViewModel's addBuddy method
                                 onCancelBuddy = { buddy.cancelBuddy(it) } // Use ViewModel's cancelBuddy method
                             )
+                        }
+                        composable(
+                            route = Screens.GroupDetails.screen,
+                            arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
+                            com.example.fitquest.module4.GroupDetailsScreen(navController, groupId)
+                        }
+                        composable(
+                            route = Screens.GroupChallenge.screen,
+                            arguments = listOf(navArgument("challengeId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val challengeId = backStackEntry.arguments?.getString("challengeId") ?: return@composable
+                            com.example.fitquest.module4.GroupChallengeScreen(navController, challengeId)
                         }
 
                         //Module 5
@@ -245,6 +317,20 @@ class MainActivity : ComponentActivity() {
                         }
                         composable(Screens.WorkoutSession.screen) {
                             WorkoutSession(navController, user = userProfile)
+                        }
+                        
+                        composable(
+                            route = Screens.WorkoutQuizChallenge.screen,
+                            arguments = listOf(
+                                navArgument("workoutName") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val workoutName = backStackEntry.arguments?.getString("workoutName")
+                            WorkoutQuizChallenge(
+                                navController = navController,
+                                workoutName = workoutName,
+                                user = userProfile
+                            )
                         }
 
                     }

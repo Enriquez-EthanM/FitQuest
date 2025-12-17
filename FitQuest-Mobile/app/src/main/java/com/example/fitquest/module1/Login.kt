@@ -23,10 +23,8 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -47,18 +45,32 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.Screens
+import com.example.fitquest.module1.Repository.userLogin
+import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
-import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.viewmodels.UserViewModel
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavHostController) {
+fun LoginScreen(navController: NavHostController, user: UserViewModel) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val passwordTransformation = remember { PasswordVisualTransformation() }
+    val iconTint = remember { SecondaryColor.copy(alpha = 0.7f) }
+    val textFieldColors = TextFieldDefaults.colors(
+            focusedContainerColor = CardBackground,
+            unfocusedContainerColor = CardBackground,
+            focusedIndicatorColor = SecondaryColor,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedLabelColor = SecondaryColor,
+            unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
+            focusedTextColor = TertiaryColor,
+            unfocusedTextColor = TertiaryColor
+        )
+
 
     Box(
         modifier = Modifier
@@ -118,7 +130,7 @@ fun LoginScreen(navController: NavHostController) {
                     Icon(
                         imageVector = Icons.Filled.Email,
                         contentDescription = "Email",
-                        tint = SecondaryColor.copy(alpha = 0.7f)
+                        tint = iconTint
                     )
                 },
                 singleLine = true,
@@ -127,16 +139,7 @@ fun LoginScreen(navController: NavHostController) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(CardBackground),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    focusedIndicatorColor = SecondaryColor,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedLabelColor = SecondaryColor,
-                    unfocusedLabelColor = TertiaryColor.copy(alpha = 0.7f),
-                    focusedTextColor = TertiaryColor,
-                    unfocusedTextColor = TertiaryColor
-                )
+                colors = textFieldColors
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -158,7 +161,7 @@ fun LoginScreen(navController: NavHostController) {
                     .clip(RoundedCornerShape(16.dp))
                     .background(CardBackground),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = passwordTransformation,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = CardBackground,
@@ -189,7 +192,8 @@ fun LoginScreen(navController: NavHostController) {
                             trimmedEmail,
                             trimmedPassword,
                             context,
-                            navController
+                            navController,
+                            user
                         )
                     }
                 },
@@ -215,25 +219,48 @@ fun LoginScreen(navController: NavHostController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Sign up link
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Don't have an account? ",
-                    color = TertiaryColor.copy(alpha = 0.7f),
-                    fontSize = 15.sp
-                )
-                Text(
-                    text = "Sign up",
-                    color = SecondaryColor,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable {
-                        navController.navigate(Screens.SignUp.screen)
-                    }
-                )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            )  {
+                // Sign up link
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Don't have an account? ",
+                        color = TertiaryColor.copy(alpha = 0.7f),
+                        fontSize = 15.sp
+                    )
+                    Text(
+                        text = "Sign up",
+                        color = SecondaryColor,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable {
+                            navController.navigate(Screens.SignUp.screen)
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Forgot your password?",
+                        color = SecondaryColor,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable {
+                            navController.navigate(Screens.ForgotPassword.screen)
+                        }
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(40.dp))

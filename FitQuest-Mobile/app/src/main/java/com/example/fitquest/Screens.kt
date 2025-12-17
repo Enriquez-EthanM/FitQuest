@@ -10,6 +10,7 @@ sealed class Screens(val screen: String) {
     data object SignUp : Screens("Signup")
     data object Personalization: Screens("Personalization")
     data object Onboarding: Screens("Onboarding")
+    data object ForgotPassword: Screens("ForgotPassword")
 
     //Module 2 - SMART Goals
     data object SmartGoals: Screens("SmartGoals")
@@ -23,10 +24,37 @@ sealed class Screens(val screen: String) {
 
     //Streak screens module 3
     data object WorkoutStreakCelebration: Screens("WorkoutStreakCelebration")
+    data object SquatCalibration: Screens("SquatCalibration")
+    data object SquatCounter: Screens("SquatCounter")
+    data object WeeklyChallengeCompletion: Screens("WeeklyChallengeCompletion/{squatCount}/{xpEarned}/{userRank}/{previousLevel}/{currentLevel}/{totalUsers}") {
+        fun createRoute(squatCount: Int, xpEarned: Int, userRank: Int, previousLevel: Int, currentLevel: Int, totalUsers: Int) =
+            "WeeklyChallengeCompletion/$squatCount/$xpEarned/$userRank/$previousLevel/$currentLevel/$totalUsers"
+    }
+    data object Leaderboard: Screens("Leaderboard")
 
     //Module 4 - Buddies
     data object Buddies: Screens("Buddies")
     data object AddBuddyScreen: Screens("AddBuddyScreen")
+    data object WorkoutReminders: Screens("WorkoutReminders")
+    data object GroupDetails: Screens("GroupDetails/{groupId}") {
+        fun createRoute(groupId: String) = "GroupDetails/$groupId"
+    }
+    data object GroupChallenge: Screens("GroupChallenge/{challengeId}") {
+        fun createRoute(challengeId: String) = "GroupChallenge/$challengeId"
+    }
+
+    //Module 5 - Learning Hub
+    data object LearningHubMenu: Screens("LearningHubMenu")
+    //Exercise Guide screens
+    data object ExerciseGuideMenu: Screens("ExerciseGuideMenu")
+    data object ExerciseGuideDetails : Screens("ExerciseGuideDetails/{pageId}") {
+        fun passId(pageId: String) = "ExerciseGuideDetails/$pageId"
+    }
+    //Premade Workout Screens
+    data object PremadeWorkoutsMenu: Screens("PremadeWorkoutsMenu")
+    data object PremadeWorkoutsDetails : Screens("PremadeWorkoutsDetails/{workoutId}") {
+        fun passId(workoutId: String) = "PremadeWorkoutsDetails/$workoutId"
+    }
 
     //Logs screens module 6
     //Analytics Screen
@@ -40,17 +68,8 @@ sealed class Screens(val screen: String) {
     data object EditWorkout: Screens("EditWorkout")
     //workout Session Screen
     data object WorkoutSession: Screens("WorkoutSession")
-
-    //Module 8 - Learning Hub
-    data object LearningHubMenu: Screens("LearningHubMenu")
-    //Exercise Guide screens
-    data object ExerciseGuideMenu: Screens("ExerciseGuideMenu")
-    data object ExerciseGuideDetails : Screens("ExerciseGuideDetails/{pageId}") {
-        fun passId(pageId: String) = "ExerciseGuideDetails/$pageId"
+    //Quiz Challenge Screen
+    data object WorkoutQuizChallenge: Screens("WorkoutQuizChallenge/{workoutName}") {
+        fun createRoute(workoutName: String) = "WorkoutQuizChallenge/${workoutName.replace(" ", "_")}"
     }
-    //Premade Workout Screens
-    data object PremadeWorkoutsMenu: Screens("PremadeWorkoutsMenu")
-    data object PremadeWorkoutsDetails : Screens("PremadeWorkoutsDetails/{workoutId}") {
-        fun passId(workoutId: String) = "PremadeWorkoutsDetails/$workoutId"
-        }
 }

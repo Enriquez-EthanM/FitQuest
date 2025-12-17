@@ -1,4 +1,4 @@
-package com.example.fitquest.module1
+package com.example.fitquest.module1.Components
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +38,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,12 +74,14 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.viewmodels.UserViewModel
 
 @Composable
 fun ProfileHeader(
     user: User?,
     onEditClick: () -> Unit
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -269,6 +274,22 @@ fun PersonalInfoCard(user: User?) {
                 label = "Gender",
                 value = user?.gender ?: "Not set"
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            InfoRow(
+                icon = Icons.Filled.FitnessCenter,
+                label = "Weight",
+                value = if (user?.weight != null && user.weight > 0) "${user.weight} kg" else "Not set"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            InfoRow(
+                icon = Icons.Filled.Person,
+                label = "Height",
+                value = if (user?.height != null && user.height > 0) "${user.height} cm" else "Not set"
+            )
         }
     }
 }
@@ -402,10 +423,11 @@ fun ActionButton(
 }
 
 @Composable
-fun LogoutButton(navController: NavHostController) {
+fun LogoutButton(navController: NavHostController, viewModel: UserViewModel) {
     Button(
         onClick = {
             FirebaseHelper.auth.signOut()
+            viewModel.clearUserData()
             navController.navigate(Screens.Login.screen) {
                 popUpTo(0)
             }
@@ -423,184 +445,5 @@ fun LogoutButton(navController: NavHostController) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text("Logout", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun EditProfileScreen(
-    userProfile: User?,
-    onCancel: () -> Unit,
-    onSave: (User) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    var hasImagePermission by remember { mutableStateOf(false) }
-    var requestPermission by remember { mutableStateOf(false) }
-    var newName by remember { mutableStateOf(userProfile?.name ?: "") }
-    var newPassword by remember { mutableStateOf("") }
-    var newEmail by remember { mutableStateOf(userProfile?.email ?: "") }
-    var newImage by remember { mutableStateOf("") }
-
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let { selectedUri ->
-            context.contentResolver.openInputStream(selectedUri)?.use { inputStream ->
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                newImage = ImageUtils.bitmapToBase64(bitmap)
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        requestPermission = true
-    }
-
-    if (requestPermission) {
-        ImagePermissionHandler(
-            onPermissionGranted = {
-                hasImagePermission = true
-                requestPermission = false
-            },
-            onPermissionDenied = {
-                hasImagePermission = false
-                requestPermission = false
-            }
-        )
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(PrimaryColor)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Edit Profile",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-
-        // Profile Image
-        Box(
-            modifier = Modifier
-                .size(120.dp)
-                .clip(CircleShape)
-                .border(3.dp, SecondaryColor, CircleShape)
-                .padding(3.dp)
-        ) {
-            Base64Image(
-                base64String = if (newImage.isNotEmpty()) newImage else userProfile?.profileImageBase64,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape)
-            )
-
-            if (hasImagePermission) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f))
-                        .clickable { imagePickerLauncher.launch("image/*") },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Change\nPhoto",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Form Fields
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            CustomOutlinedTextField(
-                value = newName,
-                onValueChange = { newName = it },
-                label = "First Name",
-                leadingIcon = {
-                    Icon(Icons.Default.Person, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            CustomOutlinedTextField(
-                value = newEmail,
-                onValueChange = { newEmail = it },
-                label = "Email",
-                leadingIcon = {
-                    Icon(Icons.Default.Email, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            CustomOutlinedTextField(
-                value = newPassword,
-                onValueChange = { newPassword = it },
-                label = "New Password (optional)",
-                leadingIcon = {
-                    Icon(Icons.Default.Lock, null, tint = SecondaryColor)
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Buttons
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Button(
-                onClick = onCancel,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CardBackground),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Cancel", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-
-            Button(
-                onClick = {
-                    val updatedUser = User(
-                        id = userProfile?.id,
-                        name = newName.ifBlank { userProfile?.name ?: "" },
-                        email = newEmail.ifBlank { userProfile?.email ?: "" },
-                        password = newPassword.ifBlank { userProfile?.password },
-                        profileImageBase64 = newImage.ifBlank { userProfile?.profileImageBase64 },
-                        dob = userProfile?.dob,
-                        gender = userProfile?.gender,
-                        role = userProfile?.role
-                    )
-                    onSave(updatedUser)
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Save", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-        }
     }
 }

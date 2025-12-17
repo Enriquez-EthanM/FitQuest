@@ -38,8 +38,8 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
         "Groups" to Icons.Default.Groups
     )
     var currentUserId by remember { mutableStateOf("") }
-    val buddies = viewModel.buddies
-    val buddyRequests = viewModel.buddyRequests
+    var buddies by remember { mutableStateOf(listOf<String>()) }
+    var buddyRequests by remember { mutableStateOf(listOf<String>()) }
     val groups = mutableListOf<String>()
     var unreadRequestsCount by remember { mutableStateOf(0) }
 
@@ -56,27 +56,62 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
             FirebaseHelper.databaseReference.child("users").child(currentUserId)
                 .child("lastActive").setValue(System.currentTimeMillis())
 
-            // Load user data
+            // Fetch initial data immediately
             FirebaseHelper.databaseReference.child("users").child(currentUserId).get()
                 .addOnSuccessListener { snapshot ->
                     val user = snapshot.getValue(User::class.java)
                     if (user != null) {
-                        viewModel.buddies.clear()
-                        user.buddies.forEach { buddyId ->
-                            viewModel.buddies.add(buddyId)
-                        }
+                        val newBuddies = user.buddies.filter { it.isNotEmpty() }
+                        buddies = newBuddies
 
-                        viewModel.buddyRequests.clear()
-                        user.buddyRequests.forEach { requestId ->
-                            viewModel.buddyRequests.add(requestId)
-                        }
+                        val newRequests = user.buddyRequests.filter { it.isNotEmpty() }
+                        buddyRequests = newRequests
                         
-                        // Update unread count
                         unreadRequestsCount = user.unreadBuddyRequests
                     }
                 }
         }
     }
+
+    // Set up Firebase listener for real-time updates
+    DisposableEffect(currentUserId) {
+        val userRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
+        val listener = object : com.google.firebase.database.ValueEventListener {
+            override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                val user = snapshot.getValue(User::class.java)
+                if (user != null) {
+                    // Update buddies list - only update if changed
+                    val newBuddies = user.buddies.filter { it.isNotEmpty() }
+                    if (buddies != newBuddies) {
+                        buddies = newBuddies
+                    }
+
+                    // Update buddy requests list - only update if changed
+                    val newRequests = user.buddyRequests.filter { it.isNotEmpty() }
+                    if (buddyRequests != newRequests) {
+                        buddyRequests = newRequests
+                    }
+                    
+                    // Update unread count
+                    unreadRequestsCount = user.unreadBuddyRequests
+                }
+            }
+
+            override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                println("Firebase listener cancelled: ${error.message}")
+            }
+        }
+        
+        if (currentUserId.isNotEmpty()) {
+            userRef.addValueEventListener(listener)
+        }
+        
+        // Clean up listener when composable is disposed
+        onDispose {
+            userRef.removeEventListener(listener)
+        }
+    }
+
 
     Scaffold(
         containerColor = PrimaryColor
@@ -106,12 +141,46 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-                IconButton(onClick = { navController.navigate(Screens.AddBuddyScreen.screen) }) {
-                    Icon(
-                        imageVector = Icons.Default.PersonAdd,
-                        contentDescription = "Add Buddy",
-                        tint = SecondaryColor
-                    )
+                Row {
+                    // Workout Reminders button with badge
+                    var unreadRemindersCount by remember { mutableStateOf(0) }
+                    
+                    LaunchedEffect(currentUserId) {
+                        if (currentUserId.isNotEmpty()) {
+                            FirebaseHelper.databaseReference.child("users").child(currentUserId)
+                                .child("unreadWorkoutReminders").get()
+                                .addOnSuccessListener { snapshot ->
+                                    unreadRemindersCount = snapshot.getValue(Int::class.java) ?: 0
+                                }
+                        }
+                    }
+                    
+                    BadgedBox(
+                        badge = {
+                            if (unreadRemindersCount > 0) {
+                                Badge { Text("$unreadRemindersCount") }
+                            }
+                        }
+                    ) {
+                        IconButton(onClick = { 
+                            // TODO: Add WorkoutReminders screen to navigation graph
+                            // navController.navigate(Screens.WorkoutReminders.screen)
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = "Workout Reminders",
+                                tint = SecondaryColor
+                            )
+                        }
+                    }
+                    
+                    IconButton(onClick = { navController.navigate(Screens.AddBuddyScreen.screen) }) {
+                        Icon(
+                            imageVector = Icons.Default.PersonAdd,
+                            contentDescription = "Add Buddy",
+                            tint = SecondaryColor
+                        )
+                    }
                 }
             }
 
@@ -165,33 +234,77 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
             Spacer(modifier = Modifier.height(16.dp))
 
             when (selectedTab) {
-                0 -> BuddiesTab(navController, buddies, currentUserId)
-                1 -> BuddyRequestsTab(buddyRequests, viewModel, currentUserId)
-                2 -> GroupsTab(groups)
+                0 -> BuddiesTab(
+                    navController, 
+                    buddies, 
+                    currentUserId, 
+                    onBuddyRemoved = { removedId ->
+                        buddies = buddies.filter { it != removedId }
+                    }
+                )
+                1 -> BuddyRequestsTab(
+                    buddyRequests, 
+                    currentUserId,
+                    onRequestAccepted = { userId ->
+                        buddyRequests = buddyRequests.filter { it != userId }
+                        buddies = buddies + userId
+                    },
+                    onRequestDeclined = { userId ->
+                        buddyRequests = buddyRequests.filter { it != userId }
+                    }
+                )
+                2 -> GroupsTab(navController)
             }
         }
     }
 }
 
 @Composable
-fun BuddiesTab(navController: NavController, buddies: List<String>, currentUserId: String) {
+fun BuddiesTab(
+    navController: NavController, 
+    buddies: List<String>, 
+    currentUserId: String,
+    onBuddyRemoved: (String) -> Unit
+) {
     var buddyUsers by remember { mutableStateOf(mapOf<String, User>()) }
+    var isLoadingUsers by remember { mutableStateOf(buddies.isNotEmpty()) }
 
-    // Fetch full user data from Firebase for each buddy ID
+    // Keep buddyUsers in sync with buddies list - fetch all user data
     LaunchedEffect(buddies) {
-        val userMap = mutableMapOf<String, User>()
-        buddies.forEach { userId ->
-            FirebaseHelper.databaseReference.child("users").child(userId).get()
-                .addOnSuccessListener { snapshot ->
-                    val user = snapshot.getValue(User::class.java)
-                    if (user != null) {
-                        userMap[userId] = user
-                        buddyUsers = userMap.toMap()
-                    }
+        if (buddies.isEmpty()) {
+            buddyUsers = emptyMap()
+            isLoadingUsers = false
+        } else {
+            isLoadingUsers = true
+            val userMap = mutableMapOf<String, User>()
+            var completedCount = 0
+            
+            buddies.forEach { userId ->
+                if (userId.isNotEmpty()) {
+                    FirebaseHelper.databaseReference.child("users").child(userId).get()
+                        .addOnSuccessListener { snapshot ->
+                            val user = snapshot.getValue(User::class.java)
+                            if (user != null) {
+                                userMap[userId] = user
+                            }
+                            completedCount++
+                            // Update UI when all users are loaded
+                            if (completedCount == buddies.count { it.isNotEmpty() }) {
+                                buddyUsers = userMap.toMap()
+                                isLoadingUsers = false
+                            }
+                        }
+                        .addOnFailureListener {
+                            println("Failed to fetch user: $userId")
+                            completedCount++
+                            // Still update even if one fails
+                            if (completedCount == buddies.count { it.isNotEmpty() }) {
+                                buddyUsers = userMap.toMap()
+                                isLoadingUsers = false
+                            }
+                        }
                 }
-                .addOnFailureListener {
-                    println("Failed to fetch user: $userId")
-                }
+            }
         }
     }
 
@@ -204,22 +317,43 @@ fun BuddiesTab(navController: NavController, buddies: List<String>, currentUserI
             actionText = "Find Buddies",
             onAction = { navController.navigate(Screens.AddBuddyScreen.screen) }
         )
+    } else if (isLoadingUsers) {
+        // Show loading state only while fetching
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = SecondaryColor)
+        }
     } else {
+        // Create a snapshot of the list to avoid concurrent modification
+        val buddiesList = remember(buddies.size) {
+            buddies.toList()
+        }
+        
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(buddies) { buddyId ->
+            items(
+                count = buddiesList.size,
+                key = { index -> buddiesList.getOrNull(index) ?: "unknown-$index" }
+            ) { index ->
+                val buddyId = buddiesList.getOrNull(index) ?: return@items
                 val user = buddyUsers[buddyId]
                 if (user != null) {
                     BuddyCard(
                         user = user,
                         onRemove = {
+                            // Update UI immediately
+                            onBuddyRemoved(buddyId)
+                            
+                            // Then sync to Firebase
                             removeBuddy(currentUserId, buddyId)
                         }
                     )
-                } else {
-                    LoadingBuddyCard()
                 }
             }
         }
@@ -227,24 +361,44 @@ fun BuddiesTab(navController: NavController, buddies: List<String>, currentUserI
 }
 
 @Composable
-fun BuddyRequestsTab(buddyRequests: List<String>, viewModel: BuddyViewModel, currentUserId: String) {
+fun BuddyRequestsTab(
+    buddyRequests: List<String>, 
+    currentUserId: String,
+    onRequestAccepted: (String) -> Unit,
+    onRequestDeclined: (String) -> Unit
+) {
     var requestUsers by remember { mutableStateOf(mapOf<String, User>()) }
 
     // Fetch full user data from Firebase for each buddy request ID
     LaunchedEffect(buddyRequests) {
-        val userMap = mutableMapOf<String, User>()
-        buddyRequests.forEach { userId ->
-            FirebaseHelper.databaseReference.child("users").child(userId).get()
-                .addOnSuccessListener { snapshot ->
-                    val user = snapshot.getValue(User::class.java)
-                    if (user != null) {
-                        userMap[userId] = user
-                        requestUsers = userMap.toMap()
-                    }
+        if (buddyRequests.isEmpty()) {
+            requestUsers = emptyMap()
+        } else {
+            val userMap = mutableMapOf<String, User>()
+            var completedCount = 0
+            
+            buddyRequests.forEach { userId ->
+                if (userId.isNotEmpty()) {
+                    FirebaseHelper.databaseReference.child("users").child(userId).get()
+                        .addOnSuccessListener { snapshot ->
+                            val user = snapshot.getValue(User::class.java)
+                            if (user != null) {
+                                userMap[userId] = user
+                            }
+                            completedCount++
+                            if (completedCount == buddyRequests.count { it.isNotEmpty() }) {
+                                requestUsers = userMap.toMap()
+                            }
+                        }
+                        .addOnFailureListener {
+                            println("Failed to fetch user: $userId")
+                            completedCount++
+                            if (completedCount == buddyRequests.count { it.isNotEmpty() }) {
+                                requestUsers = userMap.toMap()
+                            }
+                        }
                 }
-                .addOnFailureListener {
-                    println("Failed to fetch user: $userId")
-                }
+            }
         }
     }
 
@@ -257,31 +411,47 @@ fun BuddyRequestsTab(buddyRequests: List<String>, viewModel: BuddyViewModel, cur
             onAction = null
         )
     } else {
+        // Create a snapshot of the list to avoid concurrent modification
+        val requestsList = remember(buddyRequests.size) {
+            buddyRequests.toList()
+        }
+        
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(buddyRequests) { userId ->
+            items(
+                count = requestsList.size,
+                key = { index -> requestsList.getOrNull(index) ?: "unknown-$index" }
+            ) { index ->
+                val userId = requestsList.getOrNull(index) ?: return@items
                 val user = requestUsers[userId]
                 if (user != null) {
                     BuddyRequestCard(
                         user = user,
                         onAccept = {
+                            // Update UI immediately
+                            onRequestAccepted(userId)
+                            
+                            // Then sync to Firebase
                             acceptBuddyRequest(
                                 userId,
                                 currentUserId,
                                 onSuccess = {
-                                    viewModel.addBuddy(userId)
-                                    viewModel.buddyRequests.remove(userId)
+                                    // Already updated in UI above
                                 }
                             )
                         },
                         onDecline = {
+                            // Update UI immediately
+                            onRequestDeclined(userId)
+                            
+                            // Then sync to Firebase
                             declineBuddyRequest(
                                 userId,
                                 currentUserId,
                                 onSuccess = {
-                                    viewModel.buddyRequests.remove(userId)
+                                    // Already updated in UI above
                                 }
                             )
                         }
@@ -320,6 +490,20 @@ fun GroupsTab(groups: List<String>) {
 fun BuddyCard(user: User, onRemove: () -> Unit) {
     var showRemoveDialog by remember { mutableStateOf(false) }
     var showDetailsDialog by remember { mutableStateOf(false) }
+    var workoutStreak by remember { mutableStateOf(0) }
+    var showReminderSent by remember { mutableStateOf(false) }
+    val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
+    
+    // Load buddy's workout streak from Firebase
+    LaunchedEffect(user.id) {
+        user.id?.let { userId ->
+            FirebaseHelper.databaseReference.child("users").child(userId)
+                .child("streakData").child("streakCount").get()
+                .addOnSuccessListener { snapshot ->
+                    workoutStreak = snapshot.getValue(Int::class.java) ?: 0
+                }
+        }
+    }
     
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -368,24 +552,39 @@ fun BuddyCard(user: User, onRemove: () -> Unit) {
                     color = if (user.isOnline) Color.Green else Color.Gray
                 )
                 
-                // Shared activities indicator
-                if (user.workoutTypes.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.FitnessCenter,
-                            contentDescription = null,
-                            tint = SecondaryColor,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = user.workoutTypes.take(2).joinToString(", "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
-                        )
+                // Workout Streak Display
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = if (workoutStreak > 0) Color(0xFFFF6B35) else Color.Gray,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "$workoutStreak day streak",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (workoutStreak > 0) SecondaryColor else Color.Gray,
+                        fontWeight = if (workoutStreak > 0) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+            
+            // Remind to Workout button
+            IconButton(
+                onClick = {
+                    user.id?.let { buddyId ->
+                        sendWorkoutReminder(currentUserId, buddyId)
+                        showReminderSent = true
                     }
                 }
+            ) {
+                Icon(
+                    imageVector = if (showReminderSent) Icons.Default.CheckCircle else Icons.Default.Notifications,
+                    contentDescription = "Remind to Workout",
+                    tint = if (showReminderSent) Color.Green else SecondaryColor
+                )
             }
             
             // Info button
@@ -908,6 +1107,11 @@ fun BuddyDetailsDialog(user: User, onDismiss: () -> Unit) {
 }
 
 fun acceptBuddyRequest(requesterId: String, currentUserId: String, onSuccess: () -> Unit) {
+    if (requesterId.isEmpty() || currentUserId.isEmpty()) {
+        println("Invalid IDs: requesterId=$requesterId, currentUserId=$currentUserId")
+        return
+    }
+    
     // 1. Add the requester to current user's buddies
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
 
@@ -917,17 +1121,20 @@ fun acceptBuddyRequest(requesterId: String, currentUserId: String, onSuccess: ()
         // Add requester to buddies if not already there
         if (!buddies.contains(requesterId)) {
             buddies.add(requesterId)
-            currentUserRef.child("buddies").setValue(buddies)
         }
 
         // Remove from buddy requests
         currentUserRef.child("buddyRequests").get().addOnSuccessListener { reqSnapshot ->
             val requests = reqSnapshot.children.mapNotNull { it.getValue(String::class.java) }.toMutableList()
             requests.remove(requesterId)
-            currentUserRef.child("buddyRequests").setValue(requests)
-                .addOnSuccessListener {
-                    onSuccess()
-                }
+            
+            // Update both fields together
+            currentUserRef.updateChildren(mapOf(
+                "buddies" to buddies,
+                "buddyRequests" to requests
+            )).addOnSuccessListener {
+                onSuccess()
+            }
         }
     }
 
@@ -945,6 +1152,11 @@ fun acceptBuddyRequest(requesterId: String, currentUserId: String, onSuccess: ()
 }
 
 fun declineBuddyRequest(requesterId: String, currentUserId: String, onSuccess: () -> Unit) {
+    if (requesterId.isEmpty() || currentUserId.isEmpty()) {
+        println("Invalid IDs: requesterId=$requesterId, currentUserId=$currentUserId")
+        return
+    }
+    
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
 
     currentUserRef.child("buddyRequests").get().addOnSuccessListener { snapshot ->
@@ -958,6 +1170,11 @@ fun declineBuddyRequest(requesterId: String, currentUserId: String, onSuccess: (
 }
 
 fun removeBuddy(currentUserId: String, buddyId: String) {
+    if (currentUserId.isEmpty() || buddyId.isEmpty()) {
+        println("Invalid IDs: currentUserId=$currentUserId, buddyId=$buddyId")
+        return
+    }
+    
     // Remove buddy from current user's list
     val currentUserRef = FirebaseHelper.databaseReference.child("users").child(currentUserId)
     currentUserRef.child("buddies").get().addOnSuccessListener { snapshot ->
@@ -973,4 +1190,52 @@ fun removeBuddy(currentUserId: String, buddyId: String) {
         buddies.remove(currentUserId)
         buddyRef.child("buddies").setValue(buddies)
     }
+}
+
+fun sendWorkoutReminder(fromUserId: String, toUserId: String) {
+    // Get sender's name
+    FirebaseHelper.databaseReference.child("users").child(fromUserId).get()
+        .addOnSuccessListener { snapshot ->
+            val fromUser = snapshot.getValue(User::class.java)
+            val fromName = fromUser?.name ?: "Your buddy"
+            
+            // Create reminder ID
+            val reminderId = FirebaseHelper.databaseReference.push().key ?: return@addOnSuccessListener
+            
+            // Create reminder data
+            val reminder = mapOf(
+                "id" to reminderId,
+                "fromUserId" to fromUserId,
+                "fromUserName" to fromName,
+                "toUserId" to toUserId,
+                "message" to "$fromName is reminding you to workout! 💪",
+                "timestamp" to System.currentTimeMillis(),
+                "isRead" to false,
+                "type" to "workout_reminder"
+            )
+            
+            // Save reminder to Firebase
+            FirebaseHelper.databaseReference.child("workoutReminders").child(reminderId)
+                .setValue(reminder)
+            
+            // Add to user's reminder list
+            val userRef = FirebaseHelper.databaseReference.child("users").child(toUserId)
+            userRef.child("workoutReminders").get().addOnSuccessListener { reminderSnapshot ->
+                val reminders = reminderSnapshot.children.mapNotNull { 
+                    it.getValue(String::class.java) 
+                }.toMutableList()
+                
+                reminders.add(reminderId)
+                
+                // Get current unread count for the receiver
+                userRef.child("unreadWorkoutReminders").get().addOnSuccessListener { unreadSnapshot ->
+                    val currentUnread = unreadSnapshot.getValue(Int::class.java) ?: 0
+                    
+                    userRef.updateChildren(mapOf(
+                        "workoutReminders" to reminders,
+                        "unreadWorkoutReminders" to currentUnread + 1
+                    ))
+                }
+            }
+        }
 }

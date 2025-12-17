@@ -10,14 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.fitquest.module5.dataclass.Difficulty
 
 @Composable
-fun DifficultyBadge(level: String) {
-    val color = when (level.lowercase()) {
-        "beginner" -> Color(0xFF4CAF50)
-        "intermediate" -> Color(0xFFFFC107)
-        "advanced" -> Color(0xFFF44336)
-        else -> Color.Gray
+fun DifficultyBadge(difficulty: Difficulty) {
+    val (color, displayText) = when (difficulty) {
+        Difficulty.BASIC -> Color(0xFF4CAF50) to "Basic"
+        Difficulty.INTERMEDIATE -> Color(0xFFFFC107) to "Intermediate"
+        Difficulty.ADVANCED -> Color(0xFFF44336) to "Advanced"
     }
 
     Box(
@@ -26,9 +27,10 @@ fun DifficultyBadge(level: String) {
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
-            text = level,
+            text = displayText,
             color = color,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp
         )
     }
 }

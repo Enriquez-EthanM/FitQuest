@@ -9,18 +9,31 @@ import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.module6and7.updateAttendanceGoalInDb
 import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.ValueEventListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import java.util.Calendar
 
 class UserViewModel : ViewModel() {
     //Backend file for creating and storing functions that talk ot the database
+    //Fetching live data and asynchronously rendering it in background
     private val _userProfile = mutableStateOf<User?>(null)
     val userProfile: State<User?> get() = _userProfile
 
     private val _isLoading = mutableStateOf(false)
     val isLoading: State<Boolean> get() = _isLoading
+    
+    private var valueEventListener: ValueEventListener? = null
 
     init {
         fetchUserProfile()
+        setupRealtimeUserListener()
+    }
+
+    fun clearUserData() {
+        _userProfile.value = null
+        _isLoading.value = false
+        //try adding workouts and stuff later.
     }
 
     fun fetchUserProfile() {
@@ -31,10 +44,44 @@ class UserViewModel : ViewModel() {
                 .addOnSuccessListener {
                     _userProfile.value = it.getValue(User::class.java)
                     _isLoading.value = false
+                    android.util.Log.d("UserViewModel", "User profile fetched: ${_userProfile.value?.userLevel}, ${_userProfile.value?.userXP}")
                 }
                 .addOnFailureListener {
                     _isLoading.value = false
+                    android.util.Log.e("UserViewModel", "Failed to fetch user profile", it)
                 }
+        }
+    }
+    
+    private fun setupRealtimeUserListener() {
+        val uid = FirebaseHelper.auth.currentUser?.uid
+        if (uid != null) {
+            valueEventListener = object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val user = snapshot.getValue(User::class.java)
+                    if (user != null) {
+                        _userProfile.value = user
+                        android.util.Log.d("UserViewModel", "Real-time update: Level=${user.userLevel}, XP=${user.userXP}, Title=${user.userTitle}")
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    android.util.Log.e("UserViewModel", "Real-time listener cancelled", error.toException())
+                }
+            }
+            // Set up the listener
+            FirebaseHelper.databaseReference.child("users").child(uid)
+                .addValueEventListener(valueEventListener!!)
+        }
+    }
+    
+    override fun onCleared() {
+        super.onCleared()
+        // Remove the listener when ViewModel is destroyed
+        val uid = FirebaseHelper.auth.currentUser?.uid
+        if (uid != null && valueEventListener != null) {
+            FirebaseHelper.databaseReference.child("users").child(uid)
+                .removeEventListener(valueEventListener!!)
         }
     }
 
@@ -45,44 +92,49 @@ class UserViewModel : ViewModel() {
     fun editUserProfile(
         database: DatabaseReference,
         user: User,
+        newPassword: String?,
         context: Context,
         onEditComplete: () -> Unit
     ) {
-        user.id?.let { userId ->
-            // Create a map with non-null values only
-            val updates = mutableMapOf<String, Any>()
+        val currentUser = FirebaseHelper.auth.currentUser
+        val userId = user.id ?: return
 
-            // Add non-null fields to updates map
-            user.name?.let { updates["name"] = it }
-            user.email?.let { updates["email"] = it }
-            updates["profileImageBase64"] = user.profileImageBase64 ?: ""
+        //map non null fields excluding passwords
+        val updates = mutableMapOf<String, Any>()
+        user.name?.let { updates["name"] = it }
+        user.email?.let { updates["email"] = it }
+        user.gender?.let { updates["gender"] = it }
+        user.dob?.let { updates["dob"] = it }
+        user.height.let{ updates["height"] = it }
+        user.weight.let { updates["weight"] = it }
+        updates["profileImageBase64"] = user.profileImageBase64 ?: ""
 
-            // Only add password if not null or blank
-            if (!user.password.isNullOrBlank()) {
-                updates["password"] = user.password
-            }
-
-            // Update only specific fields
-            database.child("users").child(userId)
-                .updateChildren(updates)
-                .addOnCompleteListener { task ->
-                    if (task.isSuccessful) {
-                        // Update local user state while preserving other fields
-                        _userProfile.value = _userProfile.value?.copy(
-                            name = user.name ?: _userProfile.value?.name ?: "",
-                            email = user.email ?: _userProfile.value?.email ?: "",
-                            password = if (user.password.isNullOrBlank()) _userProfile.value?.password else user.password,
-                            profileImageBase64 = user.profileImageBase64
-                                ?: _userProfile.value?.profileImageBase64
-                        )
+        // non sensitive fiedls in realtime db
+        database.child("users").child(userId)
+            .updateChildren(updates)
+            .addOnCompleteListener { dbTask ->
+                if (dbTask.isSuccessful) {
+                    updateUser(user)
+                    // user wants to update their password in personalization screen
+                    if (!newPassword.isNullOrBlank() && currentUser != null) {
+                        currentUser.updatePassword(newPassword)
+                            .addOnCompleteListener { pwTask ->
+                                if (pwTask.isSuccessful) {
+                                    Toast.makeText(context, "Profile & Password Updated", Toast.LENGTH_SHORT).show()
+                                    onEditComplete()
+                                } else {
+                                    Toast.makeText(context, "Profile updated, but failed to update password", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                    } else {
                         Toast.makeText(context, "Profile Updated", Toast.LENGTH_SHORT).show()
                         onEditComplete()
-                    } else {
-                        Toast.makeText(context, "Failed to Update Profile", Toast.LENGTH_SHORT)
-                            .show()
                     }
+
+                } else {
+                    Toast.makeText(context, "Failed to Update Profile", Toast.LENGTH_SHORT).show()
                 }
-        }
+            }
     }
 
     fun updateAttendanceGoal(newGoal: Int, context: Context) {
@@ -151,6 +203,20 @@ class UserViewModel : ViewModel() {
             }
     }
 
+    //Reset Password
+    fun sendPasswordReset(email: String, onResult: (Boolean, String?) -> Unit) {
+        FirebaseHelper.auth
+            .sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                onResult(true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.message)
+            }
+    }
+}
+
+
 //        fun updateWeeklyConsistency(metGoal: Boolean) {
 //        updateWeeklyConsistencyInDb(
 //            metGoal = metGoal,
@@ -175,4 +241,3 @@ class UserViewModel : ViewModel() {
 //                Log.e("UserViewModel", "Failed to update strength scores", e)
 //            }
 //    }
-}
