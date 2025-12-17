@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.fitquest"
+        applicationId = "ph.fqteam.fitquest"
         minSdk = 25
         targetSdk = 35
         versionCode = 1
