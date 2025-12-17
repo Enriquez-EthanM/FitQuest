@@ -216,6 +216,20 @@ class MainActivity : ComponentActivity() {
                                 onCancelBuddy = { buddy.cancelBuddy(it) } // Use ViewModel's cancelBuddy method
                             )
                         }
+                        composable(
+                            route = Screens.GroupDetails.screen,
+                            arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
+                            com.example.fitquest.module4.GroupDetailsScreen(navController, groupId)
+                        }
+                        composable(
+                            route = Screens.GroupChallenge.screen,
+                            arguments = listOf(navArgument("challengeId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val challengeId = backStackEntry.arguments?.getString("challengeId") ?: return@composable
+                            com.example.fitquest.module4.GroupChallengeScreen(navController, challengeId)
+                        }
 
                         //Module 5
                         // Learning Hub menu

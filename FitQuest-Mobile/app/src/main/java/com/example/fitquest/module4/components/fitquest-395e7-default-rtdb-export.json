@@ -1,0 +1,851 @@
+{
+  "groupChallenges": {
+    "-OgeY1szswQmNhWibfcV": {
+      "adminCreated": true,
+      "completed": false,
+      "createdAt": 1765945388223,
+      "createdBy": "admin",
+      "currentCount": 12,
+      "description": "Compete with your group members to complete as many push-ups and squats as possible!",
+      "endDate": 1766550188223,
+      "exerciseType": "both",
+      "groupId": "-OgeY1rfwb3cRn55S6fj",
+      "id": "-OgeY1szswQmNhWibfcV",
+      "participants": {
+        "dEsUC19zU3av1gRx9dVkv5Lb1eY2": 12
+      },
+      "startDate": 1765945388223,
+      "status": "ACTIVE",
+      "targetCount": 500,
+      "title": "Do As Many Push-Ups & Squats As Your Group",
+      "totalXPReward": 500,
+      "xpRewardType": "CONTRIBUTION_BASED"
+    },
+    "-OgeelmU9Yrik3sUXMZJ": {
+      "adminCreated": true,
+      "completed": false,
+      "createdAt": 1765947415323,
+      "createdBy": "admin",
+      "currentCount": 0,
+      "description": "Compete with your group members to complete as many push-ups and squats as possible!",
+      "endDate": 1766552215323,
+      "exerciseType": "both",
+      "groupId": "-OgeellKcaOIZ53bqCk-",
+      "id": "-OgeelmU9Yrik3sUXMZJ",
+      "startDate": 1765947415323,
+      "status": "ACTIVE",
+      "targetCount": 500,
+      "title": "Do As Many Push-Ups & Squats As Your Group",
+      "totalXPReward": 500,
+      "xpRewardType": "CONTRIBUTION_BASED"
+    },
+    "-OgegHmhAva9PeQX_2eW": {
+      "adminCreated": true,
+      "completed": false,
+      "createdAt": 1765947812660,
+      "createdBy": "admin",
+      "currentCount": 0,
+      "description": "Compete with your group members to complete as many push-ups as possible!",
+      "endDate": 1766552612660,
+      "exerciseType": "pushups",
+      "groupId": "-OgegHl7_c24ciYOY4pE",
+      "id": "-OgegHmhAva9PeQX_2eW",
+      "startDate": 1765947812660,
+      "status": "ACTIVE",
+      "targetCount": 500,
+      "title": "Do as many push ups as you can",
+      "totalXPReward": 500,
+      "xpRewardType": "CONTRIBUTION_BASED"
+    },
+    "-OgehA3sT94wU4hl7EIF": {
+      "adminCreated": true,
+      "completed": false,
+      "createdAt": 1765948043340,
+      "createdBy": "admin",
+      "currentCount": 0,
+      "description": "Compete with your group members to complete as many push-ups as possible!",
+      "endDate": 1766552843340,
+      "exerciseType": "pushups",
+      "groupId": "-OgehA0mOS7fAp25wTum",
+      "id": "-OgehA3sT94wU4hl7EIF",
+      "startDate": 1765948043340,
+      "status": "ACTIVE",
+      "targetCount": 500,
+      "title": "Do as many push ups as you can",
+      "totalXPReward": 500,
+      "xpRewardType": "CONTRIBUTION_BASED"
+    }
+  },
+  "groups": {
+    "-Ogajjh9UIdV2jF4lp0z": {
+      "activeChallengeId": "",
+      "createdAt": 1765881609010,
+      "createdBy": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+      "description": "",
+      "id": "-Ogajjh9UIdV2jF4lp0z",
+      "name": "Blue Eagle",
+      "pendingRequests": [
+        "dEsUC19zU3av1gRx9dVkv5Lb1eY2"
+      ],
+      "public": true,
+      "totalMembers": 0,
+      "updatedAt": 1765881609010
+    },
+    "-OgeY1rfwb3cRn55S6fj": {
+      "activeChallengeId": "-OgeY1szswQmNhWibfcV",
+      "createdAt": 1765945388138,
+      "createdBy": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+      "description": "yes",
+      "id": "-OgeY1rfwb3cRn55S6fj",
+      "name": "Yes",
+      "public": true,
+      "totalMembers": 0,
+      "updatedAt": 1765945388138
+    },
+    "-OgeellKcaOIZ53bqCk-": {
+      "activeChallengeId": "-OgeelmU9Yrik3sUXMZJ",
+      "createdAt": 1765947415251,
+      "createdBy": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+      "description": "uh huh",
+      "id": "-OgeellKcaOIZ53bqCk-",
+      "name": "Group Hug",
+      "public": true,
+      "totalMembers": 0,
+      "updatedAt": 1765947415251
+    },
+    "-OgehA0mOS7fAp25wTum": {
+      "activeChallengeId": "-OgehA3sT94wU4hl7EIF",
+      "createdAt": 1765948043143,
+      "createdBy": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+      "description": "",
+      "id": "-OgehA0mOS7fAp25wTum",
+      "members": [
+        "dEsUC19zU3av1gRx9dVkv5Lb1eY2"
+      ],
+      "name": "hell yeah",
+      "public": true,
+      "totalMembers": 0,
+      "updatedAt": 1765948043143
+    },
+    "createdBy": ""
+  },
+  "users": {
+    "1fukbTTZEBc0zb9DwUnvQ0t8f9X2": {
+      "attendanceGoal": 4,
+      "dob": "2025-12-03",
+      "email": "john@email.com",
+      "gender": "Male",
+      "height": 168,
+      "id": "1fukbTTZEBc0zb9DwUnvQ0t8f9X2",
+      "lastActive": 0,
+      "lastWeeklyChallengeDate": 0,
+      "missedWorkoutWeeks": 0,
+      "name": "john doe",
+      "online": false,
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 0,
+      "totalXPEarned": 0,
+      "unreadBuddyRequests": 0,
+      "unreadWorkoutReminders": 0,
+      "userCreated": "2025-12-15",
+      "userLevel": 1,
+      "userTitle": "Gym Rookie",
+      "userXP": 0,
+      "weight": 80,
+      "workouts": {
+        "-OgVsdyeHyqex1Fer5-D": {
+          "days": [
+            "Wednesday"
+          ],
+          "description": "chest workout focused on pressing kovements",
+          "exercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "bench press",
+              "reps": 8,
+              "sets": 2,
+              "stability": 0,
+              "weight": 40
+            }
+          ],
+          "id": "-OgVsdyeHyqex1Fer5-D",
+          "name": "custom chest",
+          "stability": 0,
+          "uid": "1fukbTTZEBc0zb9DwUnvQ0t8f9X2"
+        }
+      }
+    },
+    "TuY01uNEAUOc3jwgrbvFH0KyuUc2": {
+      "isOnline": false,
+      "lastActive": 1765561531258
+    },
+    "X9xwYLvaitahHanr6YZUlJWFwvT2": {
+      "attendanceGoal": 4,
+      "dob": "2025-12-03",
+      "email": "ethan@email.com",
+      "gender": "Male",
+      "height": 167,
+      "id": "X9xwYLvaitahHanr6YZUlJWFwvT2",
+      "lastActive": 0,
+      "lastWeeklyChallengeDate": 0,
+      "missedWorkoutWeeks": 0,
+      "name": "ethan test",
+      "online": false,
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 0,
+      "totalXPEarned": 0,
+      "unreadBuddyRequests": 0,
+      "unreadWorkoutReminders": 0,
+      "userCreated": "2025-12-15",
+      "userLevel": 1,
+      "userTitle": "Gym Rookie",
+      "userXP": 0,
+      "weight": 80,
+      "workouts": {
+        "-OgXtG_8ooDZcO2eWGzp": {
+          "days": [
+            "Friday"
+          ],
+          "description": "Chest, shoulders, and triceps workout focused on pushing movements. Difficulty is based on user strength level. Change any bodyweight exercise to your own bodyweight",
+          "exercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Bench Press",
+              "reps": 10,
+              "sets": 4,
+              "stability": 0,
+              "weight": 20
+            },
+            {
+              "muscleGroup": "Shoulders",
+              "name": "Overhead Press",
+              "reps": 8,
+              "sets": 4,
+              "stability": 0,
+              "weight": 10
+            },
+            {
+              "muscleGroup": "Triceps",
+              "name": "Tricep Dips",
+              "reps": 12,
+              "sets": 3,
+              "stability": 0,
+              "weight": 0
+            }
+          ],
+          "id": "-OgXtG_8ooDZcO2eWGzp",
+          "name": "Push Day",
+          "stability": 0,
+          "uid": "X9xwYLvaitahHanr6YZUlJWFwvT2"
+        }
+      }
+    },
+    "dEsUC19zU3av1gRx9dVkv5Lb1eY2": {
+      "attendanceGoal": 4,
+      "dob": "2002-12-28",
+      "email": "jv2@admin.com",
+      "gender": "Male",
+      "height": 0,
+      "id": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+      "isOnline": false,
+      "lastActive": 1765948407306,
+      "lastWeeklyChallengeDate": 1765869143663,
+      "missedWorkoutWeeks": 0,
+      "name": "Jv Bayona",
+      "online": false,
+      "password": "143143",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 0,
+      "totalXPEarned": 18,
+      "unreadBuddyRequests": 0,
+      "unreadWorkoutReminders": 0,
+      "userCreated": "2025-12-13",
+      "userGroup": "-OgehA0mOS7fAp25wTum",
+      "userLevel": 2,
+      "userTitle": "Warm-Up Warrior",
+      "userXP": 18,
+      "weight": 0,
+      "workoutLogs": {
+        "03ed1e80-be68-4b0f-9ad4-13c7c444f079": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "push up",
+              "reps": 1,
+              "setsCompleted": 1,
+              "totalSets": 1,
+              "weight": 1
+            }
+          ],
+          "id": "03ed1e80-be68-4b0f-9ad4-13c7c444f079",
+          "timestamp": 1765869143480,
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+          "workoutId": "-OgJZd4ATJCOzAoAVEdB",
+          "workoutName": "sample"
+        },
+        "04c7e68d-35b7-4f24-b0dc-b896f3c6c2b4": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "push up",
+              "reps": 1,
+              "setsCompleted": 1,
+              "totalSets": 1,
+              "weight": 1
+            }
+          ],
+          "id": "04c7e68d-35b7-4f24-b0dc-b896f3c6c2b4",
+          "timestamp": 1765869230559,
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+          "workoutId": "-OgJZd4ATJCOzAoAVEdB",
+          "workoutName": "sample"
+        },
+        "52e09bf1-debf-4fb6-8ca9-677bc6f47ff4": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "push up",
+              "reps": 1,
+              "setsCompleted": 1,
+              "totalSets": 1,
+              "weight": 1
+            }
+          ],
+          "id": "52e09bf1-debf-4fb6-8ca9-677bc6f47ff4",
+          "timestamp": 1765869352225,
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+          "workoutId": "-OgJZd4ATJCOzAoAVEdB",
+          "workoutName": "sample"
+        },
+        "9d193cb0-7a21-499f-9b98-3279777d764a": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "push up",
+              "reps": 1,
+              "setsCompleted": 1,
+              "totalSets": 1,
+              "weight": 1
+            }
+          ],
+          "id": "9d193cb0-7a21-499f-9b98-3279777d764a",
+          "timestamp": 1765869310495,
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2",
+          "workoutId": "-OgJZd4ATJCOzAoAVEdB",
+          "workoutName": "sample"
+        }
+      },
+      "workouts": {
+        "-OgJZd4ATJCOzAoAVEdB": {
+          "days": [
+            "Sunday",
+            "Monday"
+          ],
+          "description": "saple",
+          "exercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "push up",
+              "reps": 1,
+              "sets": 1,
+              "weight": 1
+            }
+          ],
+          "id": "-OgJZd4ATJCOzAoAVEdB",
+          "name": "sample",
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2"
+        },
+        "-OgJ_Wi8AdkrPiODf0G2": {
+          "days": [
+            "Sunday",
+            "Monday"
+          ],
+          "description": "Back and biceps strength day focusing on pulling movements. Difficulty is based on user strength level. Change any bodyweight exercise to your own bodyweight",
+          "exercises": [
+            {
+              "muscleGroup": "Back",
+              "name": "Deadlift",
+              "reps": 5,
+              "sets": 5,
+              "weight": 30
+            },
+            {
+              "muscleGroup": "Back",
+              "name": "Pull-Ups",
+              "reps": 10,
+              "sets": 3,
+              "weight": 0
+            },
+            {
+              "muscleGroup": "Biceps",
+              "name": "Bicep Curls",
+              "reps": 12,
+              "sets": 3,
+              "weight": 10
+            }
+          ],
+          "id": "-OgJ_Wi8AdkrPiODf0G2",
+          "name": "Pull Day",
+          "uid": "dEsUC19zU3av1gRx9dVkv5Lb1eY2"
+        }
+      }
+    },
+    "drTRznKmMgfBZLeVWqByn1lvUK12": {
+      "attendanceGoal": 4,
+      "dob": "2003-12-04",
+      "email": "ethan@tester.com",
+      "gender": "Male",
+      "height": 0,
+      "id": "drTRznKmMgfBZLeVWqByn1lvUK12",
+      "isOnline": true,
+      "lastActive": 1765870702494,
+      "lastWeeklyChallengeDate": 1765867832327,
+      "missedWorkoutWeeks": 0,
+      "name": "ethan tester",
+      "online": false,
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 0,
+      "totalXPEarned": 43,
+      "unreadBuddyRequests": 0,
+      "unreadWorkoutReminders": 0,
+      "userCreated": "2025-12-16",
+      "userLevel": 3,
+      "userTitle": "Form Finder",
+      "userXP": 43,
+      "weight": 0,
+      "workoutLogs": {
+        "3f6f0aa5-79a2-477c-8ab3-1a4df5edfcaa": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Bench Press",
+              "reps": 10,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 20
+            },
+            {
+              "muscleGroup": "Shoulders",
+              "name": "Overhead Press",
+              "reps": 8,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 10
+            },
+            {
+              "muscleGroup": "Triceps",
+              "name": "Tricep Dips",
+              "reps": 12,
+              "setsCompleted": 3,
+              "totalSets": 3,
+              "weight": 0
+            }
+          ],
+          "id": "3f6f0aa5-79a2-477c-8ab3-1a4df5edfcaa",
+          "timestamp": 1765869892129,
+          "uid": "drTRznKmMgfBZLeVWqByn1lvUK12",
+          "workoutId": "-Og_ut2MkaRrdSHsArrr",
+          "workoutName": "Push Day"
+        },
+        "614ece50-a4df-43ef-930a-06d66e028993": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Bench Press",
+              "reps": 10,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 20
+            },
+            {
+              "muscleGroup": "Shoulders",
+              "name": "Overhead Press",
+              "reps": 8,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 10
+            },
+            {
+              "muscleGroup": "Triceps",
+              "name": "Tricep Dips",
+              "reps": 12,
+              "setsCompleted": 3,
+              "totalSets": 3,
+              "weight": 0
+            }
+          ],
+          "id": "614ece50-a4df-43ef-930a-06d66e028993",
+          "timestamp": 1765870443613,
+          "uid": "drTRznKmMgfBZLeVWqByn1lvUK12",
+          "workoutId": "-Og_ut2MkaRrdSHsArrr",
+          "workoutName": "Push Day"
+        },
+        "f205a4d2-6f4c-4f64-b13a-af4224f47cdb": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Bench Press",
+              "reps": 10,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 20
+            },
+            {
+              "muscleGroup": "Shoulders",
+              "name": "Overhead Press",
+              "reps": 8,
+              "setsCompleted": 4,
+              "totalSets": 4,
+              "weight": 10
+            },
+            {
+              "muscleGroup": "Triceps",
+              "name": "Tricep Dips",
+              "reps": 12,
+              "setsCompleted": 3,
+              "totalSets": 3,
+              "weight": 0
+            }
+          ],
+          "id": "f205a4d2-6f4c-4f64-b13a-af4224f47cdb",
+          "timestamp": 1765867832040,
+          "uid": "drTRznKmMgfBZLeVWqByn1lvUK12",
+          "workoutId": "-Og_ut2MkaRrdSHsArrr",
+          "workoutName": "Push Day"
+        }
+      },
+      "workouts": {
+        "-Og_ut2MkaRrdSHsArrr": {
+          "days": [
+            "Wednesday"
+          ],
+          "description": "Chest, shoulders, and triceps workout focused on pushing movements. Difficulty is based on user strength level. Change any bodyweight exercise to your own bodyweight",
+          "exercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Bench Press",
+              "reps": 10,
+              "sets": 4,
+              "stability": 0,
+              "weight": 20
+            },
+            {
+              "muscleGroup": "Shoulders",
+              "name": "Overhead Press",
+              "reps": 8,
+              "sets": 4,
+              "stability": 0,
+              "weight": 10
+            },
+            {
+              "muscleGroup": "Triceps",
+              "name": "Tricep Dips",
+              "reps": 12,
+              "sets": 3,
+              "stability": 0,
+              "weight": 0
+            }
+          ],
+          "id": "-Og_ut2MkaRrdSHsArrr",
+          "name": "Push Day",
+          "stability": 0,
+          "uid": "drTRznKmMgfBZLeVWqByn1lvUK12"
+        }
+      }
+    },
+    "qaHyoSXF8iOFK0uMbD9woFVfrE12": {
+      "attendanceGoal": 4,
+      "dob": "2000-12-13",
+      "email": "johndog@test.com",
+      "gender": "Male",
+      "goals": {
+        "-OgInp70GChs9PYdx8z4": {
+          "archived": false,
+          "completed": false,
+          "createdDate": 1765563912102,
+          "currentValue": 0,
+          "description": "Achievable in 8 months",
+          "id": "-OgInp70GChs9PYdx8z4",
+          "measurementType": "Body Measurements",
+          "targetDate": 1768155912102,
+          "targetValue": 10,
+          "title": "Muscle Gain",
+          "type": "MUSCLE_GAIN",
+          "userId": "qaHyoSXF8iOFK0uMbD9woFVfrE12"
+        }
+      },
+      "height": 0,
+      "id": "qaHyoSXF8iOFK0uMbD9woFVfrE12",
+      "lastActive": 0,
+      "lastWeeklyChallengeDate": 1765562560335,
+      "missedWorkoutWeeks": 0,
+      "name": "John Dog",
+      "online": false,
+      "password": "123456",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 0,
+      "totalXPEarned": 84,
+      "unreadBuddyRequests": 0,
+      "unreadWorkoutReminders": 0,
+      "userCreated": "2025-12-13",
+      "userLevel": 1,
+      "userTitle": "Gym Rookie",
+      "userXP": 84,
+      "weight": 0,
+      "workoutLogs": {
+        "2a2b9c3c-09ef-4556-95dc-34d55e610e3b": {
+          "completed": true,
+          "completedExercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Push up ",
+              "reps": 15,
+              "setsCompleted": 3,
+              "totalSets": 3,
+              "weight": 69
+            }
+          ],
+          "id": "2a2b9c3c-09ef-4556-95dc-34d55e610e3b",
+          "timestamp": 1765562560120,
+          "uid": "qaHyoSXF8iOFK0uMbD9woFVfrE12",
+          "workoutId": "-OgIiEp7mHjLsLzMFmNr",
+          "workoutName": "Calisthenics "
+        }
+      },
+      "workouts": {
+        "-OgIiEp7mHjLsLzMFmNr": {
+          "days": [
+            "Sunday",
+            "Monday",
+            "Tuesday"
+          ],
+          "description": "No Equipment Exercise ",
+          "exercises": [
+            {
+              "muscleGroup": "Chest",
+              "name": "Push up ",
+              "reps": 15,
+              "sets": 3,
+              "stability": 0,
+              "weight": 69
+            }
+          ],
+          "id": "-OgIiEp7mHjLsLzMFmNr",
+          "name": "Calisthenics ",
+          "stability": 0,
+          "uid": "qaHyoSXF8iOFK0uMbD9woFVfrE12"
+        }
+      }
+    },
+    "testUser_anne_curtis": {
+      "attendanceGoal": 6,
+      "dob": "1998-03-22",
+      "email": "anne.curtis@fitquest.com",
+      "gender": "Female",
+      "groups": [
+        "group1",
+        "group3"
+      ],
+      "height": 165,
+      "id": "testUser_anne_curtis",
+      "lastActive": 1702560000000,
+      "lastWeeklyChallengeDate": 1702473600000,
+      "missedWorkoutWeeks": 1,
+      "name": "Anne Curtis",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 18,
+      "totalXPEarned": 6200,
+      "unreadBuddyRequests": 3,
+      "userLevel": 52,
+      "userXP": 6200
+    },
+    "testUser_david_smith": {
+      "attendanceGoal": 5,
+      "dob": "1994-01-25",
+      "email": "david.smith@fitquest.com",
+      "gender": "Male",
+      "groups": [
+        "group2",
+        "group3"
+      ],
+      "height": 178,
+      "id": "testUser_david_smith",
+      "lastActive": 1702560000000,
+      "lastWeeklyChallengeDate": 1702387200000,
+      "missedWorkoutWeeks": 2,
+      "name": "David Smith",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 10,
+      "totalXPEarned": 4000,
+      "unreadBuddyRequests": 1,
+      "userLevel": 42,
+      "userXP": 4000
+    },
+    "testUser_emily_davis": {
+      "attendanceGoal": 4,
+      "dob": "1999-07-14",
+      "email": "emily.davis@fitquest.com",
+      "gender": "Female",
+      "groups": [
+        "group1"
+      ],
+      "height": 162,
+      "id": "testUser_emily_davis",
+      "lastActive": 1702300800000,
+      "lastWeeklyChallengeDate": 1702214400000,
+      "missedWorkoutWeeks": 4,
+      "name": "Emily Davis",
+      "online": false,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 6,
+      "totalXPEarned": 2500,
+      "unreadBuddyRequests": 0,
+      "userLevel": 35,
+      "userXP": 2500
+    },
+    "testUser_jessica_miller": {
+      "attendanceGoal": 5,
+      "dob": "1997-12-19",
+      "email": "jessica.miller@fitquest.com",
+      "gender": "Female",
+      "groups": [
+        "group1",
+        "group3"
+      ],
+      "height": 170,
+      "id": "testUser_jessica_miller",
+      "lastActive": 1702646400000,
+      "lastWeeklyChallengeDate": 1702560000000,
+      "missedWorkoutWeeks": 1,
+      "name": "Jessica Miller",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 14,
+      "totalXPEarned": 5100,
+      "unreadBuddyRequests": 1,
+      "userLevel": 48,
+      "userXP": 5100
+    },
+    "testUser_john_doe": {
+      "attendanceGoal": 5,
+      "dob": "1995-06-15",
+      "email": "john.doe@fitquest.com",
+      "gender": "Male",
+      "groups": [
+        "group1",
+        "group2"
+      ],
+      "height": 180,
+      "id": "testUser_john_doe",
+      "lastActive": 1702473600000,
+      "lastWeeklyChallengeDate": 1702387200000,
+      "missedWorkoutWeeks": 2,
+      "name": "John Doe",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 12,
+      "totalXPEarned": 4500,
+      "unreadBuddyRequests": 1,
+      "userLevel": 45,
+      "userXP": 4500
+    },
+    "testUser_marcus_williams": {
+      "attendanceGoal": 4,
+      "dob": "1992-11-08",
+      "email": "marcus.williams@fitquest.com",
+      "gender": "Male",
+      "groups": [
+        "group2"
+      ],
+      "height": 185,
+      "id": "testUser_marcus_williams",
+      "lastActive": 1702387200000,
+      "lastWeeklyChallengeDate": 1702300800000,
+      "missedWorkoutWeeks": 3,
+      "name": "Marcus Williams",
+      "online": false,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 8,
+      "totalXPEarned": 3100,
+      "unreadBuddyRequests": 0,
+      "userLevel": 38,
+      "userXP": 3100
+    },
+    "testUser_michael_brown": {
+      "attendanceGoal": 6,
+      "dob": "1991-04-03",
+      "email": "michael.brown@fitquest.com",
+      "gender": "Male",
+      "groups": [
+        "group3"
+      ],
+      "height": 182,
+      "id": "testUser_michael_brown",
+      "lastActive": 1702560000000,
+      "lastWeeklyChallengeDate": 1702473600000,
+      "missedWorkoutWeeks": 1,
+      "name": "Michael Brown",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 20,
+      "totalXPEarned": 7200,
+      "unreadBuddyRequests": 2,
+      "userLevel": 55,
+      "userXP": 7200
+    },
+    "testUser_sarah_johnson": {
+      "attendanceGoal": 7,
+      "dob": "1996-09-10",
+      "email": "sarah.johnson@fitquest.com",
+      "gender": "Female",
+      "groups": [
+        "group1",
+        "group2",
+        "group3"
+      ],
+      "height": 168,
+      "id": "testUser_sarah_johnson",
+      "lastActive": 1702646400000,
+      "lastWeeklyChallengeDate": 1702560000000,
+      "missedWorkoutWeeks": 0,
+      "name": "Sarah Johnson",
+      "online": true,
+      "password": "password123",
+      "profileImageBase64": "",
+      "role": "gym-goer",
+      "totalWeeksTracked": 24,
+      "totalXPEarned": 7800,
+      "unreadBuddyRequests": 2,
+      "userLevel": 58,
+      "userXP": 7800
+    }
+  }
+}

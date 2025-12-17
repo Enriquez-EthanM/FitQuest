@@ -36,6 +36,12 @@ sealed class Screens(val screen: String) {
     data object Buddies: Screens("Buddies")
     data object AddBuddyScreen: Screens("AddBuddyScreen")
     data object WorkoutReminders: Screens("WorkoutReminders")
+    data object GroupDetails: Screens("GroupDetails/{groupId}") {
+        fun createRoute(groupId: String) = "GroupDetails/$groupId"
+    }
+    data object GroupChallenge: Screens("GroupChallenge/{challengeId}") {
+        fun createRoute(challengeId: String) = "GroupChallenge/$challengeId"
+    }
 
     //Module 5 - Learning Hub
     data object LearningHubMenu: Screens("LearningHubMenu")

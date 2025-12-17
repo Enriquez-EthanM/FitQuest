@@ -175,43 +175,61 @@ fun LevelLeaderboardContent(navController: NavHostController) {
 
 @Composable
 fun GroupLeaderboardContent(navController: NavHostController) {
-    var groupLeaderboard by remember { mutableStateOf<List<User>>(emptyList()) }
+    var groupMembers by remember { mutableStateOf<List<Pair<User, Int>>>(emptyList()) } // <User, pushupCount>
     var isLoading by remember { mutableStateOf(true) }
+    var groupName by remember { mutableStateOf("") }
     val currentUserId = FirebaseHelper.auth.currentUser?.uid ?: ""
 
     LaunchedEffect(Unit) {
         try {
-            // Fetch current user's groups
+            // Fetch current user's single group
             val currentUserSnap = FirebaseHelper.databaseReference.child("users").child(currentUserId).get().await()
             val currentUser = currentUserSnap.getValue(User::class.java)
-            val groupIds = currentUser?.groups ?: emptyList()
+            val groupId = currentUser?.userGroup
 
-            if (groupIds.isEmpty()) {
+            if (groupId.isNullOrEmpty()) {
                 isLoading = false
                 return@LaunchedEffect
             }
 
-            // Fetch all members from user's groups
-            val groupMembers = mutableListOf<User>()
-            groupIds.forEach { groupId ->
-                val groupSnap = FirebaseHelper.databaseReference.child("groups").child(groupId).child("members").get().await()
-                groupSnap.children.forEach { memberSnap ->
-                    val memberId = memberSnap.key ?: return@forEach
-                    val memberSnap2 = FirebaseHelper.databaseReference.child("users").child(memberId).get().await()
-                    val user = memberSnap2.getValue(User::class.java)
-                    if (user != null && !groupMembers.any { it.id == user.id }) {
-                        groupMembers.add(user)
+            // Fetch group details and members
+            val groupSnap = FirebaseHelper.databaseReference.child("groups").child(groupId).get().await()
+            val groupData = groupSnap.value as? Map<*, *>
+            groupName = (groupData?.get("name") as? String) ?: "Group Challenge"
+            
+            val members = (groupData?.get("members") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+
+            // Fetch active challenge ID from group
+            val activeChallengeId = (groupData?.get("activeChallengeId") as? String) ?: ""
+            
+            // Get participants map from the active challenge
+            var participantsMap = mapOf<String, Any>()
+            if (activeChallengeId.isNotEmpty()) {
+                val challengeSnap = FirebaseHelper.databaseReference.child("groupChallenges").child(activeChallengeId).get().await()
+                participantsMap = (challengeSnap.child("participants").value as? Map<String, Any>) ?: emptyMap()
+            }
+            
+            // Fetch full user data for each member
+            val memberDataList = mutableListOf<Pair<User, Int>>()
+            members.forEach { memberId ->
+                val userSnap = FirebaseHelper.databaseReference.child("users").child(memberId).get().await()
+                val user = userSnap.getValue(User::class.java)
+                if (user != null) {
+                    val pushupCount = when (val count = participantsMap[memberId]) {
+                        is Long -> count.toInt()
+                        is Double -> count.toInt()
+                        is Int -> count
+                        else -> 0
                     }
+                    memberDataList.add(Pair(user, pushupCount))
                 }
             }
 
-            groupLeaderboard = groupMembers.sortedWith(
-                compareBy<User> { -(it.userLevel) }
-                    .thenBy { -(it.userXP) }
-            )
+            // Sort by push-up count descending
+            groupMembers = memberDataList.sortedByDescending { it.second }
             isLoading = false
         } catch (e: Exception) {
-            android.util.Log.e("GroupLeaderboard", "Error fetching group leaderboard", e)
+            android.util.Log.e("GroupLeaderboard", "Error fetching group leaderboard: ${e.message}", e)
             isLoading = false
         }
     }
@@ -220,21 +238,84 @@ fun GroupLeaderboardContent(navController: NavHostController) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = SecondaryColor)
         }
-    } else if (groupLeaderboard.isEmpty()) {
+    } else if (groupMembers.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = "No groups found. Join a group to see leaderboard!",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 14.sp
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "No group data yet",
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Join a group and complete the push-up challenge!",
+                    color = Color.White.copy(alpha = 0.5f),
+                    fontSize = 12.sp
+                )
+            }
         }
     } else {
-        LeaderboardContent(
-            users = groupLeaderboard,
-            currentUserRank = groupLeaderboard.indexOfFirst { it.id == FirebaseHelper.auth.currentUser?.uid } + 1,
-            scoreType = "Level",
-            getScore = { it.userLevel }
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PrimaryColor)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Group name header
+            Text(
+                text = groupName,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = SecondaryColor
+            )
+
+            // Podium Section (if at least 3 members)
+            if (groupMembers.size >= 3) {
+                PodiumSectionGroup(
+                    first = groupMembers[0],
+                    second = groupMembers[1],
+                    third = groupMembers[2]
+                )
+            } else if (groupMembers.size == 2) {
+                PodiumSectionGroup(
+                    first = groupMembers[0],
+                    second = groupMembers[1],
+                    third = null
+                )
+            } else if (groupMembers.size == 1) {
+                PodiumSectionGroup(
+                    first = groupMembers[0],
+                    second = null,
+                    third = null
+                )
+            }
+
+            // Ranked List (4+)
+            if (groupMembers.size > 3) {
+                Text(
+                    text = "All Rankings",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SecondaryColor,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    itemsIndexed(groupMembers.drop(3)) { index, (user, pushupCount) ->
+                        GroupLeaderboardEntryCard(
+                            rank = index + 4,
+                            user = user,
+                            pushupCount = pushupCount,
+                            isCurrent = user.id == currentUserId
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -252,6 +333,7 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
     )
 
     LaunchedEffect(Unit) {
+        isLoading = true
         try {
             val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
             val weeklyUsers = mutableListOf<Pair<User, Int>>()
@@ -307,6 +389,54 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
                 Pair(mockUser, squats)
             }
             weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+            isLoading = false
+        }
+    }
+
+    // Refresh when screen comes back into focus
+    LaunchedEffect(navController.currentBackStackEntry) {
+        isLoading = true
+        try {
+            val snapshot = FirebaseHelper.databaseReference.child("users").get().await()
+            val weeklyUsers = mutableListOf<Pair<User, Int>>()
+            val currentWeekStart = getWeekStart()
+            var hasRealData = false
+
+            snapshot.children.forEach { userSnap ->
+                val user = userSnap.getValue(User::class.java)
+                if (user != null) {
+                    val lastChallengeDate = user.lastWeeklyChallengeDate
+                    if (lastChallengeDate > 0) {
+                        val challengeCalendar = Calendar.getInstance().apply { timeInMillis = lastChallengeDate }
+                        val challengeWeekStart = getWeekStart(challengeCalendar.timeInMillis)
+                        
+                        if (challengeWeekStart == currentWeekStart) {
+                            val squatCount = userSnap.child("lastWeeklyChallengeSquats").value as? Long ?: 0L
+                            weeklyUsers.add(Pair(user, squatCount.toInt()))
+                            hasRealData = true
+                        }
+                    }
+                }
+            }
+
+            if (hasRealData) {
+                weeklyLeaderboard = weeklyUsers.sortedByDescending { it.second }
+            } else {
+                val mockUsers = staticWeeklyData.mapIndexed { index, (playerName, emoji, squats) ->
+                    val mockUser = User(
+                        id = "static_user_$index",
+                        name = playerName,
+                        email = "user$index@fitquest.com",
+                        userLevel = (1..10).random(),
+                        userXP = (100..5000).random()
+                    )
+                    Pair(mockUser, squats)
+                }
+                weeklyLeaderboard = mockUsers.sortedByDescending { it.second }
+            }
+            isLoading = false
+        } catch (e: Exception) {
+            android.util.Log.e("WeeklyLeaderboard", "Error refreshing leaderboard", e)
             isLoading = false
         }
     }
@@ -591,6 +721,207 @@ fun LeaderboardEntryCard(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = SecondaryColor
+            )
+        }
+    }
+}
+
+@Composable
+fun PodiumSectionGroup(
+    first: Pair<User, Int>,
+    second: Pair<User, Int>?,
+    third: Pair<User, Int>?
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        // Silver (#2)
+        if (second != null) {
+            PodiumPlaceGroup(
+                rank = 2,
+                user = second.first,
+                pushupCount = second.second,
+                medalColor = Color(0xFFC0C0C0),
+                modifier = Modifier.weight(1f),
+                size = 80.dp
+            )
+        } else {
+            Box(modifier = Modifier.weight(1f))
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Gold (#1) - Center and larger
+        PodiumPlaceGroup(
+            rank = 1,
+            user = first.first,
+            pushupCount = first.second,
+            medalColor = Color(0xFFFFD700),
+            modifier = Modifier.weight(1f),
+            size = 100.dp
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Bronze (#3)
+        if (third != null) {
+            PodiumPlaceGroup(
+                rank = 3,
+                user = third.first,
+                pushupCount = third.second,
+                medalColor = Color(0xFFCD7F32),
+                modifier = Modifier.weight(1f),
+                size = 80.dp
+            )
+        } else {
+            Box(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+fun PodiumPlaceGroup(
+    rank: Int,
+    user: User,
+    pushupCount: Int,
+    medalColor: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 100.dp
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Medal
+        Box(
+            modifier = Modifier
+                .size(size)
+                .background(medalColor, shape = CircleShape)
+                .border(3.dp, Color.White.copy(alpha = 0.3f), shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "#$rank",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Text(
+                    text = "🏆",
+                    fontSize = 20.sp
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Name
+        Text(
+            text = (user.name ?: "User").take(12),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Score
+        Text(
+            text = "💪 $pushupCount",
+            fontSize = 12.sp,
+            color = SecondaryColor,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun GroupLeaderboardEntryCard(
+    rank: Int,
+    user: User,
+    pushupCount: Int,
+    isCurrent: Boolean = false
+) {
+    val rankColor = when (rank) {
+        in 4..10 -> SecondaryColor
+        else -> Color.White.copy(alpha = 0.7f)
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = if (isCurrent) 2.dp else 0.dp,
+                color = if (isCurrent) SecondaryColor else Color.Transparent,
+                shape = RoundedCornerShape(12.dp)
+            ),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = 0.08f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Rank
+            Text(
+                text = "#$rank",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = rankColor,
+                modifier = Modifier.width(40.dp)
+            )
+
+            // Avatar
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(SecondaryColor, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = (user.name ?: "U").firstOrNull()?.toString() ?: "?",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryColor
+                )
+            }
+
+            // User info
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = user.name ?: "User",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White
+                )
+                Text(
+                    text = user.userTitle ?: "Gym Rookie",
+                    fontSize = 10.sp,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
+            }
+
+            // Score
+            Text(
+                text = "💪 $pushupCount",
+                fontSize = 12.sp,
+                color = SecondaryColor,
+                fontWeight = FontWeight.Bold
             )
         }
     }

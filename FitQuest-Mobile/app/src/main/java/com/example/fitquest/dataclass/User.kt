@@ -26,7 +26,7 @@ data class User(
 
     val buddies: MutableList<String> = mutableListOf(), // List of buddy IDs
     val buddyRequests: MutableList<String> = mutableListOf(), // List of incoming buddy requests
-    val groups: MutableList<String> = mutableListOf(), // List of group IDs the user belongs to
+    val userGroup: String = "", // Single group ID (user can only belong to 1 group)
     val lastActive: Long = 0L, // Last active timestamp in milliseconds
     
     // Online status tracking

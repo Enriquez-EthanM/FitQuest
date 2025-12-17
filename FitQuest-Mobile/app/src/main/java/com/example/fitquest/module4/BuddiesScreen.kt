@@ -253,7 +253,7 @@ fun BuddiesScreen(navController: NavController, viewModel: BuddyViewModel = view
                         buddyRequests = buddyRequests.filter { it != userId }
                     }
                 )
-                2 -> GroupsTab(groups)
+                2 -> GroupsTab(navController)
             }
         }
     }
