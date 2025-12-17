@@ -63,7 +63,7 @@ fun WorkoutItem(//
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(100.dp)
+            .height(80.dp)
             .clickable {
                 workoutViewModel.selectWorkout(workout)
                 navController.navigate(Screens.DetailWorkout.screen)
@@ -76,7 +76,7 @@ fun WorkoutItem(//
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
