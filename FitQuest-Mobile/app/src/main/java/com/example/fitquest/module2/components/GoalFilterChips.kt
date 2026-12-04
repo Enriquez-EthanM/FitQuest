@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 @Composable
 fun GoalFilterChips(
@@ -41,7 +44,11 @@ fun GoalFilterChips(
                 onClick = { onFilterSelected(filter) },
                 label = { Text(filter) },
                 selected = selectedFilter == filter,
+                shape = RoundedCornerShape(10.dp),
+                border = null,
                 colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceRaised,
+                    labelColor = TertiaryColor,
                     selectedContainerColor = SecondaryColor,
                     selectedLabelColor = androidx.compose.ui.graphics.Color.White
                 )

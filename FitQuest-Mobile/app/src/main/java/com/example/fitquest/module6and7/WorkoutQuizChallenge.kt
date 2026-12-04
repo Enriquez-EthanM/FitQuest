@@ -11,10 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +38,20 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.superPixelFont
 import com.example.fitquest.ui.theme.jetbrainsMonoFont
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.ErrorColor
+import com.example.fitquest.ui.theme.ErrorSurface
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SuccessSurface
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.jakartaFont
+import com.example.fitquest.helpers.FqPrimaryButton
+import com.example.fitquest.helpers.FqProgressBar
 
 @Composable
 fun WorkoutQuizChallenge(
@@ -56,7 +74,7 @@ fun WorkoutQuizChallenge(
                 .background(PrimaryColor),
             contentAlignment = Alignment.Center
         ) {
-            Text("Quiz unavailable", color = Color.White)
+            Text("Quiz unavailable", color = TextSecondary, fontFamily = jakartaFont)
         }
         return
     }
@@ -67,8 +85,13 @@ fun WorkoutQuizChallenge(
             questionNumber = currentQuestionIndex + 1,
             totalQuestions = questions.size,
             onAnswerSelected = { answer ->
-                selectedAnswers[questions[currentQuestionIndex].id] = answer
-                
+                // Save the answer. A new map is used so the screen redraws and shows
+                // right/wrong and the explanation before moving on.
+                selectedAnswers = selectedAnswers.toMutableMap().apply {
+                    put(questions[currentQuestionIndex].id, answer)
+                }
+            },
+            onNext = {
                 if (currentQuestionIndex < questions.size - 1) {
                     currentQuestionIndex++
                 } else {
@@ -110,11 +133,14 @@ private fun QuizQuestionScreen(
     totalQuestions: Int,
     onAnswerSelected: (String) -> Unit,
     selectedAnswer: String?,
-    navController: NavHostController
+    navController: NavHostController,
+    onNext: () -> Unit = {}
 ) {
+    val answered = selectedAnswer != null
     var expandedExplanation by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = PrimaryColor,
         bottomBar = { BottomNavBar(navController = navController) },
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -123,50 +149,55 @@ private fun QuizQuestionScreen(
                 .fillMaxSize()
                 .background(PrimaryColor)
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Progress
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.fillMaxWidth()
                 ) {
+                    FqProgressBar(
+                        progress = questionNumber.toFloat() / totalQuestions.toFloat(),
+                        color = SecondaryColor,
+                        height = 8.dp
+                    )
                     Text(
                         text = "Question $questionNumber of $totalQuestions",
-                        fontSize = 14.sp,
-                        color = SecondaryColor,
-                        fontWeight = FontWeight.Bold
-                    )
-                    LinearProgressIndicator(
-                        progress = questionNumber.toFloat() / totalQuestions.toFloat(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .height(6.dp),
-                        color = SecondaryColor,
-                        trackColor = DarkSurface
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        fontFamily = jakartaFont,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 10.dp)
                     )
                 }
             }
 
             // Muscle Group
             item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    color = DarkSurface
-                ) {
-                    Text(
-                        text = "💪 ${question.muscleGroup}",
-                        modifier = Modifier.padding(12.dp),
-                        color = SecondaryColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .background(SurfaceRaised, RoundedCornerShape(50))
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FitnessCenter,
+                            contentDescription = null,
+                            tint = AccentColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = question.muscleGroup,
+                            color = AccentColor,
+                            fontFamily = jakartaFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
                 }
             }
 
@@ -174,14 +205,15 @@ private fun QuizQuestionScreen(
             item {
                 Text(
                     text = question.question,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
+                    fontSize = 22.sp,
+                    lineHeight = 30.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor,
+                    textAlign = TextAlign.Start,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    fontFamily = superPixelFont
+                        .padding(vertical = 8.dp),
+                    fontFamily = jakartaFont
                 )
             }
 
@@ -190,27 +222,30 @@ private fun QuizQuestionScreen(
                 val option = question.options[index]
                 val isSelected = option == selectedAnswer
                 val isCorrect = option == question.correctAnswer
+                // After answering, also show the right answer in green
+                val showCorrect = answered && isCorrect
 
+                Column(modifier = Modifier.fillMaxWidth()) {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onAnswerSelected(option) }
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(enabled = !answered) { onAnswerSelected(option) }
                         .border(
-                            width = if (isSelected) 3.dp else 2.dp,
+                            width = if (isSelected || showCorrect) 2.dp else 1.dp,
                             color = when {
-                                isSelected && isCorrect -> Color(0xFF4CAF50)
-                                isSelected && !isCorrect -> Color(0xFFFF6B6B)
-                                else -> SecondaryColor.copy(alpha = 0.5f)
+                                showCorrect -> SuccessColor
+                                isSelected -> ErrorColor
+                                else -> SurfaceRaised
                             },
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp)
                         )
                         .animateContentSize(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) {
-                        if (isCorrect) Color(0xFF4CAF50).copy(alpha = 0.2f)
-                        else Color(0xFFFF6B6B).copy(alpha = 0.2f)
-                    } else {
-                        DarkSurface
+                    shape = RoundedCornerShape(16.dp),
+                    color = when {
+                        showCorrect -> SuccessSurface
+                        isSelected -> ErrorSurface
+                        else -> CardBackground
                     }
                 ) {
                     Row(
@@ -223,73 +258,72 @@ private fun QuizQuestionScreen(
                         Text(
                             text = option,
                             fontSize = 16.sp,
-                            color = Color.White,
+                            color = TertiaryColor,
+                            fontFamily = jakartaFont,
                             modifier = Modifier.weight(1f),
                             fontWeight = FontWeight.SemiBold
                         )
                         
-                        if (isSelected) {
+                        if (isSelected || showCorrect) {
                             Icon(
                                 imageVector = if (isCorrect) Icons.Default.Check else Icons.Default.Close,
                                 contentDescription = null,
-                                tint = if (isCorrect) Color(0xFF4CAF50) else Color(0xFFFF6B6B),
+                                tint = if (isCorrect) SuccessColor else ErrorColor,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
                     }
                 }
 
-                // Show explanation if selected
-                if (isSelected && selectedAnswer != null) {
+                // Show the explanation under the chosen answer
+                if (isSelected) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = DarkSurface
+                        shape = RoundedCornerShape(16.dp),
+                        color = SurfaceRaised
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(14.dp)
                         ) {
-                            Text(
-                                text = "💡 Explanation",
-                                fontSize = 12.sp,
-                                color = SecondaryColor,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Lightbulb,
+                                    contentDescription = null,
+                                    tint = GoldColor,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Explanation",
+                                    fontSize = 13.sp,
+                                    color = TertiaryColor,
+                                    fontFamily = jakartaFont,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                             Text(
                                 text = question.explanation,
                                 fontSize = 13.sp,
-                                color = Color.White.copy(alpha = 0.8f),
+                                color = TextSecondary,
+                                fontFamily = jakartaFont,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
                         }
                     }
                 }
+                }
             }
 
             // Next Button
             item {
-                Button(
-                    onClick = { onAnswerSelected(selectedAnswer ?: "") },
-                    enabled = selectedAnswer != null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .padding(vertical = 16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SecondaryColor,
-                        disabledContainerColor = DarkSurface
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Next",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (selectedAnswer != null) PrimaryColor else Color.White.copy(alpha = 0.5f)
-                    )
-                }
+                FqPrimaryButton(
+                    text = if (questionNumber == totalQuestions) "See results" else "Next",
+                    onClick = onNext,
+                    enabled = answered,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
             }
 
             item {
@@ -310,6 +344,7 @@ private fun QuizResultsScreen(
     val percentage = (correctAnswers.toFloat() / totalQuestions.toFloat()) * 100
 
     Scaffold(
+        containerColor = PrimaryColor,
         bottomBar = { BottomNavBar(navController = navController) },
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -318,19 +353,19 @@ private fun QuizResultsScreen(
                 .fillMaxSize()
                 .background(PrimaryColor)
                 .padding(innerPadding)
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             // Header
             item {
                 Text(
-                    text = "Quiz Complete!",
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SecondaryColor,
-                    fontFamily = superPixelFont,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                    text = "Quiz complete!",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor,
+                    fontFamily = jakartaFont,
+                    modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
 
@@ -341,8 +376,7 @@ private fun QuizResultsScreen(
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = DarkSurface,
-                    border = BorderStroke(2.dp, SecondaryColor)
+                    color = CardBackground
                 ) {
                     Column(
                         modifier = Modifier
@@ -353,24 +387,26 @@ private fun QuizResultsScreen(
                     ) {
                         Text(
                             text = "Score",
-                            fontSize = 18.sp,
-                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 15.sp,
+                            fontFamily = jakartaFont,
+                            color = TextSecondary,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "$correctAnswers/$totalQuestions",
-                            fontSize = 48.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SecondaryColor,
-                            fontFamily = jetbrainsMonoFont
+                            fontSize = 52.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = SuccessColor,
+                            fontFamily = jakartaFont
                         )
                         Text(
                             text = "${percentage.toInt()}% Correct",
-                            fontSize = 20.sp,
+                            fontSize = 18.sp,
+                            fontFamily = jakartaFont,
                             color = when {
-                                percentage >= 80 -> Color(0xFF4CAF50)
-                                percentage >= 60 -> Color(0xFFFFC107)
-                                else -> Color(0xFFFF6B6B)
+                                percentage >= 80 -> SuccessColor
+                                percentage >= 60 -> GoldColor
+                                else -> ErrorColor
                             },
                             fontWeight = FontWeight.Bold
                         )
@@ -384,9 +420,9 @@ private fun QuizResultsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF4CAF50).copy(alpha = 0.2f),
-                    border = BorderStroke(2.dp, Color(0xFF4CAF50))
+                    shape = RoundedCornerShape(20.dp),
+                    color = GoldSurface,
+                    border = BorderStroke(1.dp, GoldColor.copy(alpha = 0.35f))
                 ) {
                     Row(
                         modifier = Modifier
@@ -395,23 +431,33 @@ private fun QuizResultsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text(
-                            text = "⭐",
-                            fontSize = 32.sp
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(GoldColor.copy(alpha = 0.16f), RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = GoldColor,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "XP Earned",
+                                text = "XP earned",
                                 fontSize = 14.sp,
-                                color = Color.White.copy(alpha = 0.7f),
+                                fontFamily = jakartaFont,
+                                color = TextSecondary,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = "+$xpEarned XP",
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF4CAF50),
-                                fontFamily = jetbrainsMonoFont
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = GoldColor,
+                                fontFamily = jakartaFont
                             )
                         }
                     }
@@ -427,31 +473,21 @@ private fun QuizResultsScreen(
                         else -> "💪 Keep learning!"
                     },
                     fontSize = 18.sp,
-                    color = Color.White,
+                    color = TertiaryColor,
+                    fontFamily = jakartaFont,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(vertical = 24.dp)
+                    modifier = Modifier.padding(vertical = 20.dp)
                 )
             }
 
             // Continue Button
             item {
-                Button(
+                FqPrimaryButton(
+                    text = "Back to workouts",
                     onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp)
-                        .padding(top = 24.dp, bottom = 16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Back to Workouts",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryColor
-                    )
-                }
+                    modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
+                )
             }
 
             item {

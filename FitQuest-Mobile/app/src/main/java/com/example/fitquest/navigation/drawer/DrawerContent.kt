@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,8 @@ import com.example.fitquest.Screens
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.DividerColor
+import com.example.fitquest.ui.theme.TextSecondary
 
 @Composable
 fun DrawerContent(onDestinationClick: (String) -> Unit) {
@@ -50,26 +53,34 @@ fun DrawerContent(onDestinationClick: (String) -> Unit) {
             .background(DarkSurface)
             .padding(vertical = 24.dp)
     ) {
-        // Header with Logo
-        Column(
+        // Header: logo mark and name
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.fitquest_logo),
-                contentDescription = "FitQuest Logo",
+                painter = painterResource(id = R.drawable.fitquest_logo_mark),
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth(0.85f)
-                    .height(120.dp),
+                    .width(56.dp)
+                    .height(42.dp)
+                    .offset(y = (-6).dp),
                 contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = "FitQuest",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White
             )
         }
         
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 8.dp),
-            color = Color.White.copy(alpha = 0.1f)
+            color = DividerColor
         )
         
         Spacer(Modifier.height(8.dp))
@@ -137,16 +148,15 @@ fun DrawerItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable { onClick(route) }
-            .background(CardBackground.copy(alpha = 0.5f))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = label,
-            tint = SecondaryColor,
+            contentDescription = null,
+            tint = TextSecondary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.width(16.dp))

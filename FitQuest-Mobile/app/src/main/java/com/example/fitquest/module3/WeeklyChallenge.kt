@@ -18,9 +18,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import com.example.fitquest.Screens
+import com.example.fitquest.helpers.FqPrimaryButton
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DividerColor
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 
 data class WeeklyChallengeData(
     val id: String = "weekly_squat_challenge",
@@ -48,168 +63,156 @@ fun WeeklyChallengeOverlay(
     ) {
         Card(
             modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .background(PrimaryColor, shape = RoundedCornerShape(20.dp))
-                .border(2.dp, SecondaryColor, shape = RoundedCornerShape(20.dp)),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PrimaryColor)
+                .fillMaxWidth(0.9f)
+                .border(1.dp, DividerColor, shape = RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Close Button
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(24.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.TopEnd
                 ) {
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(SurfaceRaised)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = "Close",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
+                            tint = TextSecondary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
 
-                // Icon
-                Text(
-                    text = "🏆",
-                    fontSize = 60.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
+                // Trophy icon
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(GoldSurface)
+                        .border(1.dp, GoldColor.copy(alpha = 0.4f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.EmojiEvents,
+                        contentDescription = null,
+                        tint = GoldColor,
+                        modifier = Modifier.size(42.dp)
+                    )
+                }
 
                 // Title
-                Text(
-                    text = "Weekly Challenge",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SecondaryColor,
-                    textAlign = TextAlign.Center
-                )
-
-                // Challenge Card
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, SecondaryColor, shape = RoundedCornerShape(12.dp)),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.08f))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column(
+                    Text(
+                        text = "Weekly challenge",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = GoldColor,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Do as many squats as you can",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = TertiaryColor,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Complete as many squats as possible to earn XP and rank on the leaderboard!",
+                        fontSize = 14.sp,
+                        color = TextSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                // Rewards
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(GoldSurface)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = "Do As Many Squats As You Can!",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = GoldColor,
+                            modifier = Modifier.size(16.dp)
                         )
-
                         Text(
-                            text = "Complete as many squats as possible to earn XP and rank on the leaderboard!",
+                            text = "100 XP",
                             fontSize = 14.sp,
-                            color = Color.White.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center
+                            fontWeight = FontWeight.Bold,
+                            color = GoldColor
                         )
-
-                        Divider(
-                            color = SecondaryColor.copy(alpha = 0.3f),
-                            thickness = 1.dp,
-                            modifier = Modifier.padding(vertical = 8.dp)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceRaised)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Leaderboard,
+                            contentDescription = null,
+                            tint = AccentColor,
+                            modifier = Modifier.size(16.dp)
                         )
-
-                        // XP Reward
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = "⭐",
-                                    fontSize = 24.sp
-                                )
-                                Text(
-                                    text = "100 XP",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SecondaryColor
-                                )
-                            }
-
-                            Text(
-                                text = "|",
-                                fontSize = 24.sp,
-                                color = Color.White.copy(alpha = 0.3f)
-                            )
-
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = "🏅",
-                                    fontSize = 24.sp
-                                )
-                                Text(
-                                    text = "Leaderboard",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SecondaryColor
-                                )
-                            }
-                        }
+                        Text(
+                            text = "Leaderboard",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TertiaryColor
+                        )
                     }
                 }
 
                 // Buttons
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(top = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Dismiss Button
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        border = BorderStroke(2.dp, SecondaryColor)
-                    ) {
-                        Text(
-                            text = "Later",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SecondaryColor
-                        )
-                    }
-
-                    // Start Challenge Button
-                    Button(
+                    FqPrimaryButton(
+                        text = "Start challenge",
                         onClick = onStartChallenge,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                        shape = RoundedCornerShape(8.dp)
+                        icon = Icons.Filled.PlayArrow
+                    )
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Start",
+                            text = "Maybe later",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextSecondary
                         )
                     }
                 }

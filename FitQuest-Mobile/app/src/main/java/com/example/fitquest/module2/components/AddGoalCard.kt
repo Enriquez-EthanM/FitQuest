@@ -29,9 +29,9 @@ fun AddGoalCard(onAddGoalClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onAddGoalClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = SecondaryColor),
-        elevation = CardDefaults.cardElevation(6.dp)
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -42,15 +42,15 @@ fun AddGoalCard(onAddGoalClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Create New Goal",
+                    text = "Create new goal",
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = Color.White
                 )
                 Text(
                     text = "Set SMART fitness goals to track your progress",
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = Color.White.copy(alpha = 0.8f)
                 )
             }
             

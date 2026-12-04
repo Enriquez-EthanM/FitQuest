@@ -33,6 +33,13 @@ import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.ErrorColor
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
+import com.example.fitquest.helpers.FqProgressBar
 import java.text.SimpleDateFormat
 import java.util.*
 import com.example.fitquest.module2.components.EnhancedProgressChart
@@ -98,7 +105,8 @@ fun GoalDetails(navController: NavHostController, user: User?) {
             FloatingActionButton(
                 onClick = { showAddProgressDialog = true },
                 containerColor = SecondaryColor,
-                contentColor = PrimaryColor
+                contentColor = White,
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Progress")
             }
@@ -112,9 +120,14 @@ fun GoalDetails(navController: NavHostController, user: User?) {
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("No goal selected", color = Color.White)
-                        Button(onClick = { navController.popBackStack() }) {
-                            Text("Go Back")
+                        Text("No goal selected", color = TertiaryColor)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { navController.popBackStack() },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor, contentColor = White)
+                        ) {
+                            Text("Go back", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -129,7 +142,7 @@ fun GoalDetails(navController: NavHostController, user: User?) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = SecondaryColor)
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Loading goal details...", color = Color.White)
+                        Text("Loading goal details...", color = TextSecondary)
                         
                         // Add debug button to force exit loading
                         Spacer(modifier = Modifier.height(16.dp))
@@ -137,7 +150,9 @@ fun GoalDetails(navController: NavHostController, user: User?) {
                             onClick = { 
                                 Log.d("GoalDetails", "Force exit loading clicked")
                                 navController.popBackStack() 
-                            }
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SurfaceRaised, contentColor = TertiaryColor)
                         ) {
                             Text("Back")
                         }
@@ -190,8 +205,8 @@ fun GoalDetails(navController: NavHostController, user: User?) {
                     if (goalProgress.isNotEmpty()) {
                         item {
                             Text(
-                                text = "Progress History",
-                                fontSize = 20.sp,
+                                text = "Progress history",
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TertiaryColor
                             )
@@ -229,7 +244,11 @@ fun GoalDetails(navController: NavHostController, user: User?) {
     if (showDeleteDialog && selectedGoal != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Goal") },
+            containerColor = CardBackground,
+            titleContentColor = TertiaryColor,
+            textContentColor = TextSecondary,
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Delete goal", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete this goal? This action cannot be undone.") },
             confirmButton = {
                 TextButton(
@@ -241,12 +260,12 @@ fun GoalDetails(navController: NavHostController, user: User?) {
                         navController.popBackStack()
                     }
                 ) {
-                    Text("Delete", color = Color.Red)
+                    Text("Delete", color = ErrorColor, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text("Cancel", color = TextSecondary)
                 }
             }
         )
@@ -261,9 +280,9 @@ fun GoalDetailsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(
             modifier = Modifier.padding(20.dp)
@@ -277,21 +296,21 @@ fun GoalDetailsCard(
                     Text(
                         text = goal.type.displayName,
                         fontSize = 14.sp,
-                        color = SecondaryColor,
-                        fontWeight = FontWeight.Medium
+                        color = AccentColor,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = goal.title,
                         fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = TertiaryColor
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = goal.description,
                         fontSize = 16.sp,
-                        color = TertiaryColor.copy(alpha = 0.7f)
+                        color = TextSecondary
                     )
                 }
                 
@@ -307,7 +326,7 @@ fun GoalDetailsCard(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = "Delete",
-                            tint = Color.Red
+                            tint = ErrorColor
                         )
                     }
                 }
@@ -321,13 +340,10 @@ fun GoalDetailsCard(
                 0f
             }
             
-            LinearProgressIndicator(
+            FqProgressBar(
                 progress = progress,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp),
-                color = SecondaryColor,
-                trackColor = SecondaryColor.copy(alpha = 0.2f)
+                color = if (goal.isCompleted) SuccessColor else SecondaryColor,
+                height = 8.dp
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -347,7 +363,7 @@ fun GoalDetailsCard(
                 Text(
                     text = "Target: ${dateFormat.format(Date(goal.targetDate))}",
                     fontSize = 14.sp,
-                    color = TertiaryColor.copy(alpha = 0.7f)
+                    color = TextSecondary
                 )
             }
         }
@@ -358,9 +374,9 @@ fun GoalDetailsCard(
 fun ProgressItem(progress: GoalProgress) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(2.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -380,7 +396,7 @@ fun ProgressItem(progress: GoalProgress) {
                     Text(
                         text = progress.note,
                         fontSize = 14.sp,
-                        color = TertiaryColor.copy(alpha = 0.7f)
+                        color = TextSecondary
                     )
                 }
             }
@@ -389,7 +405,7 @@ fun ProgressItem(progress: GoalProgress) {
             Text(
                 text = dateFormat.format(Date(progress.timestamp)),
                 fontSize = 12.sp,
-                color = TertiaryColor.copy(alpha = 0.6f)
+                color = TextSecondary
             )
         }
     }
@@ -406,23 +422,31 @@ fun AddProgressDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Progress") },
+        containerColor = CardBackground,
+        titleContentColor = TertiaryColor,
+        textContentColor = TextSecondary,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text("Add progress", fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = { Text("Progress Value") },
+                    label = { Text("Progress value") },
                     placeholder = { Text("Enter progress in ${goal.measurementType}") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = progressFieldColors()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Note (Optional)") },
+                    label = { Text("Note (optional)") },
                     modifier = Modifier.fillMaxWidth(),
-                    maxLines = 3
+                    maxLines = 3,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = progressFieldColors()
                 )
             }
         },
@@ -436,13 +460,26 @@ fun AddProgressDialog(
                 },
                 enabled = value.toDoubleOrNull() != null
             ) {
-                Text("Add")
+                Text("Add", color = if (value.toDoubleOrNull() != null) AccentColor else TextSecondary, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Cancel", color = TextSecondary)
             }
         }
     )
 }
+
+@Composable
+private fun progressFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = SecondaryColor,
+    unfocusedBorderColor = SurfaceRaised,
+    focusedTextColor = TertiaryColor,
+    unfocusedTextColor = TertiaryColor,
+    focusedLabelColor = AccentColor,
+    unfocusedLabelColor = TextSecondary,
+    focusedPlaceholderColor = TextSecondary,
+    unfocusedPlaceholderColor = TextSecondary,
+    cursorColor = SecondaryColor
+)

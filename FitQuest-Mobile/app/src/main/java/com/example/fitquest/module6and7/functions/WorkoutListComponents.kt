@@ -52,6 +52,11 @@ import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 
 @Composable
 fun WorkoutItem(//
@@ -63,15 +68,14 @@ fun WorkoutItem(//
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(80.dp)
+            .height(92.dp)
             .clickable {
                 workoutViewModel.selectWorkout(workout)
                 navController.navigate(Screens.DetailWorkout.screen)
             },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = PrimaryColor.copy(alpha = 0.6f)),
-        border = BorderStroke(1.dp, SecondaryColor.copy(alpha = 0.3f)),
-        elevation = CardDefaults.cardElevation(4.dp)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -91,33 +95,37 @@ fun WorkoutItem(//
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
+                    modifier = Modifier
+                        .background(SurfaceRaised, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.FitnessCenter,
                         contentDescription = "Exercises",
-                        tint = SecondaryColor,
+                        tint = AccentColor,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "${workout.exercises.size} exercises",
                         fontSize = 12.sp,
-                        color = TertiaryColor.copy(alpha = 0.7f)
+                        fontWeight = FontWeight.Medium,
+                        color = TextSecondary
                     )
                 }
             }
             
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .background(SecondaryColor.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                    .size(44.dp)
+                    .background(SurfaceRaised, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FitnessCenter,
                     contentDescription = "Workout",
-                    tint = SecondaryColor,
+                    tint = AccentColor,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -144,13 +152,13 @@ fun WorkoutListHeader(
                 Text(
                     text = getGreeting(),
                     fontSize = 14.sp,
-                    color = TertiaryColor.copy(alpha = 0.6f)
+                    color = TextSecondary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Your Workouts",
+                    text = "Your workouts",
                     fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = TertiaryColor
                 )
             }
@@ -160,7 +168,7 @@ fun WorkoutListHeader(
                 onClick = onMenuClick,
                 modifier = Modifier
                     .size(44.dp)
-                    .background(TertiaryColor.copy(alpha = 0.08f), CircleShape)
+                    .background(SurfaceRaised, CircleShape)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Menu,
@@ -175,7 +183,7 @@ fun WorkoutListHeader(
         Text(
             text = "$workoutCount workout${if (workoutCount != 1) "s" else ""} created",
             fontSize = 14.sp,
-            color = TertiaryColor.copy(alpha = 0.5f)
+            color = TextSecondary
         )
     }
 }
@@ -209,7 +217,7 @@ fun QuickStatsCard(workouts: List<Workout>, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .width(1.dp)
                     .height(48.dp)
-                    .background(PrimaryColor.copy(alpha = 0.3f))
+                    .background(White.copy(alpha = 0.2f))
             )
 
             QuickStatItem(
@@ -222,7 +230,7 @@ fun QuickStatsCard(workouts: List<Workout>, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .width(1.dp)
                     .height(48.dp)
-                    .background(PrimaryColor.copy(alpha = 0.3f))
+                    .background(White.copy(alpha = 0.2f))
             )
 
             QuickStatItem(
@@ -240,20 +248,20 @@ fun QuickStatItem(value: String, label: String, icon: ImageVector) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PrimaryColor.copy(alpha = 0.8f),
+            tint = White.copy(alpha = 0.85f),
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = value,
             fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = PrimaryColor
+            fontWeight = FontWeight.ExtraBold,
+            color = White
         )
         Text(
             text = label,
             fontSize = 12.sp,
-            color = PrimaryColor.copy(alpha = 0.7f)
+            color = White.copy(alpha = 0.75f)
         )
     }
 }
@@ -301,7 +309,7 @@ fun LoadingState() {
                 text = "Loading workouts...",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = TertiaryColor.copy(alpha = 0.7f)
+                color = TextSecondary
             )
         }
     }
@@ -336,13 +344,13 @@ fun EmptyState(
                 Box(
                     modifier = Modifier
                         .size(80.dp)
-                        .background(SecondaryColor.copy(alpha = 0.15f), CircleShape),
+                        .background(SurfaceRaised, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.FitnessCenter,
                         contentDescription = null,
-                        tint = SecondaryColor,
+                        tint = AccentColor,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -351,7 +359,7 @@ fun EmptyState(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "No Workouts Yet",
+                text = "No workouts yet",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = TertiaryColor
@@ -362,7 +370,7 @@ fun EmptyState(
             Text(
                 text = "Start building your fitness journey.\nTap the button below to create your first workout.",
                 fontSize = 14.sp,
-                color = TertiaryColor.copy(alpha = 0.6f),
+                color = TextSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 20.sp
             )
@@ -372,9 +380,10 @@ fun EmptyState(
 
             OutlinedButton(
                 onClick = { navController.navigate(Screens.CreateWorkout.screen) },
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.5.dp, SecondaryColor),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = SecondaryColor)
+                modifier = Modifier.height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = null,
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = SecondaryColor, contentColor = White)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -382,7 +391,7 @@ fun EmptyState(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Create Workout", fontWeight = FontWeight.SemiBold)
+                Text("Create workout", fontWeight = FontWeight.Bold)
             }
         }
     }

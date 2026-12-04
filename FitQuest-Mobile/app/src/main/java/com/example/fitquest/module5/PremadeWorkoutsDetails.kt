@@ -1,6 +1,7 @@
 package com.example.fitquest.module5
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,16 @@ import com.example.fitquest.module5.dataclass.Difficulty
 import com.example.fitquest.module5.repo.PremadeWorkoutRepository
 import com.example.fitquest.module6and7.dataclass.Workout
 import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.DividerColor
+import com.example.fitquest.ui.theme.ErrorColor
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 
 
 @Composable
@@ -74,7 +85,7 @@ fun PremadeWorkoutsDetails(
 
     if (workout == null) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().background(PrimaryColor),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -82,17 +93,17 @@ fun PremadeWorkoutsDetails(
                     imageVector = Icons.Default.SearchOff,
                     contentDescription = null,
                     modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = TextSecondary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "Workout not found",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TertiaryColor
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(onClick = { navController.navigateUp() }) {
-                    Text("Go Back")
+                    Text("Go back", color = AccentColor)
                 }
             }
         }
@@ -100,6 +111,7 @@ fun PremadeWorkoutsDetails(
     }
 
     Scaffold(
+        containerColor = PrimaryColor,
         topBar = {
             CustomTopBar(
                 title = "",
@@ -119,22 +131,19 @@ fun PremadeWorkoutsDetails(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 Text(
                     text = workout.workout.name,
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 DifficultyBadge(
-                    difficulty = try {
-                        Difficulty.valueOf(workout.difficulty)
-                    } catch (e: Exception) {
-                        Difficulty.BASIC
-                    }
+                    difficulty = Difficulty.fromLabel(workout.difficulty)
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -142,14 +151,14 @@ fun PremadeWorkoutsDetails(
                 Text(
                     text = workout.workout.description,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TextSecondary
                 )
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = DividerColor)
 
             // Exercises Section
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -157,18 +166,19 @@ fun PremadeWorkoutsDetails(
                     Text(
                         text = "Exercises",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        color = SurfaceRaised
                     ) {
                         Text(
                             text = workout.workout.exercises.size.toString(),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = AccentColor
                         )
                     }
                 }
@@ -188,24 +198,26 @@ fun PremadeWorkoutsDetails(
                 onClick = { showDayPicker = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
                     .height(56.dp),
                 enabled = !isAddingWorkout,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = SecondaryColor,
+                    contentColor = White,
+                    disabledContainerColor = SurfaceRaised,
+                    disabledContentColor = TextSecondary
                 ),
                 elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 4.dp,
-                    pressedElevation = 8.dp,
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
                     disabledElevation = 0.dp
                 )
             ) {
                 if (isAddingWorkout) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = White,
                         strokeWidth = 2.dp
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -222,7 +234,7 @@ fun PremadeWorkoutsDetails(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Try This Workout",
+                        text = "Try this workout",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -239,8 +251,9 @@ fun PremadeWorkoutsDetails(
             },
             title = {
                 Text(
-                    text = "Choose Workout Days",
-                    style = MaterialTheme.typography.titleLarge
+                    text = "Choose workout days",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = TertiaryColor
                 )
             },
             text = {
@@ -248,7 +261,7 @@ fun PremadeWorkoutsDetails(
                     Text(
                         text = "Select the days you want to schedule this workout",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -263,7 +276,7 @@ fun PremadeWorkoutsDetails(
                         Text(
                             text = "Please select at least one day",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                            color = ErrorColor
                         )
                     }
                 }
@@ -288,9 +301,11 @@ fun PremadeWorkoutsDetails(
                         isAddingWorkout = false
                         showDayPicker = false
                     },
-                    enabled = selectedDays.isNotEmpty() && !isAddingWorkout
+                    enabled = selectedDays.isNotEmpty() && !isAddingWorkout,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor, contentColor = White)
                 ) {
-                    Text("Add Workout")
+                    Text("Add workout")
                 }
             },
             dismissButton = {
@@ -298,9 +313,11 @@ fun PremadeWorkoutsDetails(
                     onClick = { showDayPicker = false },
                     enabled = !isAddingWorkout
                 ) {
-                    Text("Cancel")
+                    Text("Cancel", color = TextSecondary)
                 }
-            }
+            },
+            containerColor = CardBackground,
+            shape = RoundedCornerShape(20.dp)
         )
     }
 }

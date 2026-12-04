@@ -65,6 +65,16 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.DividerColor
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceHigh
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
+import androidx.compose.material3.SliderDefaults
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -99,7 +109,7 @@ fun WeeklyAttendanceSection(
             ) {
                 Column {
                     Text(
-                        text = "Weekly Attendance",
+                        text = "Weekly attendance",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = TertiaryColor
@@ -108,7 +118,7 @@ fun WeeklyAttendanceSection(
                     Text(
                         text = "$completedCount of $attendanceGoal day goal",
                         fontSize = 13.sp,
-                        color = TertiaryColor.copy(alpha = 0.6f)
+                        color = TextSecondary
                     )
                 }
 
@@ -116,7 +126,7 @@ fun WeeklyAttendanceSection(
                 Surface(
                     onClick = onEditGoalClick,
                     shape = RoundedCornerShape(10.dp),
-                    color = SecondaryColor.copy(alpha = 0.1f)
+                    color = SurfaceRaised
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -125,7 +135,7 @@ fun WeeklyAttendanceSection(
                         Icon(
                             imageVector = Icons.Outlined.Flag,
                             contentDescription = null,
-                            tint = SecondaryColor,
+                            tint = AccentColor,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -133,7 +143,7 @@ fun WeeklyAttendanceSection(
                             text = "$attendanceGoal days",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = SecondaryColor
+                            color = AccentColor
                         )
                     }
                 }
@@ -145,7 +155,7 @@ fun WeeklyAttendanceSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(TertiaryColor.copy(alpha = 0.04f), RoundedCornerShape(14.dp))
+                    .background(SurfaceRaised, RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
@@ -166,15 +176,15 @@ fun WeeklyAttendanceSection(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Goal Progress",
+                        text = "Goal progress",
                         fontSize = 12.sp,
-                        color = TertiaryColor.copy(alpha = 0.5f)
+                        color = TextSecondary
                     )
                     Text(
                         text = "${progressPercent.toInt()}%",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (completedCount >= attendanceGoal) SecondaryColor else TertiaryColor.copy(alpha = 0.6f)
+                        color = if (completedCount >= attendanceGoal) SuccessColor else TextSecondary
                     )
                 }
 
@@ -192,7 +202,7 @@ fun WeeklyAttendanceSection(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(TertiaryColor.copy(alpha = 0.1f))
+                        .background(SurfaceRaised)
                 ) {
                     Box(
                         modifier = Modifier
@@ -201,9 +211,12 @@ fun WeeklyAttendanceSection(
                             .clip(RoundedCornerShape(4.dp))
                             .background(
                                 brush = Brush.horizontalGradient(
-                                    colors = listOf(
+                                    colors = if (completedCount >= attendanceGoal) listOf(
+                                        SuccessColor,
+                                        SuccessColor
+                                    ) else listOf(
                                         SecondaryColor,
-                                        SecondaryColor.copy(alpha = 0.8f)
+                                        AccentColor
                                     )
                                 )
                             )
@@ -216,7 +229,7 @@ fun WeeklyAttendanceSection(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(SecondaryColor.copy(alpha = 0.1f), RoundedCornerShape(10.dp))
+                            .background(GoldSurface, RoundedCornerShape(12.dp))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
@@ -224,7 +237,7 @@ fun WeeklyAttendanceSection(
                         Icon(
                             imageVector = Icons.Rounded.EmojiEvents,
                             contentDescription = null,
-                            tint = SecondaryColor,
+                            tint = GoldColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -232,7 +245,7 @@ fun WeeklyAttendanceSection(
                             text = "Goal achieved! Great work! 🎉",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = SecondaryColor
+                            color = GoldColor
                         )
                     }
                 }
@@ -248,12 +261,12 @@ fun DayIndicator(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.08f),
+        targetValue = if (completed) SuccessColor else SurfaceHigh,
         animationSpec = tween(300),
         label = "bg_anim"
     )
     val contentColor by animateColorAsState(
-        targetValue = if (completed) PrimaryColor else TertiaryColor.copy(alpha = 0.5f),
+        targetValue = if (completed) White else TextSecondary,
         animationSpec = tween(300),
         label = "content_anim"
     )
@@ -270,8 +283,8 @@ fun DayIndicator(
             .shadow(
                 elevation = if (completed) 4.dp else 0.dp,
                 shape = CircleShape,
-                ambientColor = SecondaryColor.copy(alpha = 0.3f),
-                spotColor = SecondaryColor.copy(alpha = 0.3f)
+                ambientColor = SuccessColor.copy(alpha = 0.3f),
+                spotColor = SuccessColor.copy(alpha = 0.3f)
             )
             .background(backgroundColor, CircleShape),
         contentAlignment = Alignment.Center
@@ -304,12 +317,12 @@ fun DayIndicatorWithLabel(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.08f),
+        targetValue = if (completed) SuccessColor else SurfaceHigh,
         animationSpec = tween(300),
         label = "bg_anim"
     )
     val contentColor by animateColorAsState(
-        targetValue = if (completed) PrimaryColor else TertiaryColor.copy(alpha = 0.4f),
+        targetValue = if (completed) White else TextSecondary,
         animationSpec = tween(300),
         label = "content_anim"
     )
@@ -325,8 +338,8 @@ fun DayIndicatorWithLabel(
                 .shadow(
                     elevation = if (completed) 4.dp else 0.dp,
                     shape = CircleShape,
-                    ambientColor = SecondaryColor.copy(alpha = 0.3f),
-                    spotColor = SecondaryColor.copy(alpha = 0.3f)
+                    ambientColor = SuccessColor.copy(alpha = 0.3f),
+                    spotColor = SuccessColor.copy(alpha = 0.3f)
                 )
                 .background(backgroundColor, CircleShape),
             contentAlignment = Alignment.Center
@@ -354,7 +367,7 @@ fun DayIndicatorWithLabel(
         Text(
             text = day.take(3),
             fontSize = 10.sp,
-            color = if (completed) SecondaryColor else TertiaryColor.copy(alpha = 0.4f),
+            color = if (completed) SuccessColor else TextSecondary,
             fontWeight = if (completed) FontWeight.Medium else FontWeight.Normal
         )
     }
@@ -370,17 +383,17 @@ fun WeekProgressIndicator(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "This Week",
+            text = "This week",
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
-            color = TertiaryColor.copy(alpha = 0.6f),
+            color = TextSecondary,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(TertiaryColor.copy(alpha = 0.04f), RoundedCornerShape(16.dp))
+                .background(SurfaceRaised, RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -403,13 +416,13 @@ fun WeekProgressIndicator(
             Text(
                 text = "$completedCount of 7 days",
                 fontSize = 13.sp,
-                color = TertiaryColor.copy(alpha = 0.6f)
+                color = TextSecondary
             )
             Text(
                 text = "${(completedCount * 100 / 7)}% complete",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = SecondaryColor
+                color = AccentColor
             )
         }
     }
@@ -425,7 +438,11 @@ fun SetAttendanceGoalDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Set Weekly Attendance Goal", fontSize = 18.sp) },
+        containerColor = CardBackground,
+        titleContentColor = TertiaryColor,
+        textContentColor = TextSecondary,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text("Set weekly attendance goal", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 Text("Choose how many times per week you aim to work out.")
@@ -433,25 +450,30 @@ fun SetAttendanceGoalDialog(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("$newGoal times/week")
+                    Text("$newGoal times/week", color = TertiaryColor, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(16.dp))
                     Slider(
                         value = newGoal.toFloat(),
                         onValueChange = { newGoal = it.toInt() },
                         valueRange = 1f..7f,
-                        steps = 5
+                        steps = 5,
+                        colors = SliderDefaults.colors(
+                            thumbColor = SecondaryColor,
+                            activeTrackColor = SecondaryColor,
+                            inactiveTrackColor = SurfaceRaised
+                        )
                     )
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = { onSave(newGoal) }) {
-                Text("Save")
+                Text("Save", color = AccentColor, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Cancel", color = TextSecondary)
             }
         }
     )
@@ -462,7 +484,7 @@ fun WeeklyBarChart(
     modifier: Modifier = Modifier,
     weeklyData: List<Float>,
     maxLabelCount: Int = 5, //max number of Y axis popints
-    title: String = "Weekly Strength Chart"
+    title: String = "Weekly strength chart"
 ) {
     val maxValue = weeklyData.maxOrNull()?.takeIf { it > 0 } ?: 1f
     val weeklyPercentages = weeklyData.map { (it / maxValue * 100f).coerceAtMost(100f) }
@@ -481,9 +503,9 @@ fun WeeklyBarChart(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 220.dp, max = 380.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(vertical = 10.dp),
         shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column(
@@ -519,7 +541,7 @@ fun WeeklyBarChart(
                         val y = chartHeight - (percentage / 100f) * chartHeight
 
                         drawLine(
-                            color = Color.LightGray.copy(alpha = 0.3f),
+                            color = DividerColor,
                             start = Offset(0f, y),
                             end = Offset(chartWidth, y),
                             strokeWidth = 1.dp.toPx()
@@ -531,7 +553,7 @@ fun WeeklyBarChart(
                                 8.dp.toPx(),
                                 y - 4.dp.toPx(),
                                 android.graphics.Paint().apply {
-                                    color = android.graphics.Color.DKGRAY
+                                    color = TextSecondary.toArgb()
                                     textSize = 15f
                                     textAlign = android.graphics.Paint.Align.LEFT
                                 }
@@ -549,7 +571,7 @@ fun WeeklyBarChart(
                         // Bar
                         drawRoundRect(
                             brush = Brush.verticalGradient(
-                                colors = listOf(barColor.copy(alpha = 0.85f), barColor)
+                                colors = listOf(AccentColor, barColor)
                             ),
                             topLeft = Offset(x, y),
                             size = Size(barWidth, barHeight),
@@ -563,7 +585,7 @@ fun WeeklyBarChart(
                                 x + barWidth / 2f,
                                 y - 8.dp.toPx(),
                                 android.graphics.Paint().apply {
-                                    color = android.graphics.Color.DKGRAY
+                                    color = TertiaryColor.toArgb()
                                     textSize = 15f
                                     textAlign = android.graphics.Paint.Align.CENTER
                                     isFakeBoldText = true
@@ -576,7 +598,7 @@ fun WeeklyBarChart(
                                 x + barWidth / 2f,
                                 chartHeight + 20.dp.toPx(),
                                 android.graphics.Paint().apply {
-                                    color = android.graphics.Color.GRAY
+                                    color = TextSecondary.toArgb()
                                     textSize = 15f
                                     textAlign = android.graphics.Paint.Align.CENTER
                                 }
@@ -593,7 +615,7 @@ fun WeeklyBarChart(
 fun MuscleSpiderChart(//final version of this function
     muscleScores: Map<String, Float>,
     modifier: Modifier = Modifier,
-    title: String = "Strength Distribution",
+    title: String = "Strength distribution",
     primaryColor: Color = SecondaryColor,
     backgroundColor: Color = CardBackground
 ) {
@@ -632,21 +654,21 @@ fun MuscleSpiderChart(//final version of this function
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(vertical = 10.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
         shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(6.dp)
+        elevation = CardDefaults.cardElevation(0.dp)
     ){
         Column(
             modifier = modifier
-                .background(backgroundColor, RoundedCornerShape(24.dp))
+                .background(backgroundColor, RoundedCornerShape(20.dp))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Title
             Text(
                 text = title,
-                fontSize = 20.sp,
+                fontSize = 18.sp,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TertiaryColor,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -710,7 +732,7 @@ fun MuscleSpiderChart(//final version of this function
                 drawPath(
                     path = dataPath,
                     brush = Brush.radialGradient(
-                        colors = listOf(primaryColor.copy(alpha = 0.5f), primaryColor.copy(alpha = 0.2f)),
+                        colors = listOf(AccentColor.copy(alpha = 0.45f), primaryColor.copy(alpha = 0.2f)),
                         center = center,
                         radius = maxRadius
                     )
@@ -727,7 +749,7 @@ fun MuscleSpiderChart(//final version of this function
                 dataPoints.forEach { pt ->
                     drawCircle(color = primaryColor.copy(alpha = 0.3f), radius = 10f, center = pt)
                     drawCircle(color = primaryColor, radius = 6f, center = pt)
-                    drawCircle(color = Color.White, radius = 2.5f, center = pt)
+                    drawCircle(color = White, radius = 2.5f, center = pt)
                 }
 
                 val labelRadius = maxRadius * 1.35f

@@ -56,6 +56,8 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 import kotlinx.coroutines.launch
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -98,7 +100,7 @@ fun WorkoutList(
                 ExtendedFloatingActionButton(
                     onClick = { navController.navigate(Screens.CreateWorkout.screen) },
                     containerColor = SecondaryColor,
-                    contentColor = PrimaryColor,
+                    contentColor = White,
                     shape = RoundedCornerShape(16.dp),
                     elevation = FloatingActionButtonDefaults.elevation(6.dp)
                 ) {
@@ -109,8 +111,8 @@ fun WorkoutList(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "New Workout",
-                        fontWeight = FontWeight.SemiBold
+                        text = "New workout",
+                        fontWeight = FontWeight.Bold
                     )
                 }
             },
@@ -162,10 +164,10 @@ fun WorkoutList(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "All Workouts",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TertiaryColor.copy(alpha = 0.6f)
+                                        text = "All workouts",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TertiaryColor
                                     )
                                     //
                                     Row(
@@ -178,14 +180,14 @@ fun WorkoutList(
                                         Icon(
                                             imageVector = Icons.Rounded.SwapVert,
                                             contentDescription = "Sort",
-                                            tint = TertiaryColor.copy(alpha = 0.5f),
+                                            tint = TextSecondary,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = "Recent",
                                             fontSize = 13.sp,
-                                            color = TertiaryColor.copy(alpha = 0.5f)
+                                            color = TextSecondary
                                         )
                                     }
                                 }

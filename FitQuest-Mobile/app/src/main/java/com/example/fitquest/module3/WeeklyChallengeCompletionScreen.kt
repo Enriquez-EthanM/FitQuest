@@ -18,6 +18,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.TrendingUp
+import com.example.fitquest.helpers.FqPrimaryButton
+import com.example.fitquest.helpers.FqSecondaryButton
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SuccessSurface
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.jetbrainsMonoFont
@@ -62,33 +81,53 @@ fun WeeklyChallengeCompletionScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         // Celebration Header
         Spacer(modifier = Modifier.height(16.dp))
-        
-        Text(
-            text = "🎉 Challenge Complete! 🎉",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = SecondaryColor,
-            textAlign = TextAlign.Center
-        )
 
-        Text(
-            text = "Amazing effort!",
-            fontSize = 18.sp,
-            color = Color.White.copy(alpha = 0.8f),
-            textAlign = TextAlign.Center
-        )
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .clip(CircleShape)
+                .background(SuccessSurface)
+                .border(1.dp, SuccessColor.copy(alpha = 0.4f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = SuccessColor,
+                modifier = Modifier.size(52.dp)
+            )
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "Challenge complete!",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = TertiaryColor,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Amazing effort!",
+                fontSize = 16.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+        }
 
         // XP Earned Card
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF2D2D2D))
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -97,18 +136,29 @@ fun WeeklyChallengeCompletionScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "Experience Earned",
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontWeight = FontWeight.Medium
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = GoldColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Experience earned",
+                        fontSize = 14.sp,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
 
                 Text(
                     text = "+$animatedXP XP",
                     fontSize = 48.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SecondaryColor,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = GoldColor,
                     fontFamily = jetbrainsMonoFont
                 )
 
@@ -117,10 +167,10 @@ fun WeeklyChallengeCompletionScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Color.White.copy(alpha = 0.1f),
-                            shape = RoundedCornerShape(12.dp)
+                            SurfaceRaised,
+                            shape = RoundedCornerShape(14.dp)
                         )
-                        .padding(12.dp)
+                        .padding(14.dp)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -130,15 +180,15 @@ fun WeeklyChallengeCompletionScreen(
                         Text(
                             text = "$squatCount squats × 5 = ${squatCount * 5} XP",
                             fontSize = 13.sp,
-                            color = Color.White.copy(alpha = 0.8f),
+                            color = TertiaryColor,
                             textAlign = TextAlign.Center
                         )
 
                         if (xpEarned > squatCount * 5) {
                             Text(
-                                text = "+ Streak Bonus: ${xpEarned - (squatCount * 5)} XP",
+                                text = "+ Streak bonus: ${xpEarned - (squatCount * 5)} XP",
                                 fontSize = 13.sp,
-                                color = Color(0xFFFFD700),
+                                color = GoldColor,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
@@ -150,40 +200,50 @@ fun WeeklyChallengeCompletionScreen(
 
         // Stats Card
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF2D2D2D))
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = CardBackground),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Squats Count
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Color.White.copy(alpha = 0.05f),
-                            shape = RoundedCornerShape(12.dp)
+                            SurfaceRaised,
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Total Squats",
-                        fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.FitnessCenter,
+                            contentDescription = null,
+                            tint = SuccessColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Total squats",
+                            fontSize = 14.sp,
+                            color = TextSecondary
+                        )
+                    }
                     Text(
                         text = squatCount.toString(),
                         fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SecondaryColor
+                        fontWeight = FontWeight.ExtraBold,
+                        color = SuccessColor
                     )
                 }
 
@@ -193,24 +253,35 @@ fun WeeklyChallengeCompletionScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                Color(0xFFFFD700).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(12.dp)
+                                GoldSurface,
+                                shape = RoundedCornerShape(14.dp)
                             )
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "🎊 Level Up!",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFFFD700)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.TrendingUp,
+                                contentDescription = null,
+                                tint = GoldColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Level up!",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = GoldColor
+                            )
+                        }
                         Text(
                             text = "Level $previousLevel → $currentLevel",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFFFD700)
+                            color = GoldColor
                         )
                     }
                 }
@@ -220,18 +291,29 @@ fun WeeklyChallengeCompletionScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            SecondaryColor.copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(12.dp)
+                            SurfaceRaised,
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Leaderboard Rank",
-                        fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Leaderboard,
+                            contentDescription = null,
+                            tint = AccentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Leaderboard rank",
+                            fontSize = 14.sp,
+                            color = TextSecondary
+                        )
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -239,12 +321,12 @@ fun WeeklyChallengeCompletionScreen(
                         Text(
                             text = "#$userRank",
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SecondaryColor
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TertiaryColor
                         )
                         Text(
                             text = rankEmoji,
-                            fontSize = 24.sp
+                            fontSize = 22.sp
                         )
                     }
                 }
@@ -253,57 +335,27 @@ fun WeeklyChallengeCompletionScreen(
 
         // Action Buttons
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(
+            FqPrimaryButton(
+                text = "View leaderboard",
                 onClick = {
                     navController.navigate(Screens.Leaderboard.screen) {
                         popUpTo(Screens.Leaderboard.screen) { inclusive = true }
                     }
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.EmojiEvents,
-                    contentDescription = "Leaderboard",
-                    tint = Color.White,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .padding(end = 8.dp)
-                )
-                Text(
-                    text = "VIEW LEADERBOARD",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                icon = Icons.Filled.EmojiEvents
+            )
 
-            OutlinedButton(
+            FqSecondaryButton(
+                text = "Back to home",
                 onClick = {
                     navController.navigate("home") {
                         popUpTo("home") { inclusive = false }
                     }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                shape = RoundedCornerShape(12.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(width = 2.dp)
-            ) {
-                Text(
-                    text = "BACK TO HOME",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))

@@ -1,7 +1,13 @@
 package com.example.fitquest.module5
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +41,11 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.superPixelFont
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.jakartaFont
 import kotlinx.coroutines.launch
 
 @Composable
@@ -54,6 +65,7 @@ fun LearningHubMenu(navController: NavHostController) {
         }
     ) {
         Scaffold(
+            containerColor = PrimaryColor,
             bottomBar = { BottomNavBar(navController = navController) }
         ) { innerPadding ->
             LazyColumn(
@@ -65,50 +77,48 @@ fun LearningHubMenu(navController: NavHostController) {
             ) {
 
                 item{
-                    // Header with gradient background
-                    Column(
+                    // Header
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(SecondaryColor, Color(0xFF00E676))
-                                )
-                            )
-                            .padding(vertical = 20.dp, horizontal = 16.dp)
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Content centered
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .background(SurfaceRaised, RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.MenuBook,
                                 contentDescription = "Learning Hub",
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .fillMaxWidth(0.3f),
-                                tint = Color.White
+                                modifier = Modifier.size(26.dp),
+                                tint = AccentColor
                             )
+                        }
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column {
                             Text(
-                                text = "Learning Hub",
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(top = 12.dp),
-                                fontFamily = superPixelFont
+                                text = "Learning hub",
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TertiaryColor,
+                                fontFamily = jakartaFont
                             )
                             Text(
                                 text = "Master your fitness journey",
                                 fontSize = 14.sp,
-                                color = Color.White.copy(alpha = 0.8f),
-                                modifier = Modifier.padding(top = 4.dp)
+                                color = TextSecondary,
+                                fontFamily = jakartaFont,
+                                modifier = Modifier.padding(top = 2.dp)
                             )
                         }
                     }
                 }
 
                 item {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) {
                         // Exercise Guide Portal
                         PortalMenuItem(
                             title = "Exercise Guide",
@@ -121,7 +131,7 @@ fun LearningHubMenu(navController: NavHostController) {
                 }
 
                 item {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                         // Premade Workouts Portal
                         PortalMenuItem(
                             title = "Premade Workouts",

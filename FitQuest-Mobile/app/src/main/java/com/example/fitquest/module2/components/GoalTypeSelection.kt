@@ -16,6 +16,8 @@ import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 
 @Composable
 fun GoalTypeSelection(
@@ -26,7 +28,7 @@ fun GoalTypeSelection(
         Text(
             text = "Choose your goal type",
             fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = TertiaryColor,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -34,7 +36,7 @@ fun GoalTypeSelection(
         Text(
             text = "What fitness goal would you like to achieve?",
             fontSize = 16.sp,
-            color = TertiaryColor.copy(alpha = 0.7f),
+            color = TextSecondary,
             modifier = Modifier.padding(bottom = 24.dp)
         )
         
@@ -67,7 +69,7 @@ fun GoalTypeCard(
             containerColor = if (isSelected) SecondaryColor else CardBackground
         ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isSelected) 6.dp else 2.dp
+            defaultElevation = 0.dp
         )
     ) {
         Row(
@@ -80,8 +82,8 @@ fun GoalTypeCard(
                 selected = isSelected,
                 onClick = onSelected,
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = Color.White,
-                    unselectedColor = TertiaryColor.copy(alpha = 0.6f)
+                    selectedColor = White,
+                    unselectedColor = TextSecondary
                 )
             )
             
@@ -91,7 +93,7 @@ fun GoalTypeCard(
                 text = goalType.displayName,
                 fontSize = 18.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) Color.White else TertiaryColor
+                color = if (isSelected) White else TertiaryColor
             )
         }
     }
