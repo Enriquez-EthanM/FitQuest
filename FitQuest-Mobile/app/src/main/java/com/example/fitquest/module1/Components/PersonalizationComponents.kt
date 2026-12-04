@@ -74,6 +74,14 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.ErrorColor
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 import com.example.fitquest.viewmodels.UserViewModel
 
 @Composable
@@ -99,11 +107,11 @@ fun ProfileHeader(
                     .size(140.dp)
                     .background(
                         brush = Brush.linearGradient(
-                            colors = listOf(SecondaryColor, Color(0xFF00E676))
+                            colors = listOf(SecondaryColor, AccentColor)
                         ),
                         shape = CircleShape
                     )
-                    .padding(4.dp)
+                    .padding(3.dp)
             ) {
                 Base64Image(
                     base64String = user?.profileImageBase64,
@@ -121,7 +129,7 @@ fun ProfileHeader(
                 text = user?.name?.takeIf { !it.isNullOrBlank() } ?: "User Name",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -130,7 +138,7 @@ fun ProfileHeader(
             Text(
                 text = user?.email ?: "No email",
                 fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.7f)
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -141,8 +149,8 @@ fun ProfileHeader(
                 modifier = Modifier
                     .fillMaxWidth(0.6f)
                     .height(44.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                shape = RoundedCornerShape(12.dp)
+                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor, contentColor = White),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Edit,
@@ -175,7 +183,7 @@ fun ProfileStatsCard(
                 text = "Quick Stats",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -188,19 +196,19 @@ fun ProfileStatsCard(
                     icon = Icons.Filled.FitnessCenter,
                     value = "$workoutStreak",
                     label = "Day Streak",
-                    color = SecondaryColor
+                    color = GoldColor
                 )
                 StatItem(
                     icon = Icons.Filled.TrackChanges,
                     value = "0",
                     label = "Active Goals",
-                    color = Color(0xFF00E676)
+                    color = SuccessColor
                 )
                 StatItem(
                     icon = Icons.Filled.Group,
                     value = "${user?.buddies?.size ?: 0}",
                     label = "Buddies",
-                    color = Color(0xFFFFC107)
+                    color = AccentColor
                 )
             }
         }
@@ -227,7 +235,7 @@ fun StatItem(
         Text(
             text = label,
             fontSize = 13.sp,
-            color = Color.White.copy(alpha = 0.6f)
+            color = TextSecondary
         )
     }
 }
@@ -248,7 +256,7 @@ fun PersonalInfoCard(user: User?) {
                 text = "Personal Information",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -307,7 +315,7 @@ fun InfoRow(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = SecondaryColor,
+            tint = AccentColor,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -315,12 +323,12 @@ fun InfoRow(
             Text(
                 text = label,
                 fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.6f)
+                color = TextSecondary
             )
             Text(
                 text = value,
                 fontSize = 14.sp,
-                color = Color.White,
+                color = TertiaryColor,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -346,7 +354,7 @@ fun QuickActionsCard(
                 text = "Quick Actions",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -393,8 +401,8 @@ fun ActionButton(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(DarkSurface.copy(alpha = 0.5f))
+            .clip(RoundedCornerShape(16.dp))
+            .background(SurfaceRaised)
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -402,21 +410,21 @@ fun ActionButton(
         Icon(
             imageVector = icon,
             contentDescription = text,
-            tint = SecondaryColor,
+            tint = AccentColor,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = text,
             fontSize = 14.sp,
-            color = Color.White,
+            color = TertiaryColor,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         Icon(
             imageVector = Icons.Filled.ChevronRight,
             contentDescription = "Go",
-            tint = Color.White.copy(alpha = 0.5f),
+            tint = TextSecondary,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -435,8 +443,8 @@ fun LogoutButton(navController: NavHostController, viewModel: UserViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF3B30)),
-        shape = RoundedCornerShape(12.dp)
+        colors = ButtonDefaults.buttonColors(containerColor = ErrorColor, contentColor = White),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Icon(
             imageVector = Icons.Filled.PowerSettingsNew,

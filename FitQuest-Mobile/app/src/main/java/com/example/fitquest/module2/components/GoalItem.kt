@@ -18,6 +18,10 @@ import com.example.fitquest.module2.dataclass.Goal
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.helpers.FqProgressBar
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -30,9 +34,9 @@ fun GoalItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onGoalClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -48,22 +52,22 @@ fun GoalItem(
                 Text(
                     text = goal.type.displayName,
                     fontSize = 12.sp,
-                    color = SecondaryColor,
-                    fontWeight = FontWeight.Medium
+                    color = AccentColor,
+                    fontWeight = FontWeight.SemiBold
                 )
                 
                 if (goal.isCompleted) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = "Completed",
-                        tint = Color(0xFF4CAF50),
+                        tint = SuccessColor,
                         modifier = Modifier.size(20.dp)
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Default.Timer,
                         contentDescription = "In Progress",
-                        tint = SecondaryColor,
+                        tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -85,7 +89,7 @@ fun GoalItem(
             Text(
                 text = goal.description,
                 fontSize = 14.sp,
-                color = TertiaryColor.copy(alpha = 0.7f)
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -97,13 +101,10 @@ fun GoalItem(
                 0f
             }
 
-            LinearProgressIndicator(
+            FqProgressBar(
                 progress = progress,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp),
-                color = SecondaryColor,
-                trackColor = SecondaryColor.copy(alpha = 0.2f)
+                color = if (goal.isCompleted) SuccessColor else SecondaryColor,
+                height = 8.dp
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -124,7 +125,7 @@ fun GoalItem(
                 Text(
                     text = "Target: ${dateFormat.format(Date(goal.targetDate))}",
                     fontSize = 12.sp,
-                    color = TertiaryColor.copy(alpha = 0.7f)
+                    color = TextSecondary
                 )
             }
         }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +50,12 @@ import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.DarkSurface
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.jakartaFont
 import kotlinx.coroutines.launch
 
 @Composable
@@ -82,7 +89,7 @@ fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuide
             )
         }
     ) {
-        Scaffold(bottomBar = { BottomNavBar(navController = navController) }) { innerPadding ->
+        Scaffold(containerColor = PrimaryColor, bottomBar = { BottomNavBar(navController = navController) }) { innerPadding ->
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -95,12 +102,7 @@ fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuide
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(SecondaryColor, Color(0xFF00E676))
-                        )
-                    )
-                    .padding(vertical = 16.dp, horizontal = 16.dp)
+                    .padding(vertical = 8.dp, horizontal = 12.dp)
             ) {
                 // Back button and title row
                 Row(
@@ -116,54 +118,57 @@ fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuide
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Menu",
-                            tint = Color.White
+                            tint = TertiaryColor
                         )
                     }
                     Text(
-                        text = "Exercise Guide",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        modifier = Modifier.padding(start = 8.dp)
+                        text = "Exercise guide",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = jakartaFont,
+                        color = TertiaryColor,
+                        modifier = Modifier.padding(start = 4.dp)
                     )
                 }
 
                 Text(
                     text = "${filteredPages.size} exercises",
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.8f),
-                    modifier = Modifier.padding(top = 8.dp, start = 56.dp)
+                    fontSize = 13.sp,
+                    fontFamily = jakartaFont,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(top = 2.dp, start = 52.dp)
                 )
             }
         }
 
         item {
             // Search field
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 TextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    label = { Text("Search exercises...", fontSize = 12.sp) },
+                    label = { Text("Search exercises...", fontSize = 13.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = SecondaryColor,
+                            tint = TextSecondary,
                             modifier = Modifier.height(20.dp)
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = DarkSurface,
-                        unfocusedContainerColor = DarkSurface,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedLabelColor = SecondaryColor,
-                        unfocusedLabelColor = SecondaryColor.copy(alpha = 0.6f),
-                        focusedIndicatorColor = SecondaryColor,
+                        focusedContainerColor = CardBackground,
+                        unfocusedContainerColor = CardBackground,
+                        focusedTextColor = TertiaryColor,
+                        unfocusedTextColor = TertiaryColor,
+                        focusedLabelColor = AccentColor,
+                        unfocusedLabelColor = TextSecondary,
+                        focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = SecondaryColor
+                        cursorColor = AccentColor
                     )
                 )
             }
@@ -173,10 +178,11 @@ fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuide
             // Category filter tabs
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "FILTER BY MUSCLE",
-                    fontSize = 11.sp,
+                    text = "Filter by muscle",
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = 0.6f),
+                    fontFamily = jakartaFont,
+                    color = TextSecondary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
                 
@@ -217,17 +223,19 @@ fun ExerciseGuideMenu(navController: NavHostController, viewModel: ExerciseGuide
                     Text(
                         text = "No exercises found",
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.6f),
+                        fontFamily = jakartaFont,
+                        color = TextSecondary,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
                 }
             } else {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
-                        text = "RESULTS (${filteredPages.size})",
-                        fontSize = 11.sp,
+                        text = "Results (${filteredPages.size})",
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.6f),
+                        fontFamily = jakartaFont,
+                        color = TextSecondary,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
@@ -260,19 +268,18 @@ fun CategoryChip(
 ) {
     Row(
         modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(color = if (isSelected) SecondaryColor else SurfaceRaised)
             .clickable(onClick = onClick)
-            .background(
-                color = if (isSelected) SecondaryColor else DarkSurface,
-                shape = RoundedCornerShape(20.dp)
-            )
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (isSelected) Color.Black else Color.White
+            fontFamily = jakartaFont,
+            color = if (isSelected) Color.White else TertiaryColor
         )
     }
 }

@@ -44,6 +44,14 @@ import com.example.fitquest.module6and7.dataclass.WorkoutLog
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SuccessSurface
+import com.example.fitquest.ui.theme.SurfaceHigh
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -73,8 +81,8 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column {
@@ -90,20 +98,20 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .background(SecondaryColor.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+                        .background(SurfaceRaised, RoundedCornerShape(14.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = dayOfMonth,
                         fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SecondaryColor
+                        fontWeight = FontWeight.ExtraBold,
+                        color = TertiaryColor
                     )
                     Text(
                         text = monthShort,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = SecondaryColor.copy(alpha = 0.8f)
+                        color = AccentColor
                     )
                 }
 
@@ -114,14 +122,14 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                     Text(
                         text = workoutLog.workoutName,
                         fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = TertiaryColor
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "$dayOfWeek · $totalExercises exercises · $totalSetsCompleted sets",
                         fontSize = 13.sp,
-                        color = TertiaryColor.copy(alpha = 0.6f)
+                        color = TextSecondary
                     )
                 }
 
@@ -129,7 +137,7 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse" else "Expand",
-                    tint = TertiaryColor.copy(alpha = 0.4f),
+                    tint = TextSecondary,
                     modifier = Modifier
                         .size(24.dp)
                         .rotate(rotationAngle)
@@ -162,12 +170,12 @@ fun WorkoutLogItem(workoutLog: WorkoutLog) {
                             text = "Exercises",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = TertiaryColor.copy(alpha = 0.7f)
+                            color = TertiaryColor
                         )
                         Text(
                             text = "$totalExercises total",
                             fontSize = 12.sp,
-                            color = TertiaryColor.copy(alpha = 0.5f)
+                            color = TextSecondary
                         )
                     }
 
@@ -196,7 +204,7 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardBackground, RoundedCornerShape(12.dp))
+            .background(SurfaceRaised, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -205,8 +213,8 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
             modifier = Modifier
                 .size(36.dp)
                 .background(
-                    color = if (isFullyCompleted) SecondaryColor.copy(alpha = 0.15f)
-                    else Color(0xFFFFF3E0),
+                    color = if (isFullyCompleted) SuccessSurface
+                    else GoldSurface,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -215,7 +223,7 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = "Completed",
-                    tint = SecondaryColor,
+                    tint = SuccessColor,
                     modifier = Modifier.size(18.dp)
                 )
             } else {
@@ -223,7 +231,7 @@ private fun ExerciseLogRow(exercise: CompletedExercise) {
                     text = "${(completionRatio * 100).toInt()}%",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFFF9800)
+                    color = GoldColor
                 )
             }
         }
@@ -263,13 +271,13 @@ private fun StatChip(text: String, icon: ImageVector) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(TertiaryColor.copy(alpha = 0.08f), RoundedCornerShape(6.dp))
+            .background(SurfaceHigh, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = TertiaryColor.copy(alpha = 0.6f),
+            tint = TextSecondary,
             modifier = Modifier.size(12.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
@@ -277,7 +285,7 @@ private fun StatChip(text: String, icon: ImageVector) {
             text = text,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
-            color = TertiaryColor.copy(alpha = 0.8f)
+            color = TertiaryColor
         )
     }
 }

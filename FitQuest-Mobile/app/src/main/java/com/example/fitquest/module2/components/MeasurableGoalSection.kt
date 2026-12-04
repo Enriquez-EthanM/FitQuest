@@ -17,6 +17,7 @@ import com.example.fitquest.module2.dataclass.GoalType
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.TextSecondary
 
 @Composable
 fun MeasurableGoalSection(
@@ -30,7 +31,7 @@ fun MeasurableGoalSection(
         Text(
             text = "Make it measurable",
             fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = TertiaryColor,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -38,7 +39,7 @@ fun MeasurableGoalSection(
         Text(
             text = "Define how you'll track progress toward your goal",
             fontSize = 16.sp,
-            color = TertiaryColor.copy(alpha = 0.7f),
+            color = TextSecondary,
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
@@ -46,7 +47,7 @@ fun MeasurableGoalSection(
         CustomOutlinedTextField(
             value = targetValue,
             onValueChange = onTargetValueChange,
-            label = "Target Value (e.g. 10)",
+            label = "Target value (e.g. 10)",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth()
         )
@@ -77,7 +78,8 @@ fun MeasurableGoalSection(
                         selected = measurementType == measurement,
                         onClick = { onMeasurementTypeChange(measurement) },
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = SecondaryColor
+                            selectedColor = SecondaryColor,
+                            unselectedColor = TextSecondary
                         )
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -95,15 +97,15 @@ fun MeasurableGoalSection(
         // Tips Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = CardBackground),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Measurable Goal Tips:",
+                    text = "Measurable goal tips",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TertiaryColor
@@ -112,7 +114,7 @@ fun MeasurableGoalSection(
                 Text(
                     text = "• Use specific numbers, amounts, or dates\n• Consider how you'll know when you've reached the goal\n• Break larger goals into smaller measurable milestones",
                     fontSize = 14.sp,
-                    color = TertiaryColor.copy(alpha = 0.8f)
+                    color = TextSecondary
                 )
             }
         }

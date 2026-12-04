@@ -15,40 +15,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.fitquest.module5.dataclass.ExerciseVariant
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 
 @Composable
 fun VariantCard(variant: ExerciseVariant) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
 
             Text(
                 text = variant.variantName,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = TertiaryColor
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = variant.description,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "Muscle Group: ${variant.muscleGroup}",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
             )
 
             Text(
                 text = "Difficulty: ${variant.difficulty}",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
             )
         }
     }

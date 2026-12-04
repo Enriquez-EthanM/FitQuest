@@ -33,6 +33,10 @@ import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
+import androidx.compose.material.icons.outlined.Flag
 import kotlinx.coroutines.launch
 
 @Composable
@@ -83,7 +87,7 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
         Scaffold(
             topBar = {
                 CustomTopBar(
-                    title = "Goals Dashboard",
+                    title = "Goals dashboard",
                     navController = navController,
                     showBackButton = false
                 )
@@ -95,7 +99,8 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                 FloatingActionButton(
                     onClick = { navController.navigate(Screens.CreateGoal.screen) },
                     containerColor = SecondaryColor,
-                    contentColor = PrimaryColor
+                    contentColor = White,
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Add Goal")
                 }
@@ -145,7 +150,7 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Your Goals",
+                                text = "Your goals",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TertiaryColor
@@ -154,7 +159,7 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                             Text(
                                 text = "${goals.count { it.isCompleted }}/${goals.size} completed",
                                 fontSize = 14.sp,
-                                color = TertiaryColor.copy(alpha = 0.7f)
+                                color = TextSecondary
                             )
                         }
                     }
@@ -174,7 +179,7 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 32.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(containerColor = CardBackground)
                         ) {
                             Column(
@@ -183,22 +188,24 @@ fun SmartGoalSetting(navController: NavHostController, user: User?) {
                                     .padding(32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(
-                                    text = "🎯",
-                                    fontSize = 48.sp
+                                Icon(
+                                    imageVector = Icons.Outlined.Flag,
+                                    contentDescription = null,
+                                    tint = AccentColor,
+                                    modifier = Modifier.size(44.dp)
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
                                     text = "No goals yet",
                                     fontSize = 18.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
+                                    fontWeight = FontWeight.Bold,
+                                    color = TertiaryColor
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = "Create your first goal to get started on your fitness journey!",
                                     fontSize = 14.sp,
-                                    color = Color.White.copy(alpha = 0.8f),
+                                    color = TextSecondary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                             }

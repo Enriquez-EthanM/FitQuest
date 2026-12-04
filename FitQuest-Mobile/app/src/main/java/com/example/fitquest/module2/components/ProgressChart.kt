@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.module2.dataclass.GoalProgress
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.TextSecondary
 import kotlin.math.max
 
 @Composable
@@ -41,7 +43,7 @@ fun ProgressChart(
         ) {
             Text(
                 text = "No progress data available",
-                color = TertiaryColor.copy(alpha = 0.6f),
+                color = TextSecondary,
                 textAlign = TextAlign.Center
             )
         }
@@ -71,7 +73,7 @@ fun ProgressChart(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             LegendItem(color = SecondaryColor, label = "Progress")
-            LegendItem(color = TertiaryColor.copy(alpha = 0.5f), label = "Target")
+            LegendItem(color = TextSecondary, label = "Target")
         }
     }
 }
@@ -88,7 +90,7 @@ private fun LegendItem(color: Color, label: String) {
         Text(
             text = label,
             fontSize = 12.sp,
-            color = TertiaryColor
+            color = TextSecondary
         )
     }
 }
@@ -114,7 +116,7 @@ private fun DrawScope.drawProgressChart(
     // Draw target line
     val targetY = padding + chartHeight - (((targetValue - minValue) / valueRange) * chartHeight).toFloat()
     drawLine(
-        color = Color.Gray.copy(alpha = 0.5f),
+        color = TextSecondary.copy(alpha = 0.6f),
         start = Offset(padding, targetY),
         end = Offset(padding + chartWidth, targetY),
         strokeWidth = 2.dp.toPx(),
@@ -144,7 +146,7 @@ private fun DrawScope.drawProgressChart(
         // Draw progress points
         points.forEach { point ->
             drawCircle(
-                color = SecondaryColor,
+                color = AccentColor,
                 radius = 4.dp.toPx(),
                 center = point
             )

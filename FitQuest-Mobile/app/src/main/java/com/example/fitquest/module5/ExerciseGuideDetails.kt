@@ -40,6 +40,13 @@ import androidx.navigation.NavHostController
 import com.example.fitquest.helpers.BottomNavBar
 import com.example.fitquest.helpers.CustomTopBar
 import com.example.fitquest.module5.dataclass.ExerciseGuidePage
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.AccentDim
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.PrimaryColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 
 @Composable
 fun ExerciseGuideDetails(
@@ -47,6 +54,7 @@ fun ExerciseGuideDetails(
     navController: NavHostController
 ) {
     Scaffold(
+        containerColor = PrimaryColor,
         topBar = {
             CustomTopBar(
                 title = "",
@@ -67,14 +75,6 @@ fun ExerciseGuideDetails(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
-                    )
                     .padding(24.dp)
             ) {
                 Column(
@@ -83,8 +83,8 @@ fun ExerciseGuideDetails(
                 ) {
                     // Exercise Icon
                     Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(24.dp),
+                        color = SurfaceRaised,
                         modifier = Modifier.size(80.dp)
                     ) {
                         Icon(
@@ -93,7 +93,7 @@ fun ExerciseGuideDetails(
                             modifier = Modifier
                                 .padding(20.dp)
                                 .size(40.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = AccentColor
                         )
                     }
 
@@ -105,7 +105,7 @@ fun ExerciseGuideDetails(
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = TertiaryColor
                     )
                 }
             }
@@ -115,11 +115,11 @@ fun ExerciseGuideDetails(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 16.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = CardBackground
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -130,15 +130,15 @@ fun ExerciseGuideDetails(
                         Icon(
                             imageVector = Icons.Default.Psychology,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            tint = AccentColor,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Targeted Muscles",
+                            text = "Targeted muscles",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = TertiaryColor
                         )
                     }
 
@@ -151,7 +151,7 @@ fun ExerciseGuideDetails(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = AccentColor,
                             modifier = Modifier.size(8.dp)
                         ) {}
                         Spacer(modifier = Modifier.width(12.dp))
@@ -159,14 +159,14 @@ fun ExerciseGuideDetails(
                             Text(
                                 text = "Primary",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                                color = TextSecondary
                             )
 
                             Text(
                                 text = page.primaryMuscle.toString(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = TertiaryColor
                             )
                         }
                     }
@@ -180,7 +180,7 @@ fun ExerciseGuideDetails(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.tertiary,
+                                color = AccentDim,
                                 modifier = Modifier.size(8.dp)
                             ) {}
                             Spacer(modifier = Modifier.width(12.dp))
@@ -188,13 +188,13 @@ fun ExerciseGuideDetails(
                                 Text(
                                     text = "Secondary",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                                    color = TextSecondary
                                 )
                                 Text(
                                     text = page.secondaryMuscles.joinToString(", "),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    color = TertiaryColor
                                 )
                             }
                         }
@@ -212,14 +212,15 @@ fun ExerciseGuideDetails(
                     Icon(
                         imageVector = Icons.Default.Description,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = AccentColor,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "How to Perform",
+                        text = "How to perform",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = TertiaryColor
                     )
                 }
 
@@ -228,7 +229,7 @@ fun ExerciseGuideDetails(
                 Text(
                     text = page.content,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = TertiaryColor.copy(alpha = 0.9f),
                     lineHeight = 24.sp
                 )
             }
@@ -246,26 +247,27 @@ fun ExerciseGuideDetails(
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AccentColor,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Variants",
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = TertiaryColor
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            color = SurfaceRaised
                         ) {
                             Text(
                                 text = page.variants.size.toString(),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = AccentColor
                             )
                         }
                     }
@@ -277,11 +279,11 @@ fun ExerciseGuideDetails(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 6.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                containerColor = CardBackground
                             ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(
                                 modifier = Modifier
@@ -296,20 +298,21 @@ fun ExerciseGuideDetails(
                                     Text(
                                         text = variant.variantName,
                                         style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f, fill = false),
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 2,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = TertiaryColor
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.tertiaryContainer
+                                        color = SurfaceRaised
                                     ) {
                                         Text(
                                             text = variant.muscleGroup,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                                            color = AccentColor
                                         )
                                     }
                                 }
@@ -319,7 +322,7 @@ fun ExerciseGuideDetails(
                                 Text(
                                     text = variant.description,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = TextSecondary,
                                     lineHeight = 20.sp
                                 )
                             }

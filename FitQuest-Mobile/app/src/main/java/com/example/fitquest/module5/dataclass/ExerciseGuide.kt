@@ -26,5 +26,19 @@ enum class MuscleGroup {
 }
 
 enum class Difficulty {
-    BASIC, INTERMEDIATE, ADVANCED
+    BASIC, INTERMEDIATE, ADVANCED;
+
+    companion object {
+        /**
+         * Reads a difficulty label from workout data. The premade data says
+         * "Beginner" while the app calls that level "Basic", so both map to BASIC.
+         * Unknown labels fall back to BASIC.
+         */
+        fun fromLabel(label: String?): Difficulty = when (label?.trim()?.lowercase()) {
+            "basic", "beginner" -> BASIC
+            "intermediate" -> INTERMEDIATE
+            "advanced" -> ADVANCED
+            else -> BASIC
+        }
+    }
 }

@@ -36,6 +36,21 @@ import com.example.fitquest.module6and7.viewmodels.WorkoutViewModel
 import com.example.fitquest.navigation.drawer.DrawerContent
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
+import com.example.fitquest.ui.theme.jakartaFont
+import com.example.fitquest.helpers.FqShapes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import com.example.fitquest.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
 
@@ -91,41 +106,34 @@ fun ProgressList(navController: NavHostController, user: User?) {
                         .fillMaxSize()
                         .background(PrimaryColor)
                 ) {
-                    TabRow(
-                        selectedTabIndex = selectedTab.value,
-                        containerColor = PrimaryColor,
-                        contentColor = SecondaryColor,
-                        indicator = { tabPositions ->
-                            SecondaryIndicator(
-                                modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab.value]),
-                                height = 2.dp,
-                                color = SecondaryColor
-                            )
-                        }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .clip(FqShapes.control)
+                            .background(SurfaceRaised)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Tab(
-                            selected = selectedTab.value == 0,
-                            onClick = { selectedTab.value = 0 },
-                            selectedContentColor = SecondaryColor,
-                            unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
-                        ) {
-                            Text(
-                                "Progress",
-                                modifier = Modifier.padding(16.dp),
-                                fontWeight = if (selectedTab.value == 0) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                        Tab(
-                            selected = selectedTab.value == 1,
-                            onClick = { selectedTab.value = 1 },
-                            selectedContentColor = SecondaryColor,
-                            unselectedContentColor = SecondaryColor.copy(alpha = 0.6f)
-                        ) {
-                            Text(
-                                "History",
-                                modifier = Modifier.padding(16.dp),
-                                fontWeight = if (selectedTab.value == 1) FontWeight.Bold else FontWeight.Normal
-                            )
+                        listOf("Progress", "History").forEachIndexed { index, label ->
+                            val isSelected = selectedTab.value == index
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isSelected) SecondaryColor else Color.Transparent)
+                                    .clickable { selectedTab.value = index }
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    label,
+                                    fontFamily = jakartaFont,
+                                    fontSize = 14.sp,
+                                    color = if (isSelected) White else TextSecondary,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
 

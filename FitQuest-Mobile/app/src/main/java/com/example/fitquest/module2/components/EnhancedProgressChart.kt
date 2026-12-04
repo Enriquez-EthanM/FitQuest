@@ -16,6 +16,13 @@ import com.example.fitquest.module2.dataclass.GoalProgress
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
 import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
 
 @Composable
 fun EnhancedProgressChart(
@@ -25,9 +32,9 @@ fun EnhancedProgressChart(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(
             modifier = Modifier.padding(20.dp)
@@ -39,8 +46,8 @@ fun EnhancedProgressChart(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Progress Overview",
-                    fontSize = 20.sp,
+                    text = "Progress overview",
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TertiaryColor
                 )
@@ -54,8 +61,8 @@ fun EnhancedProgressChart(
                 Text(
                     text = "$progressPercentage%",
                     fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SecondaryColor
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (progressPercentage >= 100) SuccessColor else AccentColor
                 )
             }
             
@@ -80,13 +87,16 @@ fun EnhancedProgressChart(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = "📊",
-                            fontSize = 48.sp
+                        Icon(
+                            imageVector = Icons.Outlined.BarChart,
+                            contentDescription = null,
+                            tint = AccentColor,
+                            modifier = Modifier.size(40.dp)
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Start tracking your progress!",
-                            color = TertiaryColor.copy(alpha = 0.6f),
+                            color = TextSecondary,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -123,12 +133,15 @@ fun EnhancedProgressChart(
 @Composable
 private fun StatCard(title: String, value: String, unit: String) {
     Column(
+        modifier = Modifier
+            .background(SurfaceRaised, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = title,
             fontSize = 12.sp,
-            color = TertiaryColor.copy(alpha = 0.7f),
+            color = TextSecondary,
             fontWeight = FontWeight.Medium
         )
         Text(
@@ -140,7 +153,7 @@ private fun StatCard(title: String, value: String, unit: String) {
         Text(
             text = unit,
             fontSize = 10.sp,
-            color = TertiaryColor.copy(alpha = 0.5f)
+            color = TextSecondary
         )
     }
 }

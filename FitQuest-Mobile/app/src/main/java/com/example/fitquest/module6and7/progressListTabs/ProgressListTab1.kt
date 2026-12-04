@@ -112,7 +112,7 @@ fun WeeklyProgressTab(
                             .padding(top = 26.dp)
                     ) {
                         Text(
-                            "Progress Score and Analytics",
+                            "Progress score and analytics",
                             style = MaterialTheme.typography.titleLarge,
                             color = TertiaryColor,
                             modifier = Modifier.padding(bottom = 16.dp)

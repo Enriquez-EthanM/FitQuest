@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,7 +33,19 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.Screens
 import com.example.fitquest.dataclass.User
+import com.example.fitquest.helpers.FqAvatar
+import com.example.fitquest.helpers.FqLevelCard
+import com.example.fitquest.helpers.FqPrimaryButton
+import com.example.fitquest.helpers.FqProgressBar
+import com.example.fitquest.helpers.FqSecondaryButton
+import com.example.fitquest.ui.theme.AccentColor
 import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.DarkSurface
@@ -100,10 +113,11 @@ fun WorkoutStreakCelebration(navController: NavHostController, user: User?) {
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(24.dp),
-                containerColor = Color(0xFFFF6B6B),
-                contentColor = Color.White
+                containerColor = GoldColor,
+                contentColor = PrimaryColor,
+                shape = RoundedCornerShape(18.dp)
             ) {
-                Text("🏆", fontSize = 24.sp)
+                Icon(Icons.Filled.EmojiEvents, contentDescription = "Weekly challenge")
             }
         }
 
@@ -137,7 +151,8 @@ fun WorkoutStreakCelebrationContent(
         modifier = modifier
             .fillMaxSize()
             .background(PrimaryColor)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -149,12 +164,14 @@ fun WorkoutStreakCelebrationContent(
         // Header
         item {
             Text(
-                text = " Your Streaks! ",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(top = 16.dp),
-                        fontFamily = superPixelFont
+                text = "Your streaks",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = TertiaryColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                fontFamily = superPixelFont
             )
         }
 
@@ -168,21 +185,21 @@ fun WorkoutStreakCelebrationContent(
                     title = "Workout",
                     count = streakData.workoutStreak,
                     icon = Icons.Filled.FitnessCenter,
-                    color = SecondaryColor,
+                    color = AccentColor,
                     modifier = Modifier.weight(1f)
                 )
                 StreakCard(
                     title = "Progress",
                     count = streakData.goalProgressStreak,
                     icon = Icons.Filled.TrendingUp,
-                    color = Color(0xFF00E676),
+                    color = SuccessColor,
                     modifier = Modifier.weight(1f)
                 )
                 StreakCard(
                     title = "Achieve",
                     count = streakData.achievementStreak,
                     icon = Icons.Filled.EmojiEvents,
-                    color = Color(0xFFFFC107),
+                    color = GoldColor,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -207,11 +224,13 @@ fun WorkoutStreakCelebrationContent(
         if (earnedBadges.isNotEmpty()) {
             item {
                 Text(
-                    text = "Your Achievements",
+                    text = "Your achievements",
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier = Modifier.padding(top = 8.dp),
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     fontFamily = superPixelFont
                 )
             }
@@ -225,15 +244,18 @@ fun WorkoutStreakCelebrationContent(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = CardBackground)
             ) {
                 Text(
                     text = getMotivationalMessage(streakData),
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = TertiaryColor,
+                    lineHeight = 21.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp)
                 )
             }
         }
@@ -244,32 +266,16 @@ fun WorkoutStreakCelebrationContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Button(
+                FqPrimaryButton(
+                    text = "Start workout",
                     onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "START WORKOUT",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                OutlinedButton(
+                    icon = Icons.Filled.PlayArrow
+                )
+                FqSecondaryButton(
+                    text = "View goals",
                     onClick = onViewGoals,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(width = 2.dp)
-                ) {
-                    Text(
-                        text = "VIEW GOALS",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -289,33 +295,41 @@ fun StreakCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(14.dp),
+            horizontalAlignment = Alignment.Start
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = color,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(color.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = color,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "$count",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
                 fontFamily = jetbrainsMonoFont
             )
             Text(
-                text = title,
+                text = if (count == 1) "$title · day" else "$title · days",
                 fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.7f)
+                color = TextSecondary
             )
         }
     }
@@ -325,17 +339,17 @@ fun StreakCard(
 fun CalendarView(calendarDays: List<StreakCalendarDay>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                text = "Last 2 Weeks",
+                text = "Last 2 weeks",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = TertiaryColor,
                 modifier = Modifier.padding(bottom = 12.dp),
                 fontFamily = superPixelFont
             )
@@ -349,7 +363,7 @@ fun CalendarView(calendarDays: List<StreakCalendarDay>) {
                     Text(
                         text = day,
                         fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = TextSecondary,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center
                     )
@@ -384,8 +398,8 @@ fun CalendarView(calendarDays: List<StreakCalendarDay>) {
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 LegendItem(color = SecondaryColor, label = "Workout")
-                LegendItem(color = Color(0xFF00E676), label = "Progress")
-                LegendItem(color = Color(0xFFFFC107), label = "Achievement")
+                LegendItem(color = SuccessColor, label = "Progress")
+                LegendItem(color = GoldColor, label = "Achievement")
             }
         }
     }
@@ -394,21 +408,21 @@ fun CalendarView(calendarDays: List<StreakCalendarDay>) {
 @Composable
 fun CalendarDayBox(day: StreakCalendarDay, modifier: Modifier = Modifier) {
     val backgroundColor = when {
-        day.hasWorkout && day.hasGoalProgress && day.hasAchievement -> Color(0xFF9C27B0) // Purple - all three
-        day.hasWorkout && day.hasGoalProgress -> Color(0xFF00BCD4) // Cyan - workout + progress
-        day.hasWorkout && day.hasAchievement -> Color(0xFFFF9800) // Orange - workout + achievement
-        day.hasGoalProgress && day.hasAchievement -> Color(0xFF4CAF50) // Green - progress + achievement
+        day.hasWorkout && day.hasGoalProgress && day.hasAchievement -> GoldColor // best day: all three
+        day.hasWorkout && day.hasGoalProgress -> SuccessColor // workout + progress
+        day.hasWorkout && day.hasAchievement -> GoldColor.copy(alpha = 0.75f) // workout + achievement
+        day.hasGoalProgress && day.hasAchievement -> SuccessColor.copy(alpha = 0.75f) // progress + achievement
         day.hasWorkout -> SecondaryColor
-        day.hasGoalProgress -> Color(0xFF00E676)
-        day.hasAchievement -> Color(0xFFFFC107)
-        else -> DarkSurface.copy(alpha = 0.3f)
+        day.hasGoalProgress -> SuccessColor.copy(alpha = 0.55f)
+        day.hasAchievement -> GoldColor.copy(alpha = 0.55f)
+        else -> SurfaceRaised
     }
     
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .padding(2.dp)
-            .clip(CircleShape)
+            .padding(3.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
@@ -437,8 +451,8 @@ fun LegendItem(color: Color, label: String) {
         )
         Text(
             text = label,
-            fontSize = 10.sp,
-            color = Color.White.copy(alpha = 0.7f)
+            fontSize = 11.sp,
+            color = TextSecondary
         )
     }
 }
@@ -452,7 +466,7 @@ fun NextMilestoneCard(currentStreak: Int) {
     
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground)
     ) {
         Column(
@@ -467,9 +481,9 @@ fun NextMilestoneCard(currentStreak: Int) {
             ) {
                 Column {
                     Text(
-                        text = "Next Milestone",
-                        fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.7f),
+                        text = "Next milestone",
+                        fontSize = 13.sp,
+                        color = TextSecondary,
                         fontFamily = superPixelFont
                     )
                     Text(
@@ -481,23 +495,19 @@ fun NextMilestoneCard(currentStreak: Int) {
                     )
                 }
                 Text(
-                    text = "$daysToGo days to go!",
+                    text = if (daysToGo == 1) "1 day to go" else "$daysToGo days to go",
                     fontSize = 14.sp,
-                    color = SecondaryColor,
+                    color = GoldColor,
                     fontWeight = FontWeight.SemiBold
                 )
             }
             
             Spacer(modifier = Modifier.height(12.dp))
             
-            LinearProgressIndicator(
+            FqProgressBar(
                 progress = progress,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp)),
-                color = SecondaryColor,
-                trackColor = DarkSurface
+                color = GoldColor,
+                height = 10.dp
             )
         }
     }
@@ -531,11 +541,11 @@ fun BadgeItem(day: Int, isEarned: Boolean) {
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .background(
-                if (isEarned) CardBackground else DarkSurface.copy(alpha = 0.3f)
+                if (isEarned) GoldSurface else CardBackground
             )
             .border(
-                width = if (isEarned) 2.dp else 0.dp,
-                color = if (isEarned) SecondaryColor else Color.Transparent,
+                width = if (isEarned) 1.dp else 0.dp,
+                color = if (isEarned) GoldColor.copy(alpha = 0.5f) else Color.Transparent,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(8.dp)
@@ -548,12 +558,12 @@ fun BadgeItem(day: Int, isEarned: Boolean) {
             text = "$day",
             fontSize = 14.sp,
             fontWeight = if (isEarned) FontWeight.Bold else FontWeight.Normal,
-            color = if (isEarned) Color.White else Color.White.copy(alpha = 0.4f)
+            color = if (isEarned) GoldColor else TextSecondary.copy(alpha = 0.6f)
         )
         Text(
             text = "days",
             fontSize = 10.sp,
-            color = if (isEarned) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.3f)
+            color = if (isEarned) TertiaryColor.copy(alpha = 0.8f) else TextSecondary.copy(alpha = 0.5f)
         )
     }
 }
@@ -601,123 +611,41 @@ fun UserProfileCard(user: User?, navController: NavHostController?) {
     if (user == null) return
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = CardBackground,
-                shape = RoundedCornerShape(16.dp)
-            )
-            .padding(16.dp),
-        horizontalAlignment = Alignment.Start
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Top row: Profile picture and name + level
+        // Greeting row: avatar (opens profile settings), name and title
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .clip(RoundedCornerShape(16.dp))
+                .clickable { navController?.navigate(Screens.Personalization.screen) }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Profile picture + name
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
-            ) {
-                // Profile Picture Circle - CLICKABLE
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .background(
-                            color = SecondaryColor,
-                            shape = CircleShape
-                        )
-                        .border(
-                            width = 2.dp,
-                            color = SecondaryColor,
-                            shape = CircleShape
-                        )
-                        .clip(CircleShape)
-                        .clickable { navController?.navigate(Screens.Personalization.screen) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Placeholder for profile picture
-                    if (user.profileImageBase64.isNullOrEmpty()) {
-                        Text(
-                            text = (user.name?.firstOrNull() ?: "U").toString().uppercase(),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // Name and Title
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = user.name ?: "User",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = user.userTitle,
-                        fontSize = 12.sp,
-                        color = SecondaryColor,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+            FqAvatar(name = user.name, size = 52.dp, color = SecondaryColor)
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Welcome back,",
+                    fontSize = 13.sp,
+                    color = TextSecondary
+                )
+                Text(
+                    text = user.name ?: "User",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1
+                )
             }
         }
 
-        // Level and XP
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Level ${user.userLevel}",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Text(
-                text = "${user.userXP}/100 XP",
-                fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.7f),
-                fontFamily = jetbrainsMonoFont
-            )
-        }
-
-        // XP Progress Bar
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .background(
-                    color = Color.White.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(4.dp)
-                ),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(fraction = (user.userXP / 100f).coerceIn(0f, 1f))
-                    .background(
-                        color = SecondaryColor,
-                        shape = RoundedCornerShape(4.dp)
-                    )
-            )
-        }
+        // Level, title and XP toward the next level (gold = rewards)
+        FqLevelCard(
+            level = user.userLevel,
+            title = user.userTitle,
+            xp = user.userXP
+        )
     }
 }
-

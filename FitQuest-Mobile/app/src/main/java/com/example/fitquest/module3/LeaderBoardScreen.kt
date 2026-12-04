@@ -22,8 +22,24 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.dataclass.User
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Group
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.GoldSurface
+import com.example.fitquest.ui.theme.MedalBronze
+import com.example.fitquest.ui.theme.MedalGold
+import com.example.fitquest.ui.theme.MedalSilver
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.SurfaceHigh
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 import kotlinx.coroutines.tasks.await
 import java.util.*
 
@@ -55,53 +71,63 @@ fun LeaderboardScreen(navController: NavHostController) {
                 Icon(
                     imageVector = Icons.Filled.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White,
+                    tint = White,
                     modifier = Modifier.size(24.dp)
                 )
             }
 
-            Text(
-                text = "🏆 Leaderboard",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor,
+            Row(
                 modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center
-            )
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.EmojiEvents,
+                    contentDescription = null,
+                    tint = GoldColor,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Leaderboard",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor,
+                    textAlign = TextAlign.Center
+                )
+            }
 
             Box(modifier = Modifier.size(48.dp))
         }
 
         // Tabs
-        TabRow(
-            selectedTabIndex = selectedTab,
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(PrimaryColor),
-            containerColor = PrimaryColor,
-            contentColor = SecondaryColor,
-            divider = {
-                HorizontalDivider(
-                    modifier = Modifier.background(SecondaryColor.copy(alpha = 0.3f)),
-                    thickness = 1.dp,
-                    color = SecondaryColor.copy(alpha = 0.3f)
-                )
-            }
+                .padding(horizontal = 20.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CardBackground)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             tabs.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    modifier = Modifier.background(PrimaryColor),
-                    text = {
-                        Text(
-                            text = title,
-                            fontSize = 14.sp,
-                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selectedTab == index) SecondaryColor else Color.White.copy(alpha = 0.6f)
-                        )
-                    }
-                )
+                val isSelected = selectedTab == index
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isSelected) SecondaryColor else SurfaceRaised)
+                        .clickable { selectedTab = index },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = title,
+                        fontSize = 14.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) White else TextSecondary
+                    )
+                }
             }
         }
 
@@ -232,14 +258,14 @@ fun GroupLeaderboardContent(navController: NavHostController) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "No groups yet",
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = TextSecondary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Groups will appear once created",
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = TextSecondary,
                     fontSize = 12.sp
                 )
             }
@@ -254,10 +280,10 @@ fun GroupLeaderboardContent(navController: NavHostController) {
         ) {
             // Header
             Text(
-                text = "Group Rankings",
+                text = "Group rankings",
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor
+                fontWeight = FontWeight.ExtraBold,
+                color = TertiaryColor
             )
 
             // Podium Section (if at least 3 groups)
@@ -284,10 +310,10 @@ fun GroupLeaderboardContent(navController: NavHostController) {
             // Ranked List (4+)
             if (allGroupsRanked.size > 3) {
                 Text(
-                    text = "All Group Rankings",
+                    text = "All group rankings",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SecondaryColor,
+                    color = TertiaryColor,
                     modifier = Modifier.padding(top = 8.dp)
                 )
 
@@ -442,7 +468,7 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
                 text = "No weekly challenges completed this week yet!",
-                color = Color.White.copy(alpha = 0.7f),
+                color = TextSecondary,
                 fontSize = 14.sp
             )
         }
@@ -459,8 +485,8 @@ fun WeeklyLeaderboardContent(navController: NavHostController) {
             Text(
                 text = challengeTitle,
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor
+                fontWeight = FontWeight.ExtraBold,
+                color = TertiaryColor
             )
             
             LeaderboardContent(
@@ -501,10 +527,10 @@ fun LeaderboardContent(
         // Ranked List (4+)
         if (users.size > 3) {
             Text(
-                text = "All Rankings",
+                text = "All rankings",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = SecondaryColor,
+                color = TertiaryColor,
                 modifier = Modifier.padding(top = 24.dp)
             )
 
@@ -536,7 +562,9 @@ fun PodiumSection(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp),
+            .clip(RoundedCornerShape(20.dp))
+            .background(CardBackground)
+            .padding(vertical = 20.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -547,7 +575,7 @@ fun PodiumSection(
                 user = second,
                 score = getScore(second),
                 scoreType = scoreType,
-                medalColor = Color(0xFFC0C0C0),
+                medalColor = MedalSilver,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -563,7 +591,7 @@ fun PodiumSection(
             user = first,
             score = getScore(first),
             scoreType = scoreType,
-            medalColor = Color(0xFFFFD700),
+            medalColor = MedalGold,
             modifier = Modifier.weight(1f),
             size = 100.dp
         )
@@ -577,7 +605,7 @@ fun PodiumSection(
                 user = third,
                 score = getScore(third),
                 scoreType = scoreType,
-                medalColor = Color(0xFFCD7F32),
+                medalColor = MedalBronze,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -606,15 +634,15 @@ fun PodiumPlace(
         Box(
             modifier = Modifier
                 .size(size)
-                .background(medalColor, shape = CircleShape)
+                .background(medalColor.copy(alpha = 0.16f), shape = CircleShape)
                 .border(3.dp, medalColor, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = (user.name?.firstOrNull() ?: "U").toString().uppercase(),
                 fontSize = (size.value / 2).sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
+                fontWeight = FontWeight.ExtraBold,
+                color = medalColor
             )
         }
 
@@ -622,14 +650,14 @@ fun PodiumPlace(
         Box(
             modifier = Modifier
                 .background(medalColor, shape = RoundedCornerShape(50))
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 10.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "#$rank",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = PrimaryColor
             )
         }
 
@@ -638,7 +666,7 @@ fun PodiumPlace(
             text = user.name ?: "Player",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = TertiaryColor,
             maxLines = 1
         )
 
@@ -646,8 +674,8 @@ fun PodiumPlace(
         Text(
             text = "$score $scoreType",
             fontSize = 11.sp,
-            color = SecondaryColor,
-            fontWeight = FontWeight.SemiBold
+            color = GoldColor,
+            fontWeight = FontWeight.Bold
         )
     }
 }
@@ -661,27 +689,28 @@ fun LeaderboardEntryCard(
     isCurrent: Boolean = false
 ) {
     val rankColor = when (rank) {
-        in 4..10 -> SecondaryColor
-        else -> Color.White.copy(alpha = 0.7f)
+        in 4..10 -> AccentColor
+        else -> TextSecondary
     }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .border(
-                width = if (isCurrent) 2.dp else 0.dp,
+                width = if (isCurrent) 1.5.dp else 0.dp,
                 color = if (isCurrent) SecondaryColor else Color.Transparent,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp)
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.08f)
-        )
+            containerColor = if (isCurrent) SecondaryColor.copy(alpha = 0.16f) else CardBackground
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -698,14 +727,14 @@ fun LeaderboardEntryCard(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(SecondaryColor, shape = CircleShape),
+                    .background(if (isCurrent) SecondaryColor else SurfaceHigh, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = (user.name?.firstOrNull() ?: "U").toString().uppercase(),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = TertiaryColor
                 )
             }
 
@@ -715,12 +744,12 @@ fun LeaderboardEntryCard(
                     text = user.name ?: "Player",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = TertiaryColor
                 )
                 Text(
                     text = "Level ${user.userLevel}",
                     fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.6f)
+                    color = TextSecondary
                 )
             }
 
@@ -728,8 +757,8 @@ fun LeaderboardEntryCard(
             Text(
                 text = "$score $scoreType",
                 fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = SecondaryColor
+                fontWeight = FontWeight.ExtraBold,
+                color = GoldColor
             )
         }
     }
@@ -744,7 +773,9 @@ fun PodiumSectionGroups(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp),
+            .clip(RoundedCornerShape(20.dp))
+            .background(CardBackground)
+            .padding(vertical = 20.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -754,7 +785,7 @@ fun PodiumSectionGroups(
                 rank = 2,
                 groupName = second.third,
                 score = second.second,
-                medalColor = Color(0xFFC0C0C0),
+                medalColor = MedalSilver,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -769,7 +800,7 @@ fun PodiumSectionGroups(
             rank = 1,
             groupName = first.third,
             score = first.second,
-            medalColor = Color(0xFFFFD700),
+            medalColor = MedalGold,
             modifier = Modifier.weight(1f),
             size = 100.dp
         )
@@ -782,7 +813,7 @@ fun PodiumSectionGroups(
                 rank = 3,
                 groupName = third.third,
                 score = third.second,
-                medalColor = Color(0xFFCD7F32),
+                medalColor = MedalBronze,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -809,23 +840,25 @@ fun PodiumPlaceGroups(
         Box(
             modifier = Modifier
                 .size(size)
-                .background(medalColor, shape = CircleShape)
-                .border(3.dp, Color.White.copy(alpha = 0.3f), shape = CircleShape),
+                .background(medalColor.copy(alpha = 0.16f), shape = CircleShape)
+                .border(3.dp, medalColor, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                Icon(
+                    imageVector = Icons.Filled.EmojiEvents,
+                    contentDescription = null,
+                    tint = medalColor,
+                    modifier = Modifier.size(22.dp)
+                )
                 Text(
                     text = "#$rank",
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Text(
-                    text = "🏆",
-                    fontSize = 20.sp
+                    fontWeight = FontWeight.ExtraBold,
+                    color = medalColor
                 )
             }
         }
@@ -837,7 +870,7 @@ fun PodiumPlaceGroups(
             text = groupName.take(12),
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            color = TertiaryColor,
             textAlign = TextAlign.Center,
             maxLines = 1
         )
@@ -848,7 +881,7 @@ fun PodiumPlaceGroups(
         Text(
             text = "⭐ $score",
             fontSize = 12.sp,
-            color = SecondaryColor,
+            color = GoldColor,
             fontWeight = FontWeight.Bold
         )
     }
@@ -861,21 +894,22 @@ fun GroupScoreCard(
     score: Int
 ) {
     val rankColor = when (rank) {
-        in 4..10 -> SecondaryColor
-        else -> Color.White.copy(alpha = 0.7f)
+        in 4..10 -> AccentColor
+        else -> TextSecondary
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.08f)
-        )
+            containerColor = CardBackground
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -892,12 +926,14 @@ fun GroupScoreCard(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(SecondaryColor, shape = CircleShape),
+                    .background(SurfaceHigh, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "👥",
-                    fontSize = 18.sp
+                Icon(
+                    imageVector = Icons.Filled.Group,
+                    contentDescription = null,
+                    tint = AccentColor,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -910,22 +946,22 @@ fun GroupScoreCard(
                     text = groupName,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White
+                    color = TertiaryColor
                 )
             }
 
             // Score
             Box(
                 modifier = Modifier
-                    .background(SecondaryColor.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
-                    .padding(8.dp),
+                    .background(GoldSurface, shape = RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "⭐ $score",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SecondaryColor
+                    color = GoldColor
                 )
             }
         }
@@ -941,7 +977,9 @@ fun PodiumSectionGroup(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp),
+            .clip(RoundedCornerShape(20.dp))
+            .background(CardBackground)
+            .padding(vertical = 20.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -951,7 +989,7 @@ fun PodiumSectionGroup(
                 rank = 2,
                 user = second.first,
                 pushupCount = second.second,
-                medalColor = Color(0xFFC0C0C0),
+                medalColor = MedalSilver,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -966,7 +1004,7 @@ fun PodiumSectionGroup(
             rank = 1,
             user = first.first,
             pushupCount = first.second,
-            medalColor = Color(0xFFFFD700),
+            medalColor = MedalGold,
             modifier = Modifier.weight(1f),
             size = 100.dp
         )
@@ -979,7 +1017,7 @@ fun PodiumSectionGroup(
                 rank = 3,
                 user = third.first,
                 pushupCount = third.second,
-                medalColor = Color(0xFFCD7F32),
+                medalColor = MedalBronze,
                 modifier = Modifier.weight(1f),
                 size = 80.dp
             )
@@ -1006,23 +1044,25 @@ fun PodiumPlaceGroup(
         Box(
             modifier = Modifier
                 .size(size)
-                .background(medalColor, shape = CircleShape)
-                .border(3.dp, Color.White.copy(alpha = 0.3f), shape = CircleShape),
+                .background(medalColor.copy(alpha = 0.16f), shape = CircleShape)
+                .border(3.dp, medalColor, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                Icon(
+                    imageVector = Icons.Filled.EmojiEvents,
+                    contentDescription = null,
+                    tint = medalColor,
+                    modifier = Modifier.size(22.dp)
+                )
                 Text(
                     text = "#$rank",
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Text(
-                    text = "🏆",
-                    fontSize = 20.sp
+                    fontWeight = FontWeight.ExtraBold,
+                    color = medalColor
                 )
             }
         }
@@ -1034,7 +1074,7 @@ fun PodiumPlaceGroup(
             text = (user.name ?: "User").take(12),
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            color = TertiaryColor,
             textAlign = TextAlign.Center,
             maxLines = 1
         )
@@ -1045,7 +1085,7 @@ fun PodiumPlaceGroup(
         Text(
             text = "💪 $pushupCount",
             fontSize = 12.sp,
-            color = SecondaryColor,
+            color = GoldColor,
             fontWeight = FontWeight.Bold
         )
     }
@@ -1059,27 +1099,28 @@ fun GroupLeaderboardEntryCard(
     isCurrent: Boolean = false
 ) {
     val rankColor = when (rank) {
-        in 4..10 -> SecondaryColor
-        else -> Color.White.copy(alpha = 0.7f)
+        in 4..10 -> AccentColor
+        else -> TextSecondary
     }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .border(
-                width = if (isCurrent) 2.dp else 0.dp,
+                width = if (isCurrent) 1.5.dp else 0.dp,
                 color = if (isCurrent) SecondaryColor else Color.Transparent,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp)
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.08f)
-        )
+            containerColor = if (isCurrent) SecondaryColor.copy(alpha = 0.16f) else CardBackground
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -1096,14 +1137,14 @@ fun GroupLeaderboardEntryCard(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(SecondaryColor, shape = CircleShape),
+                    .background(if (isCurrent) SecondaryColor else SurfaceHigh, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = (user.name ?: "U").firstOrNull()?.toString() ?: "?",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PrimaryColor
+                    color = TertiaryColor
                 )
             }
 
@@ -1113,12 +1154,12 @@ fun GroupLeaderboardEntryCard(
                     text = user.name ?: "User",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White
+                    color = TertiaryColor
                 )
                 Text(
                     text = user.userTitle ?: "Gym Rookie",
                     fontSize = 10.sp,
-                    color = Color.White.copy(alpha = 0.6f)
+                    color = TextSecondary
                 )
             }
 
@@ -1126,7 +1167,7 @@ fun GroupLeaderboardEntryCard(
             Text(
                 text = "💪 $pushupCount",
                 fontSize = 12.sp,
-                color = SecondaryColor,
+                color = GoldColor,
                 fontWeight = FontWeight.Bold
             )
         }

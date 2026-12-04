@@ -36,6 +36,13 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.ui.theme.CardBackground
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.ErrorColor
+import com.example.fitquest.ui.theme.GoldColor
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.jakartaFont
 
 // Main score card with customizable styling per metric
 @Composable
@@ -71,33 +78,35 @@ fun ScoreCard(
                 // Icon with colored background
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .background(color.copy(alpha = 0.15f), CircleShape),
+                        .size(48.dp)
+                        .background(color.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = color,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(14.dp))
 
                 // Title and description
                 Column {
                     Text(
                         text = title,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = jakartaFont,
                         color = TertiaryColor
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = description ?: getScoreDescription(clamped),
                         fontSize = 12.sp,
-                        color = TertiaryColor.copy(alpha = 0.6f)
+                        color = TextSecondary,
+                        fontFamily = jakartaFont
                     )
                 }
             }
@@ -111,7 +120,7 @@ fun ScoreCard(
                 CircularProgressIndicator(
                     progress = { 1f },
                     modifier = Modifier.fillMaxSize(),
-                    color = color.copy(alpha = 0.15f),
+                    color = SurfaceRaised,
                     strokeWidth = 6.dp,
                     trackColor = Color.Transparent
                 )
@@ -127,7 +136,8 @@ fun ScoreCard(
                 Text(
                     text = "$clamped",
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontFamily = jakartaFont,
                     color = color
                 )
             }
@@ -139,10 +149,10 @@ fun ScoreCard(
 @Composable
 fun AttendanceScoreCard(score: Float, goal: Int, completedDays: Int) {
     ScoreCard(
-        title = "Attendance Rate",
+        title = "Attendance rate",
         score = score,
         icon = Icons.Outlined.CalendarMonth,
-        color = Color(0xFF4CAF50), // Green
+        color = SuccessColor,
         description = "$completedDays of $goal days completed"
     )
 }
@@ -150,10 +160,10 @@ fun AttendanceScoreCard(score: Float, goal: Int, completedDays: Int) {
 @Composable
 fun StrengthScoreCard(score: Float, averageVolume: Int) {
     ScoreCard(
-        title = "Strength Score",
+        title = "Strength score",
         score = score,
         icon = Icons.Outlined.FitnessCenter,
-        color = Color(0xFFFF9800), // Orange
+        color = GoldColor,
         description = "${averageVolume}kg average volume"
     )
 }
@@ -161,10 +171,10 @@ fun StrengthScoreCard(score: Float, averageVolume: Int) {
 @Composable
 fun ConsistencyScoreCard(score: Float, streakWeeks: Int) {
     ScoreCard(
-        title = "Consistency Score",
+        title = "Consistency score",
         score = score,
         icon = Icons.Outlined.TrendingUp,
-        color = Color(0xFF2196F3), // Blue
+        color = AccentColor,
         description = "$streakWeeks week${if (streakWeeks != 1) "s" else ""} tracked"
     )
 }
@@ -172,16 +182,16 @@ fun ConsistencyScoreCard(score: Float, streakWeeks: Int) {
 @Composable
 fun PlateauScoreCard(score: Float) {
     val (status, statusColor) = when {
-        score >= 75f -> "Highyl At Risk" to Color(0xFFF44336) // Red
-        score >= 65f -> "At Risk" to Color(0xB4F1675B) // Red
-        score >= 50f -> "Stable" to Color(0xFFFF9800) // Orange
-        score >= 25f -> "Improvements" to Color(0xFFFFC107) // Amber
-        score == 0f -> "Ready to Begin?" to Color(0xFFFFC107) // Amber
-        else -> "Good Progress" to Color(0xFF4CAF50) // Green
+        score >= 75f -> "Highly at risk" to ErrorColor
+        score >= 65f -> "At risk" to ErrorColor.copy(alpha = 0.8f)
+        score >= 50f -> "Stable" to GoldColor
+        score >= 25f -> "Improvements" to GoldColor
+        score == 0f -> "Ready to begin?" to AccentColor
+        else -> "Good progress" to SuccessColor
     }
 
     ScoreCard(
-        title = "Plateau Risk",
+        title = "Plateau risk",
         score = score,
         icon = Icons.Outlined.ShowChart,
         color = statusColor,

@@ -23,15 +23,18 @@ import androidx.compose.ui.unit.sp
 import com.example.fitquest.dataclass.User
 import com.example.fitquest.helpers.Base64Image
 import com.example.fitquest.ui.theme.SecondaryColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
 import java.util.Calendar
 
 @Composable
 fun UserGreetingHeader(user: User?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SecondaryColor),
-        elevation = CardDefaults.cardElevation(4.dp)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -53,18 +56,18 @@ fun UserGreetingHeader(user: User?) {
                 Text(
                     text = getGreeting(),
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = TextSecondary
                 )
                 Text(
                     text = "${user?.name ?: "User"}!",
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TertiaryColor
                 )
                 Text(
                     text = "Ready to set new fitness goals?",
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = TextSecondary
                 )
             }
         }

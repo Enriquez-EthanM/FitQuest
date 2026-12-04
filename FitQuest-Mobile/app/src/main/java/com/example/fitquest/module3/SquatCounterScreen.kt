@@ -31,6 +31,19 @@ import androidx.navigation.NavController
 import com.example.fitquest.Screens
 import com.example.fitquest.FirebaseHelper
 import com.example.fitquest.viewmodels.UserViewModel
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.FitnessCenter
+import com.example.fitquest.helpers.FqSecondaryButton
+import com.example.fitquest.ui.theme.AccentColor
+import com.example.fitquest.ui.theme.CardBackground
+import com.example.fitquest.ui.theme.SuccessColor
+import com.example.fitquest.ui.theme.SurfaceRaised
+import com.example.fitquest.ui.theme.TertiaryColor
+import com.example.fitquest.ui.theme.TextSecondary
+import com.example.fitquest.ui.theme.White
 import com.example.fitquest.ui.theme.PrimaryColor
 import com.example.fitquest.ui.theme.SecondaryColor
 import com.google.mlkit.vision.pose.Pose
@@ -204,14 +217,37 @@ fun SquatCounterScreen(navController: NavController) {
             )
         } else {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    "Camera permission required for squat detection",
-                    color = Color.White,
-                    fontSize = 16.sp
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(SurfaceRaised),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CameraAlt,
+                            contentDescription = null,
+                            tint = AccentColor,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                    Text(
+                        "Camera permission required for squat detection",
+                        color = TertiaryColor,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
 
@@ -219,27 +255,49 @@ fun SquatCounterScreen(navController: NavController) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .align(Alignment.TopStart),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { 
-                squatDetector?.close()
-                navController.popBackStack()
-            }) {
+            IconButton(
+                onClick = {
+                    squatDetector?.close()
+                    navController.popBackStack()
+                },
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(PrimaryColor.copy(alpha = 0.85f))
+            ) {
                 Icon(
                     imageVector = Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White
+                    tint = White
                 )
             }
-            Text(
-                "Squat Counter",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(PrimaryColor.copy(alpha = 0.85f))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(if (cameraPermissionGranted && isTracking) SuccessColor else TextSecondary)
+                )
+                Text(
+                    "Squat counter",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = White
+                )
+            }
             // Skip button for testing
             TextButton(
                 onClick = {
@@ -248,9 +306,12 @@ fun SquatCounterScreen(navController: NavController) {
                     navController.navigate("WeeklyChallengeCompletion/15/50/3/1/1/50") {
                         popUpTo("SquatCounter") { inclusive = true }
                     }
-                }
+                },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(PrimaryColor.copy(alpha = 0.85f))
             ) {
-                Text("Skip", color = Color.White, fontSize = 12.sp)
+                Text("Skip", color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -259,54 +320,60 @@ fun SquatCounterScreen(navController: NavController) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.85f))
-                .padding(24.dp),
+                .padding(16.dp)
+                .navigationBarsPadding()
+                .clip(RoundedCornerShape(24.dp))
+                .background(CardBackground.copy(alpha = 0.85f))
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                "Squat Counter",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-            
-            // Large squat counter display
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(120.dp)
-                    .background(SecondaryColor, shape = androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SurfaceRaised)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                Icon(
+                    imageVector = Icons.Filled.FitnessCenter,
+                    contentDescription = null,
+                    tint = AccentColor,
+                    modifier = Modifier.size(14.dp)
+                )
                 Text(
-                    squatCount.toString(),
-                    fontSize = 56.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    "AI squat counter",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TertiaryColor,
+                    textAlign = TextAlign.Center
                 )
             }
-            
-            Spacer(modifier = Modifier.height(20.dp))
-            
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Large squat counter display
             Text(
-                "Squats Completed",
-                fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.7f)
+                squatCount.toString(),
+                fontSize = 84.sp,
+                lineHeight = 88.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = White
             )
-            
+
+            Text(
+                "Squats completed",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = TextSecondary
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             // Reset button
-            Button(
-                onClick = { squatCount = 0 },
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryColor),
-                modifier = Modifier.fillMaxWidth(),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-            ) {
-                Text("Reset Counter", color = Color.White, fontSize = 14.sp)
-            }
+            FqSecondaryButton(
+                text = "Reset counter",
+                onClick = { squatCount = 0 }
+            )
         }
     }
 }
